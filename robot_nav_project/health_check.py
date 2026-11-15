@@ -10,13 +10,13 @@ and are removed at the end.
  1. Setup        Python packages, the trained models and the saved datasets are there
  2. Building     the near-miss rule (test_near_miss.py), the Kalman filter (car and training
     blocks      versions agree, it learns the camera noise), slicing (tiles + box merging),
-                 the "only label people a camera could see" rule
+                 the "only label people a camera could see" rule, the exact safety intervals
  3. Driving      every brain drives a dev scene with today's settings and gives the SAME result
-                 as the stress tests we based our decisions on (run_data/stress_dev_guard*),
+                 as the stress test we based our decisions on (run_data/stress_dev_escort),
                  and the same scene twice gives the same result (deterministic)
- 4. Old results  with the new parts switched off (no Kalman filter, no still-person guard,
-                 LSTM v2) the code still reproduces the saved core dataset run_data/v3 exactly
- 5. run_sim      the normal command works and writes its run report
+ 4. Old results  with the new parts switched off (no Kalman filter, no still-person guard, no
+                 smoothing, LSTM v2) the code still reproduces the saved core dataset run_data/v3 exactly
+ 5. run_sim      the normal command works, writes its run report and rebuilds the brain pages
  6. YOLO         both detectors load, find people in day and night pictures (normal and sliced)
  7. Datasets     make_yolo_data.py makes day and night pictures with labels; check_run_dataset.py
                  still passes on run_data/v3
@@ -111,6 +111,18 @@ def part_blocks():
               f"exit {code}, {fails} FAIL lines")
     guarded("near-miss rule", near_miss)
 
+    def intervals():
+        from stats import paired_rate_diff, rate_ci
+        hi0 = rate_ci(0, 20)[2]
+        lo1, hi1 = rate_ci(1, 20)[1:]
+        pr = paired_rate_diff([0] * 19 + [1], [0] * 20)
+        ok = abs(hi0 - 0.1684) < 5e-4 and abs(lo1 - 0.0013) < 5e-4 and abs(hi1 - 0.2487) < 5e-4 \
+            and abs(pr["lo"] + 0.236) < 1e-3 and abs(pr["hi"] - 0.116) < 1e-3 and pr["p_mcnemar"] == 1.0
+        check("safety intervals (stats.py): 0 of 20 runs -> 0-16.8 %, never [0, 0]", ok,
+              f"0/20 -> [0, {100 * hi0:.1f}] %, 1/20 -> [{100 * lo1:.1f}, {100 * hi1:.1f}] %, "
+              f"paired 1 differing seed -> [{100 * pr['lo']:+.1f}, {100 * pr['hi']:+.1f}] points")
+    guarded("safety intervals", intervals)
+
     def kalman():
         from tracking import KalmanCV, SensorNoise, kalman_batch
         rng = np.random.default_rng(0)
@@ -181,7 +193,9 @@ def part_driving():
     from stress_test import run_stress
     keys = ("result", "ped_collisions", "near_misses", "min_gap")
     seeds = [0, 1, 2]
-    old = {"TRACK_FILTER": "none", "STILL_GUARD": False, "LSTM_MODEL": "results/lstm_v2/lstm_v2.pt"}
+    old = {"TRACK_FILTER": "none", "STILL_GUARD": False, "LSTM_MODEL": "results/lstm_v2/lstm_v2.pt",
+           "PLAN_CONFIRM": 0, "PLAN_SIDE_LOCK": False, "SPEED_JERK": 0, "PLAN_GENTLE": 1.0,
+           "ONCOMING_WAIT": 0, "ESCORT_CAR": False}
     jobs = []
     for b in args.brains:
         jobs += [("now", (b, s, "clean", "town", "crossing", {})) for s in seeds]
@@ -200,9 +214,10 @@ def part_driving():
         summary = ", ".join(f"seed {r['seed']}: {r['result']} {r['ped_collisions']} contact(s)" for r in rr)
         check(f"{b} brain drives with today's settings", finite and all(r["result"] for r in rr), summary)
     # 3b. today's code = what the dev stress tests measured
-    ref = {"reactive": "run_data/stress_dev_guard/stress_runs.csv",
-           "predictive": "run_data/stress_dev_guard/stress_runs.csv",
-           "lstm": "run_data/stress_dev_guard_v3/stress_runs.csv"}
+    # reference: the brain's own escort stress test if there is one (e.g. stress_dev_escort_lstm), else the shared one
+    ref = {b: next((p_ for p_ in (f"run_data/stress_dev_escort_{b}/stress_runs.csv",
+                                  "run_data/stress_dev_escort/stress_runs.csv") if _rows(p_, b)),
+                   "run_data/stress_dev_escort/stress_runs.csv") for b in ("reactive", "predictive", "lstm")}
     for b, path in ((b, ref[b]) for b in args.brains):
         saved = _rows(path, b)
         rr = [row for tag, job, row in res if tag == "now" and job[0] == b]
@@ -224,7 +239,7 @@ def part_driving():
     rr = [(job, row) for tag, job, row in res if tag == "old"]
     same = sum(all(str(row[k]) == saved[(job[0], job[1])][k] for k in keys) for job, row in rr)
     check("new parts switched off -> run_data/v3 reproduced exactly", same == len(rr),
-          f"{same}/{len(rr)} runs identical (no filter, no guard, LSTM v2; dev + eval seeds)")
+          f"{same}/{len(rr)} runs identical (no filter, no guard, no smoothing, LSTM v2; dev + eval seeds)")
 
 
 # ===================================================================== 5. run_sim
@@ -233,14 +248,19 @@ def part_run_sim():
     before = set(glob.glob("run_reports/*"))
     t = time.time()
     code, out = run(["run_sim.py", "--headless", "--seed", "3"], timeout=600)
-    new = sorted(set(glob.glob("run_reports/*")) - before)
+    new = sorted(d for d in set(glob.glob("run_reports/*")) - before if os.path.isdir(d))
     files = os.listdir(new[-1]) if new else []
-    ok = code == 0 and {"report.html", "report.txt", "report.png"} <= set(files)
+    ok = code == 0 and {"report.html", "report.txt", "report.png", "run.json"} <= set(files)
     res_line = next((l.strip() for l in out.splitlines() if "result" in l.lower()), "")
     check("python run_sim.py --headless works and writes its report", ok,
           f"exit {code}, {time.time() - t:.0f} s, report {new[-1] if new else 'missing'} | {res_line[:90]}")
     if code != 0:
         say("    last lines:\n    " + "\n    ".join(out.strip().splitlines()[-6:]))
+    page = os.path.join("run_reports", config.BRAIN + ".html")
+    fresh = os.path.exists(page) and os.path.getmtime(page) >= t
+    pages = [b for b in ("lstm", "predictive", "reactive") if os.path.exists(f"run_reports/{b}.html")]
+    check("the brain pages are rebuilt after the run", fresh and len(pages) == 3,
+          f"{page} {'updated' if fresh else 'NOT updated'}; pages present: {', '.join(pages) or 'none'}")
 
 
 # ===================================================================== 6. YOLO

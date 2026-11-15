@@ -62,5 +62,7 @@
    "PERCEPTION_DELAY": 0.2
   }
  },
- "clean_check": "clean runs identical to run_data/v3/runs.csv: 60/60"
+ "clean_check": "clean runs identical to run_data/v3/runs.csv: 60/60",
+ "summary_rebuilt": "2026-11-14T01:04:29",
+ "summary_code_version": "24d5375bd606"
 }

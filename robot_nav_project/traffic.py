@@ -12,6 +12,10 @@ of how drivers follow the car ahead. Cars:
     people on the road
   - stop at red (and yellow, if they can) traffic lights
   - stop for people waiting at or walking on zebra crossings
+The ESCORT (config.ESCORT_CAR): one extra car that, once the robot car has turned into the loop
+road, drives level with it in the outer lane (a virtual lead point just ahead of the robot keeps
+it there), so the robot cannot swerve right at P3 / P4 and has to stop. It still brakes for people
+and cars like every other driver. Past P4 it becomes ordinary traffic.
   - turning left, wait for oncoming traffic
 Like the pedestrians, they are kinematic (placed directly), and every random
 choice comes from the generator passed in, so a seed always replays the same.
@@ -96,6 +100,43 @@ class TrafficManager:
                 break
             else:
                 veh.respawn_in = rng.uniform(0.0, 5.0)
+        # the escort: an extra car, waiting (inactive) until the robot is round the turn
+        self.escort, self.escort_lane, self.escort_state = None, None, "off"
+        self._escort_track, self._escort_catchup = None, False
+        if config.ESCORT_CAR and roadmap.layout == "town":
+            lane = min(roadmap.lanes, key=lambda l: l.poly.project(*config.ESCORT_LANE_AT)[1])
+            if lane.poly.project(*config.ESCORT_LANE_AT)[1] < 2.0:
+                color = visuals.CAR_COLORS[int(look_rng.integers(len(visuals.CAR_COLORS)))]
+                self.escort = Vehicle(len(self.vehicles), "sedan", color, 1.0)
+                self.vehicles.append(self.escort)
+                self.escort_lane, self.escort_state = lane, "waiting"
+
+    def _escort_update(self, ctx):
+        """Where the robot is along the escort's lane; appear / let go at the right moments."""
+        robot = next((v for v in ctx["vehicles"] if v.get("is_robot")), None)
+        if robot is None or self.escort_state in ("off", "done"):
+            return None
+        lane = self.escort_lane
+        s_r, d_r, _ = lane.poly.project(robot["x"], robot["y"])
+        _, _, hdg = lane.poly.point_at(s_r)
+        v_r = math.hypot(robot["vx"], robot["vy"])
+        aligned = math.cos(hdg - robot["heading"]) > 0.8
+        if self.escort_state == "waiting":
+            if 2.0 < d_r < 4.5 and aligned and s_r >= config.ESCORT_JOIN_S and v_r > 0.3:   # robot in ITS lane
+                s0 = s_r + config.ESCORT_LEAD
+                for o in self.vehicles:                   # clear the spot: other cars nearby move elsewhere
+                    if o is not self.escort and o.active and o.element is lane and abs(o.s - s0) < 14.0:
+                        self._deactivate(o)
+                self._activate(self.escort, lane, s0, v_r)
+                self.escort_state = "escorting"
+            return None
+        if self.escort.element is not lane or s_r > config.ESCORT_UNTIL_S or d_r > 6.0:
+            self.escort_state = "done"                    # from here on it is ordinary traffic
+            return None
+        for o in self.vehicles:                           # keep its lane clear ahead, so it can stay level
+            if o is not self.escort and o.active and o.element is lane and 0.0 < o.s - self.escort.s < 25.0:
+                self._deactivate(o)
+        return s_r, v_r
 
     @staticmethod
     def _pick_kind(rng):
@@ -154,8 +195,11 @@ class TrafficManager:
     def plan(self, ctx):
         """Choose every car's acceleration for the next control step."""
         dt = config.CONTROL_DT
+        self._escort_track = self._escort_update(ctx)
         for veh in self.vehicles:
             if not veh.active:
+                if veh is self.escort and self.escort_state == "waiting":
+                    continue
                 veh.respawn_in -= dt
                 if veh.respawn_in <= 0:
                     self._try_respawn(veh, ctx)
@@ -245,8 +289,27 @@ class TrafficManager:
                     gap = max(0.1, dist[k] - 0.3)
                     lead_v = obs_v[o, 0] * math.cos(heads[k]) + obs_v[o, 1] * math.sin(heads[k])
                     acc = min(acc, _idm_follow(v, v0, gap, max(0.0, lead_v)))
+        # 1b. the escort keeps level with the robot: follow a virtual lead point just ahead of it
+        if veh is self.escort and self.escort_state == "escorting" and self._escort_track is not None:
+            s_r, v_r = self._escort_track
+            target = s_r + config.ESCORT_LEAD + config.TRAFFIC_MIN_GAP + v * config.TRAFFIC_HEADWAY
+            gap = target - veh.s
+            if gap < 0.3:                                 # too far ahead: ease off until the robot catches up
+                acc = min(acc, -config.TRAFFIC_BRAKE if v > v_r else (v_r - v) / config.CONTROL_DT)
+            else:
+                acc = min(acc, _idm_follow(v, v0, gap, max(0.0, v_r)))
         # 2. traffic lights, zebra crossings, left turns: stop lines on the way
         veh.yield_to = None
+        # an escort that has been left behind while stopped at a zebra (someone dithering at the kerb)
+        # stops yielding at it and catches up - people physically in its path are still avoided (step 1)
+        catch_up = False
+        if veh is self.escort and self.escort_state == "escorting" and self._escort_track is not None:
+            lag = self._escort_track[0] - veh.s
+            if lag > 6.0 and veh.stopped_for > 3.0:
+                self._escort_catchup = True
+            elif lag < 3.0:
+                self._escort_catchup = False
+            catch_up = self._escort_catchup
         for el, base in chain:
             to_end = base + el.length - (front if el is veh.element else 0.0)
             if el.signal is not None and to_end > -0.5:
@@ -254,12 +317,14 @@ class TrafficManager:
                 color = sig.vehicle_color(arm)
                 if color == "red" or (color == "yellow" and v * v / (2 * b) < to_end - 0.5):
                     acc = min(acc, _idm_stop(v, v0, to_end))
-            if config.TRAFFIC_YIELD_ZEBRA:
+            if config.TRAFFIC_YIELD_ZEBRA and not catch_up:
                 for s_c, crossing in el.crossings:
                     d_c = base + s_c - (front if el is veh.element else 0.0)
                     if d_c < -1.0 or d_c > 35.0:
                         continue
-                    if self._people_at(crossing, ctx):
+                    # the escort stops for people ON a zebra like the robot does, not for people waiting
+                    # at the kerb (the robot beside it does not, and it must stay level with it)
+                    if self._people_at(crossing, ctx, on_only=(veh is self.escort and self.escort_state == "escorting")):
                         if crossing.kind == "zebra" or crossing.kind == "signal":
                             stop_at = d_c - crossing.width / 2 - 1.2
                             if stop_at > -0.5:
@@ -272,15 +337,23 @@ class TrafficManager:
                     acc = min(acc, _idm_stop(v, v0, to_start))
         return max(-config.TRAFFIC_MAX_BRAKE, min(a, acc))
 
-    def _people_at(self, crossing, ctx):
-        """Someone walking on the crossing, or waiting at its kerb to cross."""
+    def _people_at(self, crossing, ctx, on_only=False):
+        """Someone walking on the crossing, or (unless on_only) waiting at its kerb to cross."""
         for ped in ctx["peds"]:
             if abs(ped.x - crossing.center[0]) > 12 or abs(ped.y - crossing.center[1]) > 12:
                 continue
             if crossing.contains(ped.x, ped.y, 0.4):
-                return True
+                if not on_only:
+                    return True
+                # on_only (the escort): someone standing at the very edge of the road, not yet walking,
+                # does not count - the robot beside it does not stop for them either
+                dx, dy = ped.x - crossing.center[0], ped.y - crossing.center[1]
+                across = abs(dx * crossing.across[0] + dy * crossing.across[1])
+                if across <= crossing.half - 0.8 or ped.vx * ped.vx + ped.vy * ped.vy > 0.04:
+                    return True
+                continue
             steps = getattr(ped, "steps", None)
-            if ped.mode == "wait" and steps and steps[0][2] is crossing and crossing.kind == "zebra":
+            if not on_only and ped.mode == "wait" and steps and steps[0][2] is crossing and crossing.kind == "zebra":
                 return True
         return False
 

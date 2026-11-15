@@ -1,0 +1,5 @@
+condition,brain,runs,runs touching,touch a person %,touch CI (exact 95%),contacts/run,near misses/run,closest gap (m),goal %,time (s),hard brakes/run,prediction FDE (m)
+clean,lstm,20,1,5.0,"[0.1, 24.9]",0.05,0.1,0.74,95.0,127.1,0.75,1.186
+noise 0.1 m,lstm,20,0,0.0,"[0.0, 16.8]",0.0,0.1,0.8,100.0,122.7,1.05,1.353
+noise 0.3 m,lstm,20,2,10.0,"[1.2, 31.7]",0.1,0.4,0.52,95.0,128.3,3.5,1.64
+YOLO-like mix,lstm,20,0,0.0,"[0.0, 16.8]",0.0,0.1,0.77,100.0,123.9,1.9,1.505

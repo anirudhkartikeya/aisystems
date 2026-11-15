@@ -1,0 +1,202 @@
+Dataset run_data/v3: 120 runs, brains ['reactive', 'predictive', 'lstm'], dev seeds 20, eval seeds 20
+
+A. Main results, mean [95% CI over seeds: exact for % of runs, bootstrap for averages]
+  split  brain       runs  runs touching  runs touching a person (%)  contacts per run   near misses per run  closest gap (m)       reached the goal (%)  
+  dev    reactive    20    13             65.00 [40.78, 84.61]        1.05 [0.65, 1.45]  1.25 [0.85, 1.70]    -0.27 [-0.58, 0.04]   100.00 [83.16, 100.00]
+  dev    predictive  20    0              0.00 [0.00, 16.84]          0.00 [0.00, 0.18]  0.15 [0.00, 0.30]    0.83 [0.70, 0.95]     100.00 [83.16, 100.00]
+  dev    lstm        20    1              5.00 [0.13, 24.87]          0.05 [0.00, 0.15]  0.15 [0.00, 0.30]    0.80 [0.65, 0.94]     95.00 [75.13, 99.87]  
+  eval   reactive    20    14             70.00 [45.72, 88.11]        0.95 [0.65, 1.25]  1.45 [1.20, 1.70]    -0.42 [-0.70, -0.14]  100.00 [83.16, 100.00]
+  eval   predictive  20    1              5.00 [0.13, 24.87]          0.05 [0.00, 0.15]  0.25 [0.05, 0.45]    0.65 [0.52, 0.78]     90.00 [68.30, 98.77]  
+  eval   lstm        20    0              0.00 [0.00, 16.84]          0.00 [0.00, 0.18]  0.10 [0.00, 0.25]    0.70 [0.59, 0.81]     95.00 [75.13, 99.87]  
+   0 runs touching a person is NOT a 0 % risk: with 20 runs the exact interval still reaches 16.8 %.
+
+   Paired comparison on the SAME seeds (difference = second brain minus first). 'No difference detected'
+   means the interval includes 0 - it does NOT show the brains are equally safe. Eval seeds are the evidence;
+   dev seeds were used for tuning, so pooled dev+eval numbers are shown only for reference.
+   eval (held out)                          predictive - reactive  runs touching a person (%) -65.0 [-80.4, -38.5] points      predictive better in 13, reactive better in 0, ties 7 -> difference detected
+   eval (held out)                          predictive - reactive  closest gap (m)            +1.08 [+0.75, +1.38]             predictive better in 17, reactive better in 3, ties 0 -> difference detected
+   eval (held out)                          lstm - reactive        runs touching a person (%) -70.0 [-85.5, -42.8] points      lstm better in 14, reactive better in 0, ties 6 -> difference detected
+   eval (held out)                          lstm - reactive        closest gap (m)            +1.12 [+0.81, +1.43]             lstm better in 20, reactive better in 0, ties 0 -> difference detected
+   eval (held out)                          lstm - predictive      runs touching a person (%) -5.0 [-23.6, +11.6] points       lstm better in 1, predictive better in 0, ties 19 -> no difference detected (not the same as equal)
+   eval (held out)                          lstm - predictive      closest gap (m)            +0.04 [-0.09, +0.19]             lstm better in 10, predictive better in 10, ties 0 -> no difference detected (not the same as equal)
+   dev (used for tuning)                    predictive - reactive  runs touching a person (%) -65.0 [-81.9, -38.0] points      predictive better in 13, reactive better in 0, ties 7 -> difference detected
+   dev (used for tuning)                    predictive - reactive  closest gap (m)            +1.09 [+0.79, +1.40]             predictive better in 18, reactive better in 2, ties 0 -> difference detected
+   dev (used for tuning)                    lstm - reactive        runs touching a person (%) -60.0 [-76.7, -33.9] points      lstm better in 12, reactive better in 0, ties 8 -> difference detected
+   dev (used for tuning)                    lstm - reactive        closest gap (m)            +1.07 [+0.76, +1.36]             lstm better in 18, reactive better in 2, ties 0 -> difference detected
+   dev (used for tuning)                    lstm - predictive      runs touching a person (%) +5.0 [-11.6, +23.6] points       lstm better in 0, predictive better in 1, ties 19 -> no difference detected (not the same as equal)
+   dev (used for tuning)                    lstm - predictive      closest gap (m)            -0.03 [-0.17, +0.11]             lstm better in 11, predictive better in 9, ties 0 -> no difference detected (not the same as equal)
+   pooled dev+eval (not held-out evidence)  predictive - reactive  runs touching a person (%) -65.0 [-77.4, -47.3] points      predictive better in 26, reactive better in 0, ties 14 -> difference detected
+   pooled dev+eval (not held-out evidence)  predictive - reactive  closest gap (m)            +1.09 [+0.86, +1.30]             predictive better in 35, reactive better in 5, ties 0 -> difference detected
+   pooled dev+eval (not held-out evidence)  lstm - reactive        runs touching a person (%) -65.0 [-77.4, -47.3] points      lstm better in 26, reactive better in 0, ties 14 -> difference detected
+   pooled dev+eval (not held-out evidence)  lstm - reactive        closest gap (m)            +1.09 [+0.89, +1.30]             lstm better in 38, reactive better in 2, ties 0 -> difference detected
+   pooled dev+eval (not held-out evidence)  lstm - predictive      runs touching a person (%) +0.0 [-10.6, +10.6] points       lstm better in 1, predictive better in 1, ties 38 -> no difference detected (not the same as equal)
+   pooled dev+eval (not held-out evidence)  lstm - predictive      closest gap (m)            +0.01 [-0.09, +0.10]             lstm better in 21, predictive better in 19, ties 0 -> no difference detected (not the same as equal)
+
+B. Scripted people (dev + eval pooled)
+  person  expected      brain       runs  correct %  contact %  contact CI    mean closest gap (m)  actions                                              
+  P1      swerve_left   reactive    40    100.0      0.0        [0.0, 8.8]    1.25                  swerve_left 40                                       
+  P1      swerve_left   predictive  40    95.0       0.0        [0.0, 8.8]    1.03                  swerve_left 38, never reached 1, stop 1              
+  P1      swerve_left   lstm        40    100.0      0.0        [0.0, 8.8]    1.0                   swerve_left 40                                       
+  P2      swerve_right  reactive    40    0.0        47.5       [31.5, 63.9]  0.18                  stop 39, straight 1                                  
+  P2      swerve_right  predictive  40    32.5       0.0        [0.0, 8.8]    2.69                  straight 23, swerve_right 13, stop 3, never reached 1
+  P2      swerve_right  lstm        40    27.5       0.0        [0.0, 8.8]    1.19                  straight 27, swerve_right 11, stop 2                 
+  P3      stop          reactive    40    97.5       0.0        [0.0, 8.8]    2.58                  stop 39, straight 1                                  
+  P3      stop          predictive  40    95.0       0.0        [0.0, 8.8]    4.47                  stop 38, never reached 1, straight 1                 
+  P3      stop          lstm        40    92.5       0.0        [0.0, 8.8]    2.71                  stop 37, straight 3                                  
+  P4      swerve_right  reactive    40    97.5       0.0        [0.0, 8.8]    1.26                  swerve_right 39, stop 1                              
+  P4      swerve_right  predictive  40    95.0       0.0        [0.0, 8.8]    3.22                  swerve_right 38, never reached 1, stop 1             
+  P4      swerve_right  lstm        40    100.0      0.0        [0.0, 8.8]    1.4                   swerve_right 40                                      
+  P5      decide        reactive    40    -          45.0       [29.3, 61.5]  0.15                  stop 25, swerve_right 13, straight 2                 
+  P5      decide        predictive  40    -          0.0        [0.0, 8.8]    2.75                  straight 19, swerve_right 18, never reached 2, stop 1
+  P5      decide        lstm        40    -          2.5        [0.1, 13.2]   0.93                  straight 17, swerve_right 12, stop 9, never reached 2
+
+C. By P5's random choice (dev + eval)
+  group                                 brain       runs  touch a person %  touch CI       near misses/run  closest gap (m)  goal %  time (s)
+  P5 crosses, from the left             reactive    11    100.0             [71.5, 100.0]  2.09             -0.86            100.0   116.3   
+  P5 crosses, from the left             predictive  11    0.0               [0.0, 28.5]    0.27             0.69             100.0   115.6   
+  P5 crosses, from the left             lstm        11    0.0               [0.0, 28.5]    0.09             0.75             100.0   114.7   
+  P5 crosses, from the right            reactive    14    57.1              [28.9, 82.3]   1.29             -0.22            100.0   117.5   
+  P5 crosses, from the right            predictive  14    0.0               [0.0, 23.2]    0.0              0.89             100.0   115.1   
+  P5 crosses, from the right            lstm        14    7.1               [0.2, 33.9]    0.14             0.8              100.0   115.6   
+  P5 stops in the lane, from the left   reactive    5     60.0              [14.7, 94.7]   1.2              -0.37            100.0   112.6   
+  P5 stops in the lane, from the left   predictive  5     20.0              [0.5, 71.6]    0.6              0.34             60.0    147.6   
+  P5 stops in the lane, from the left   lstm        5     0.0               [0.0, 52.2]    0.0              0.68             100.0   116.3   
+  P5 stops in the lane, from the right  reactive    10    50.0              [18.7, 81.3]   0.7              0.06             100.0   120.9   
+  P5 stops in the lane, from the right  predictive  10    0.0               [0.0, 30.8]    0.2              0.8              100.0   116.7   
+  P5 stops in the lane, from the right  lstm        10    0.0               [0.0, 30.8]    0.2              0.71             80.0    133.9   
+
+D. Crossers stepping out earlier vs later than the median (timing jitter, dev + eval)
+  person  timing                                     brain       runs  contact %  contact CI    mean closest gap (m)
+  P1      early (steps out sooner) (median -3.26 s)  reactive    20    0.0        [0.0, 16.8]   1.24                
+  P1      late (median -3.26 s)                      reactive    20    0.0        [0.0, 16.8]   1.25                
+  P1      early (steps out sooner) (median -3.26 s)  predictive  20    0.0        [0.0, 16.8]   1.25                
+  P1      late (median -3.26 s)                      predictive  20    0.0        [0.0, 16.8]   0.81                
+  P1      early (steps out sooner) (median -3.26 s)  lstm        20    0.0        [0.0, 16.8]   1.12                
+  P1      late (median -3.26 s)                      lstm        20    0.0        [0.0, 16.8]   0.88                
+  P2      early (steps out sooner) (median +0.29 s)  reactive    20    10.0       [1.2, 31.7]   0.83                
+  P2      late (median +0.29 s)                      reactive    20    85.0       [62.1, 96.8]  -0.48               
+  P2      early (steps out sooner) (median +0.29 s)  predictive  20    0.0        [0.0, 16.8]   4.21                
+  P2      late (median +0.29 s)                      predictive  20    0.0        [0.0, 16.8]   1.16                
+  P2      early (steps out sooner) (median +0.29 s)  lstm        20    0.0        [0.0, 16.8]   1.32                
+  P2      late (median +0.29 s)                      lstm        20    0.0        [0.0, 16.8]   1.06                
+  P3      early (steps out sooner) (median +0.12 s)  reactive    20    0.0        [0.0, 16.8]   2.78                
+  P3      late (median +0.12 s)                      reactive    20    0.0        [0.0, 16.8]   2.38                
+  P3      early (steps out sooner) (median +0.12 s)  predictive  20    0.0        [0.0, 16.8]   6.57                
+  P3      late (median +0.12 s)                      predictive  20    0.0        [0.0, 16.8]   2.38                
+  P3      early (steps out sooner) (median +0.12 s)  lstm        20    0.0        [0.0, 16.8]   3.05                
+  P3      late (median +0.12 s)                      lstm        20    0.0        [0.0, 16.8]   2.38                
+  P4      early (steps out sooner) (median -3.22 s)  reactive    20    0.0        [0.0, 16.8]   1.26                
+  P4      late (median -3.22 s)                      reactive    20    0.0        [0.0, 16.8]   1.25                
+  P4      early (steps out sooner) (median -3.22 s)  predictive  20    0.0        [0.0, 16.8]   1.23                
+  P4      late (median -3.22 s)                      predictive  20    0.0        [0.0, 16.8]   5.2                 
+  P4      early (steps out sooner) (median -3.22 s)  lstm        20    0.0        [0.0, 16.8]   1.43                
+  P4      late (median -3.22 s)                      lstm        20    0.0        [0.0, 16.8]   1.36                
+  P5      early (steps out sooner) (median -0.54 s)  reactive    20    5.0        [0.1, 24.9]   0.96                
+  P5      late (median -0.54 s)                      reactive    20    85.0       [62.1, 96.8]  -0.65               
+  P5      early (steps out sooner) (median -0.54 s)  predictive  20    0.0        [0.0, 16.8]   4.51                
+  P5      late (median -0.54 s)                      predictive  20    0.0        [0.0, 16.8]   0.99                
+  P5      early (steps out sooner) (median -0.54 s)  lstm        20    0.0        [0.0, 16.8]   1.0                 
+  P5      late (median -0.54 s)                      lstm        20    5.0        [0.1, 24.9]   0.85                
+
+E1. Quiet vs busy sidewalks (dev + eval)
+  group                             brain       runs  touch a person %  touch CI      near misses/run  closest gap (m)  goal %  time (s)
+  busy sidewalks (people > 18.5)    reactive    20    75.0              [50.9, 91.3]  1.4              -0.44            100.0   118.6   
+  busy sidewalks (people > 18.5)    predictive  20    0.0               [0.0, 16.8]   0.15             0.78             100.0   116.4   
+  busy sidewalks (people > 18.5)    lstm        20    5.0               [0.1, 24.9]   0.15             0.71             90.0    124.0   
+  quiet sidewalks (people <= 18.5)  reactive    20    60.0              [36.1, 80.9]  1.3              -0.25            100.0   116.2   
+  quiet sidewalks (people <= 18.5)  predictive  20    5.0               [0.1, 24.9]   0.25             0.71             90.0    123.0   
+  quiet sidewalks (people <= 18.5)  lstm        20    0.0               [0.0, 16.8]   0.1              0.79             100.0   116.0   
+
+E2. Light vs heavy traffic (dev + eval)
+  group                      brain       runs  touch a person %  touch CI      near misses/run  closest gap (m)  goal %  time (s)
+  heavy traffic (cars > 9)   reactive    15    53.3              [26.6, 78.7]  1.13             -0.22            100.0   118.7   
+  heavy traffic (cars > 9)   predictive  15    6.7               [0.2, 31.9]   0.2              0.77             100.0   116.4   
+  heavy traffic (cars > 9)   lstm        15    0.0               [0.0, 21.8]   0.07             0.8              93.3    120.9   
+  light traffic (cars <= 9)  reactive    25    76.0              [54.9, 90.6]  1.48             -0.42            100.0   116.6   
+  light traffic (cars <= 9)  predictive  25    0.0               [0.0, 13.7]   0.2              0.73             92.0    121.7   
+  light traffic (cars <= 9)  lstm        25    4.0               [0.1, 20.4]   0.16             0.72             96.0    119.4   
+
+   reading the per-step logs for F and G ...
+
+F. Background people by type (dev + eval): events per 100 s they spent within 3 m of the car
+  person type        brain       people  seconds within 3 m  contacts  near misses  contacts per 100 s close  near misses per 100 s close
+  NOT aware of cars  reactive    193     61.7                3         5            4.86                      8.1                        
+  NOT aware of cars  predictive  193     56.4                1         1            1.77                      1.77                       
+  NOT aware of cars  lstm        193     57.8                0         0            0.0                       0.0                        
+  aware of cars      reactive    520     112.3               0         0            0.0                       0.0                        
+  aware of cars      predictive  520     101.1               0         0            0.0                       0.0                        
+  aware of cars      lstm        520     99.8                0         0            0.0                       0.0                        
+  jaywalker          reactive    61      1.3                 0         0            0.0                       0.0                        
+  jaywalker          predictive  61      1.2                 0         0            0.0                       0.0                        
+  jaywalker          lstm        61      2.8                 0         0            0.0                       0.0                        
+  kind: adult        reactive    620     145.3               3         4            2.06                      2.75                       
+  kind: adult        predictive  620     127.6               1         1            0.78                      0.78                       
+  kind: adult        lstm        620     127.9               0         0            0.0                       0.0                        
+  kind: child        reactive    26      5.9                 0         0            0.0                       0.0                        
+  kind: child        predictive  26      5.0                 0         0            0.0                       0.0                        
+  kind: child        lstm        26      6.3                 0         0            0.0                       0.0                        
+  kind: elderly      reactive    67      22.8                0         1            0.0                       4.39                       
+  kind: elderly      predictive  67      24.9                0         0            0.0                       0.0                        
+  kind: elderly      lstm        67      23.4                0         0            0.0                       0.0                        
+  not a jaywalker    reactive    652     172.7               3         5            1.74                      2.9                        
+  not a jaywalker    predictive  652     156.3               1         1            0.64                      0.64                       
+  not a jaywalker    lstm        652     154.8               0         0            0.0                       0.0                        
+  not on the phone   reactive    618     143.0               3         5            2.1                       3.5                        
+  not on the phone   predictive  618     123.7               1         1            0.81                      0.81                       
+  not on the phone   lstm        618     127.3               0         0            0.0                       0.0                        
+  on the phone       reactive    95      31.0                0         0            0.0                       0.0                        
+  on the phone       predictive  95      33.8                0         0            0.0                       0.0                        
+  on the phone       lstm        95      30.3                0         0            0.0                       0.0                        
+
+G. Every run that touched a person or did not reach the goal
+  run               split  failure                                                                            person involved   aware of cars  gap (m)  when (s)
+  reactive_s0001    dev    touched a person                                                                   P2                yes            -0.91    38.4    
+  lstm_s0003        dev    timeout: last status 'stopped for a person' -> standoff with a person in the lane  P5                yes            0.736    200.0   
+  reactive_s0005    dev    touched a person                                                                   P5                yes            -1.043   108.4   
+  reactive_s0006    dev    touched a person                                                                   P5                yes            -0.903   113.6   
+  reactive_s0009    dev    touched a person                                                                   P2                yes            -1.099   38.3    
+  reactive_s0010    dev    touched a person                                                                   P5                yes            -1.032   125.6   
+  reactive_s0011    dev    touched a person                                                                   background adult  no             -0.336   58.4    
+  reactive_s0012    dev    touched a person                                                                   P2                yes            -0.396   38.5    
+  reactive_s0013    dev    touched a person                                                                   P2                yes            -0.324   42.1    
+  reactive_s0014    dev    touched a person                                                                   P2                yes            -1.043   38.3    
+  reactive_s0015    dev    touched a person                                                                   P5                yes            -0.497   117.0   
+  reactive_s0016    dev    touched a person                                                                   P5                yes            -1.0     120.6   
+  lstm_s0016        dev    touched a person                                                                   P5                yes            -0.052   121.0   
+  reactive_s0018    dev    touched a person                                                                   P2                yes            -0.259   38.3    
+  reactive_s0019    dev    touched a person                                                                   P2                yes            -0.765   38.5    
+  reactive_s2000    eval   touched a person                                                                   P5                yes            -0.785   113.4   
+  reactive_s2001    eval   touched a person                                                                   P2                yes            -1.081   38.7    
+  reactive_s2004    eval   touched a person                                                                   P5                yes            -0.921   108.9   
+  reactive_s2005    eval   touched a person                                                                   P5                yes            -1.078   107.5   
+  reactive_s2006    eval   touched a person                                                                   P5                yes            -0.271   117.1   
+  reactive_s2007    eval   touched a person                                                                   P5                yes            -0.809   113.3   
+  reactive_s2008    eval   touched a person                                                                   P5                yes            -0.999   108.3   
+  reactive_s2009    eval   touched a person                                                                   P2                yes            -0.309   38.4    
+  lstm_s2009        eval   timeout: last status 'emergency brake' -> standoff with a person in the lane       P5                yes            0.037    200.0   
+  reactive_s2010    eval   touched a person                                                                   P2                yes            -0.755   38.4    
+  predictive_s2013  eval   timeout: last status 'stopped for a person' -> standoff with a person in the lane  P1                yes            0.682    200.0   
+  reactive_s2014    eval   touched a person                                                                   P5                yes            -0.687   115.8   
+  reactive_s2015    eval   touched a person                                                                   P5                yes            -0.863   110.0   
+  reactive_s2016    eval   touched a person                                                                   P2                yes            -1.017   38.5    
+  reactive_s2017    eval   touched a person                                                                   P5                yes            -0.702   108.1   
+  reactive_s2018    eval   touched a person                                                                   P2                yes            -1.057   38.6    
+  predictive_s2018  eval   touched a person                                                                   background adult  no             -0.096   73.3    
+  predictive_s2019  eval   timeout: last status 'stopped for a person' -> standoff with a person in the lane  P5                yes            0.657    200.0   
+
+H. Report-ready sentences (also in safety_statements.txt)
+   Safety statements for run_data/v3 (eval = held-out seeds; exact / Newcombe 95 % intervals)
+   
+   reactive: 14 of 20 eval runs (95 % CI 45.7-88.1 %) touched a person; 20 of 20 eval runs (95 % CI 83.2-100.0 %) reached the goal.
+   predictive: 1 of 20 eval runs (95 % CI 0.1-24.9 %) touched a person; 18 of 20 eval runs (95 % CI 68.3-98.8 %) reached the goal.
+   lstm: 0 of 20 eval runs (95 % CI 0.0-16.8 %) touched a person; 19 of 20 eval runs (95 % CI 75.1-99.9 %) reached the goal.
+   
+   predictive - reactive, runs touching a person (%): -65.0 [-80.4, -38.5] points over 20 paired eval seeds (13 seed(s) differ, McNemar p = <0.001) -> difference detected.
+   predictive - reactive, reached the goal (%): -10.0 [-30.1, +7.7] points over 20 paired eval seeds (2 seed(s) differ, McNemar p = 0.500) -> no difference detected (not the same as equal).
+   lstm - reactive, runs touching a person (%): -70.0 [-85.5, -42.8] points over 20 paired eval seeds (14 seed(s) differ, McNemar p = <0.001) -> difference detected.
+   lstm - reactive, reached the goal (%): -5.0 [-23.6, +11.6] points over 20 paired eval seeds (1 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+   lstm - predictive, runs touching a person (%): -5.0 [-23.6, +11.6] points over 20 paired eval seeds (1 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+   lstm - predictive, reached the goal (%): +5.0 [-15.5, +25.8] points over 20 paired eval seeds (3 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+   
+   Wording: a zero count is 'no contact observed in n runs', with its interval - not a zero failure rate;
+   an interval that includes 0 is 'no difference detected', not 'the same safety'.

@@ -547,7 +547,8 @@ class CrossingPedestrian(Pedestrian):
     def __init__(self, ped_id, start, end, meet, speed, timing, rng, world, look=None, path=None,
                  behaviour="cross"):
         super().__init__(ped_id, start, end, speed, rng, world, look)
-        self.behaviour = behaviour               # "cross" = keep walking, "stop" = stand in the lane
+        self.behaviour = behaviour               # "cross" = keep walking, "stop" = stand in the lane,
+                                                 # "pause" = stand in the lane for CROSSER_PAUSE s, then walk on
         self.stage = "approach"                  # approach -> (stand ->) walk on
         self.stand_since = None
         self.start = start
@@ -624,7 +625,7 @@ class CrossingPedestrian(Pedestrian):
     def choose_velocity(self, ctx):
         robot = ctx.get("robot")
         to_meet = math.hypot(self.meet[0] - self.x, self.meet[1] - self.y)
-        if self.behaviour == "stop" and self.started and self.stage != "on":
+        if self.behaviour in ("stop", "pause") and self.started and self.stage != "on":
             # walk to the spot in the lane, stand there until the car has gone by, then walk on
             if self.stage == "approach":
                 step = self.base_speed * config.CONTROL_DT
@@ -634,8 +635,12 @@ class CrossingPedestrian(Pedestrian):
             if self.stage == "stand":
                 self.vx = self.vy = 0.0
                 self.mode = "stand"
-                if robot is None or self._robot_passed(robot) or \
-                        ctx["t"] - self.stand_since > config.CROSSER_STAND_MAX:
+                stood = ctx["t"] - self.stand_since
+                # "pause": walks on after CROSSER_PAUSE s, but (like a real person facing a creeping car)
+                # only once the car has actually come to a stop - or after CROSSER_STAND_MAX at the latest
+                car_stopped = robot is None or math.hypot(robot["vx"], robot["vy"]) < config.CROSSER_PAUSE_GO
+                if robot is None or self._robot_passed(robot) or stood > config.CROSSER_STAND_MAX or \
+                        (self.behaviour == "pause" and stood > config.CROSSER_PAUSE and car_stopped):
                     self.stage = "on"
                 return
             if robot is not None and not self._robot_moving(robot) and self._on_sidewalk():

@@ -140,16 +140,40 @@ Both scripts run without a window. Whole runs (seeds) go into one split - train 
   any run) and `manifest.json` (command, code version, config, versions, SHA-256 of every file) go to `run_data/v3/`.
 - `python check_run_dataset.py run_data/v3` : 19 checks (files match the manifest, near misses recomputed from the logs, ...).
 - `python reproduce_run.py run_data/v3 lstm_s2009` : replays one saved run and checks it matches the log.
-- `python analyze_runs.py run_data/v3` : bootstrap 95% CIs, paired per-seed comparisons, group results
-  (output in `run_data/v3/analysis/`).
+- `python analyze_runs.py run_data/v3` : 95% intervals, paired per-seed comparisons, group results
+  (output in `run_data/v3/analysis/`; `python analyze_runs.py run_data/v3 analysis_exact` writes to another folder).
+  Rates such as "runs touching a person" use the exact (Clopper-Pearson) interval: 0 of 20 runs is 0-16.8 %,
+  never [0, 0]. Paired yes/no outcomes use Newcombe's interval and an exact McNemar test; an interval that
+  includes 0 is reported as "no difference detected", not "the same". Eval seeds are shown first; dev and
+  pooled dev+eval separately. `safety_statements.txt` has report-ready sentences (`stats.py` does the maths).
 - `python stress_test.py` : the same eval seeds with perception faults (noise, missed detections, delay);
-  output in `run_data/stress/`.
+  output in `run_data/stress/`. `python stress_test.py --resummarize --out run_data/stress` rebuilds the summary of
+  saved runs (no new runs; the old summary is kept as `*_before_exact_ci.*`). The "YOLO-like mix" is a guessed
+  fault model, not yet measured from YOLO in the driving loop.
 - `python explain_lstm.py` : LSTM input importance; output in `results/lstm_v2/explain/`.
 - `python explain_yolo_lime.py` : LIME on YOLO detections; output in `runs/yolo11n_sim_960/lime/`.
 - `python stress_test.py --split dev --set TRACK_FILTER=none --out run_data/stress_dev_raw` : `--set` changes any
   `config.py` setting for every run (here: no Kalman filter), to compare versions on the same scenes.
 - `python diagnose_contacts.py --brain lstm --condition "noise 0.1 m"` : for every contact: who, what they were
   doing and what the car was doing (driving into them, or stopped and they walked into it).
+
+## Brain pages (one results page per brain)
+- Every `python run_sim.py --brain ...` run rebuilds `run_reports/lstm.html`, `predictive.html` and `reactive.html`
+  and opens the page of the brain that drove. Each page: the latest run (all metrics explained, P1-P5, chart),
+  your runs averaged next to the other two brains, the newest stress test with that brain, the newest held-out
+  test (`run_data/v*/`), and every run linked to its detailed report.
+- `python brain_pages.py --open lstm` : rebuild the pages without driving (and open the LSTM one).
+
+## Fresh-seed evaluation (frozen configuration)
+1. Finish every driving change first. Then freeze:
+   `python freeze.py --tag v4 --eval-start 3000 --eval-count 200` - saves `frozen/freeze_v4.json` (hash of every
+   driving file, the full config, the LSTM model hash, the seed block; refuses seeds that were ever run).
+2. `python make_run_dataset.py --brains reactive predictive lstm --tag v4 --eval-start 3000 --eval-count 200`
+3. `python freeze.py --check v4` - must say `RESULT: OK` (nothing that drives the car changed after the freeze).
+4. `python analyze_runs.py run_data/v4` and
+   `python stress_test.py --dataset run_data/v4 --split eval --conditions clean "noise 0.1 m" "noise 0.3 m" "YOLO-like mix" --out run_data/stress_v4`
+   200 seeds: if no run touches a person, the exact upper bound is about 1.8 % (20 seeds: 16.8 %).
+   The seeds 3000-3199 are looked at once; changing the car afterwards means a new freeze and a new block.
 
 ## Train the models
 - `python train_lstm.py` : LSTM v2 on `trajectories/` (output in `results/lstm_v2/`).

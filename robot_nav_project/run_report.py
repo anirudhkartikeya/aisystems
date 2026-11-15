@@ -4,12 +4,14 @@
         report.html   open in a browser: every metric explained, the scripted people, the chart
         report.txt    the same as plain text
         report.png    the car's speed and its closest gap to people over the run
+        run.json      the same numbers, read by brain_pages.py for the per-brain pages
 
 Used by run_sim.py (Trace collects what happens at every step, write_report saves it).
 """
 import base64
 import datetime
 import html
+import json
 import math
 import os
 
@@ -174,4 +176,17 @@ time: <b>{row['time']} s</b></p>
 </body></html>"""
     path = os.path.join(out, "report.html")
     open(path, "w").write(page)
+    # the numbers again, machine-readable, for the brain pages (brain_pages.py)
+    sets = {"tracking filter": getattr(config, "TRACK_FILTER", "none"), "escort car": getattr(config, "ESCORT_CAR", False)}
+    for k, lab in (("PERCEPTION_NOISE", "noise m"), ("PERCEPTION_MISS_RATE", "missed"), ("PERCEPTION_DELAY", "delay s")):
+        if getattr(config, k, 0):
+            sets[lab] = getattr(config, k)
+    if args.brain == "lstm":
+        sets["model"] = os.path.basename(config.LSTM_MODEL)
+    rec = {"brain": args.brain, "layout": args.layout, "scenario": args.scenario, "seed": info["seed"],
+           "lighting": config.LIGHTING, "made": stamp.replace("_", " "), "settings": sets,
+           "row": row, "people": [{k: p_[k] for k in ("name", "expected", "action", "min_gap", "behaviour", "side", "zebra")
+                                   if k in p_} for p_ in people]}
+    with open(os.path.join(out, "run.json"), "w") as f:
+        json.dump(rec, f, indent=1, default=lambda v: v.item() if hasattr(v, "item") else str(v))
     return out, path

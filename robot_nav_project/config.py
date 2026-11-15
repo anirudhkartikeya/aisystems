@@ -110,9 +110,22 @@ TOWN_CROSSERS = [
     {"name": "P5", "at": (-6.0, 61.5), "side": "random", "behaviour": "random", "contact": "random",
      "expected": "decide", "zebra": False},
 ]
+# A car BESIDE ours (the "escort"): after the left turn at the T-junction a traffic car drives alongside in
+# the outer (right) lane, so at P3 (zebra) and P4 there is no free lane to swerve into - the car has to
+# STOP, and the stop is visibly justified. P4 then walks across (instead of standing in the lane, which
+# would block the car for good) and is expected to be met with a stop. False = the original scenario.
+ESCORT_CAR = True
+ESCORT_LANE_AT = (34.5, 30.0)  # a point on the lane the escort drives in (outer lane, same direction as ours)
+ESCORT_P4 = {"behaviour": "pause", "contact": 0.0, "expected": "stop"}  # P4 when the escort is on: steps into
+                               # our lane, stands there CROSSER_PAUSE s (we must stop - no free lane), walks on
+CROSSER_PAUSE = 6.0            # s: how long a "pause" crosser stands in the lane
+ESCORT_LEAD = 0.5              # m: the escort's centre stays about this far ahead of ours (level = blocking)
+ESCORT_JOIN_S = 2.0            # m into the lane: the escort appears once our car is this far round the turn
+ESCORT_UNTIL_S = 42.0          # m into the lane (past P4): then it drives on as normal traffic
 CROSSER_RANDOM_CONTACT = 0.8   # m: "random" contact is picked between -0.8 and +0.8
 CROSSER_STOP_LEAD = 3.0        # s: people who stop in the lane are standing there this long before the car arrives
 CROSSER_CAR_MOVING = 0.6      # m/s: people only step off the curb while the car drives at least this fast
+CROSSER_PAUSE_GO = 0.3        # m/s: a "pause" crosser walks on only once the car is slower than this (a real stop)
 CROSSER_ROAD_PACE = 0.85     # on the road a scripted person walks at least this fraction of their normal pace
 CROSSER_STAND_MAX = 12.0       # s: they walk on after the car has passed (or after this long)
 TRAFFIC_LIGHTS = True      # signals at the two junctions (cars and people obey them)
@@ -389,11 +402,19 @@ VEH_COMFORT = 1.2
 # cost weights: the planner picks the cheapest safe path
 COST_SIDEWAYS = 1.0            # per metre away from the route
 COST_ONCOMING = 4.0            # for using the oncoming lane (only when it is free)
+ONCOMING_WAIT = 4.0            # s: the car must have been held up this long before it may go round through the oncoming lane (0 = at once)
 COST_SLOW = 3.5                # for going slower than allowed (full stop = 2.5)
 COST_WAIT = 1.0                # extra per second already spent held up by a person (then it goes round)
 COST_HARD_BRAKE = 1.0          # for braking hard instead of gently
 COMFORT_DECEL = 1.0            # m/s^2: gentle braking (hard braking uses the car's maximum, 2.0)
 COST_CHANGE = 0.5              # per metre of changing the plan (avoids zig-zag)
+# --- smooth, steady driving (find_jitter.py measures it) ---
+PLAN_CONFIRM = 0.3             # s: a new swerve (or a change of side) must stay the best choice this long before it starts (0 = off)
+PLAN_CONFIRM_CLEAR = 2.5       # s: ... but only while carrying on is clear of everyone for this long; otherwise act at once
+PLAN_SIDE_LOCK = True          # once the car has moved to one side of its lane, it does not flip to the other side
+PLAN_GENTLE = 1.5              # a gentle sideways move takes this many times the road of a quick one (1 = quick moves only)
+COST_QUICK_MOVE = 0.25         # per metre: small extra cost of the quick move, so the gentle one is used when it costs no closeness
+SPEED_JERK = 4.0               # m/s^3: when speeding up, the acceleration builds up this fast (gentle pull-away); 0 = off
 # steering: the car turns like a car, not like a spinning top
 STEER_TIME = 0.4               # s: how quickly the steering closes the gap to the wanted direction
 STEER_MIN_RADIUS = 1.0         # m: tightest turn (so when nearly stopped it cannot spin its nose around)

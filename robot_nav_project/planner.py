@@ -211,6 +211,12 @@ class Planner:
         self.times = np.arange(0.0, config.PLAN_HORIZON + 1e-9, config.PLAN_DT)
         lo, hi, st = config.PLAN_OFFSETS
         self.offsets = np.round(np.arange(lo, hi + 1e-9, st), 3)
+        # every sideways target can be reached two ways: a GENTLE move (longer, the normal choice)
+        # or a QUICK one (the original, for when there is no room for the gentle one)
+        self.stretch = np.ones(len(self.offsets))
+        if config.PLAN_GENTLE > 1.0:
+            self.stretch = np.concatenate([np.full(len(self.offsets), config.PLAN_GENTLE), self.stretch])
+            self.offsets = np.concatenate([self.offsets, self.offsets])
         self.fractions = np.array(config.PLAN_SPEEDS, dtype=float)
         r = sim.robot
         self.car_offsets = np.array([o for o, _ in r._circles])
@@ -224,6 +230,8 @@ class Planner:
         self.lanes = LaneGrid(self.sim.world.roadmap, self.frame)
         self.d_target = 0.0
         self.yaw_rate = 0.0                 # rad/s, the steering state (changes smoothly)
+        self._pending = (0, 0)              # a new sideways move waiting to be confirmed: (direction, steps)
+        self._acc = 0.0                     # m/s^2, the current acceleration (changes smoothly)
         self.status = "driving"
         self.reacting_to = None
         self.chosen_xy = None
@@ -392,7 +400,8 @@ class Planner:
         # sideways: smooth move from d0 to each target over a distance that grows with the shift
         d_t = self.offsets[:, None, None]                                       # (D, 1, 1)
         shift = d_t - d0
-        L = np.maximum(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * np.abs(shift))
+        L = np.maximum(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * np.abs(shift)) * \
+            self.stretch[:, None, None]
         u = np.clip((s[None] - s0) / L, 0.0, 1.0)                               # (D, S, K)
         smooth = u * u * (3 - 2 * u)
         d = d0 + shift * smooth
@@ -436,6 +445,7 @@ class Planner:
             gy = cy[..., None] - P[:, :, 1].T[None, None, :, None, :]
             gap = (np.hypot(gx, gy) - self.car_radius - pr_r).min(axis=3)        # (D, S, K, N)
             gap = np.where(moving[..., None], gap, np.inf)
+            ped_gap = gap                                                        # kept for the "clear for now" check
             now_ped = gap[0, 0, 0, :].copy()                                     # (N,) gaps right now
             per = gap.min(axis=2)                                                # (D, S, N)
             c_ped = per.min(axis=2)
@@ -473,16 +483,21 @@ class Planner:
             margins = np.minimum(config.PED_MARGIN, np.maximum(0.05, now_ped - 0.01))
             ped_ok = (per >= margins[None, None, :]).all(axis=2)
             ped_room = (per - margins[None, None, :]).min(axis=2)
+            soon = T <= config.PLAN_CONFIRM_CLEAR                                # clear of everyone for now?
+            ped_ok_soon = (ped_gap[:, :, soon, :].min(axis=2) >= margins[None, None, :]).all(axis=2)
         else:
             ped_ok = np.ones(cx.shape[:2], dtype=bool)
             ped_room = np.full(cx.shape[:2], np.inf)
-        safe = ~bad_road & ~junction_shift & ped_ok & (c_veh >= config.VEH_MARGIN)
+            ped_ok_soon = ped_ok
+        road_ok = ~bad_road & ~junction_shift & (c_veh >= config.VEH_MARGIN)
         # stop lines (red light, waiting to turn left, crossing): don't roll past them -
         # unless the car can't stop in time any more (then it goes through, like at a yellow light)
         if self.stop_s is not None:
             stops_ok = s.max(axis=1) <= self.stop_s + 0.2                        # (S,)
             if stops_ok.any():
-                safe &= stops_ok[None, :]
+                road_ok &= stops_ok[None, :]
+        safe = road_ok & ped_ok
+        safe_soon = road_ok & ped_ok_soon
 
         vmax = config.ROBOT_MAX_SPEED
         cost = (config.COST_SIDEWAYS * np.abs(self.offsets)[:, None]
@@ -490,6 +505,7 @@ class Planner:
                 + (config.COST_SLOW + config.COST_WAIT * self.wait) * speed_cost[None, :]
                 + config.COST_HARD_BRAKE * hard[None, :]
                 + config.COST_CHANGE * np.abs(self.offsets - self.d_target)[:, None]
+                + config.COST_QUICK_MOVE * ((self.stretch < config.PLAN_GENTLE) * np.abs(self.offsets - d0))[:, None]
                 + (config.COST_SLOW + config.COST_WAIT * self.wait) * blocked_end
                 + config.COST_PED_CLOSE * close_ped
                 + config.COST_VEH_CLOSE * close_veh)
@@ -499,12 +515,47 @@ class Planner:
         full = 0                                                    # index of v_cap in v_targets
         conflict = bool(np.any(keep & ((c_ped[:, full] < config.PED_COMFORT) | blocked_end[:, full])))
         allowed = np.ones_like(safe) if (conflict and not lock) else keep[:, None] & np.ones_like(safe)
+        if config.ONCOMING_WAIT > 0 and self.wait < config.ONCOMING_WAIT:
+            # the oncoming lane is a last resort: first stop and wait for the person to move on;
+            # only after ONCOMING_WAIT seconds held up may the car go round through it. Judged by
+            # where each sideways target ENDS (a slow creep towards it would otherwise slip through)
+            s_end = s0 + L[:, 0, 0]
+            d_end = self.offsets[:, None] + np.array([-self.half_width, 0.0, self.half_width])[None, :]
+            onc_target = (self.lanes.lookup(np.repeat(s_end[:, None], 3, axis=1), d_end) == ONCOMING).any(axis=1)
+            onc_target[on_route] = False
+            allowed = allowed & (oncoming <= 0) & ~onc_target[:, None]
         options = safe & allowed
         self.debug = dict(c_ped=c_ped, c_veh=c_veh, safe=safe, keep=keep, conflict=conflict, cost=cost,
                           v_targets=v_targets, bad_road=bad_road, junction_shift=junction_shift)
         if options.any():
+            # steady decisions: once the car has really moved to one side, it does not flip to the other
+            if config.PLAN_SIDE_LOCK and abs(d0) > 0.4 and abs(self.d_target) > 0.3:
+                side = 1.0 if self.d_target > 0 else -1.0
+                same = options & (self.offsets * side > -0.3)[:, None]
+                if same.any():
+                    options = same
             k = np.unravel_index(np.argmin(np.where(options, cost, np.inf)), cost.shape)
             emergency = False
+            # ... and a NEW sideways move (leaving the lane, or changing side) must stay the best choice
+            # for PLAN_CONFIRM seconds before the car starts it - as long as carrying on as it is stays
+            # clear of everyone for the next PLAN_CONFIRM_CLEAR seconds (otherwise it acts at once)
+            new, old_t = float(self.offsets[k[0]]), self.d_target
+            leaving = abs(old_t) < 0.3 <= abs(new)
+            flipping = abs(old_t) >= 0.3 and abs(new) >= 0.3 and old_t * new < 0
+            if config.PLAN_CONFIRM > 0 and (leaving or flipping):
+                sgn = 1 if new > old_t else -1
+                self._pending = (sgn, self._pending[1] + 1 if self._pending[0] == sgn else 1)
+                if self._pending[1] * config.CONTROL_DT < config.PLAN_CONFIRM:
+                    row = np.abs(self.offsets - old_t) < 0.3
+                    hold = allowed & safe_soon & row[:, None] & ~hard[None, :]
+                    if hold.any():
+                        same_speed = hold[:, k[1]]
+                        if same_speed.any():                     # keep the lane target, same speed as the new plan
+                            k = (int(np.argmax(same_speed)), int(k[1]))
+                        else:
+                            k = np.unravel_index(np.argmin(np.where(hold, cost, np.inf)), cost.shape)
+            else:
+                self._pending = (0, 0)
         else:
             # nothing keeps the full margins: take the legal path with the most room,
             # and only brake hard (in a straight line) if even that is too close
@@ -516,6 +567,7 @@ class Planner:
                 k = (int(np.argmin(np.abs(self.offsets - self.d_target))), int(np.argmin(v_targets - 10 * hard)))
         di, si = int(k[0]), int(k[1])
         d_new, v_new = float(self.offsets[di]), float(v_targets[si])
+        self._stretch = float(self.stretch[di])
         if emergency:
             d_new = d0                                  # brake in a straight line, don't steer into anyone
 
@@ -555,13 +607,23 @@ class Planner:
 
         # steer at a point a little ahead on the chosen path
         look = max(config.PLAN_LOOKAHEAD[0], config.PLAN_LOOKAHEAD[1] * v0)
-        u_l = min(1.0, look / max(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * abs(d_new - d0)))
+        u_l = min(1.0, look / (max(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * abs(d_new - d0))
+                               * self._stretch))
         d_l = d0 + (d_new - d0) * u_l * u_l * (3 - 2 * u_l)
         tx, ty = self.frame.to_xy(s0 + look, d_l)
         hx, hy = tx - r.x, ty - r.y
         n = math.hypot(hx, hy)
         hx, hy = (hx / n, hy / n) if n > 1e-6 else (math.cos(r.heading), math.sin(r.heading))
         v_cmd = float(np.interp(config.CONTROL_DT, T, v[si]))   # the planned speed one step from now
+        # gentle pull-away: when speeding up, the acceleration builds up smoothly (SPEED_JERK).
+        # Braking always follows the plan exactly (smoothing it made the car pass people closer).
+        if config.SPEED_JERK > 0 and not self._first:      # (the standing start keeps its own rule below)
+            acc = (v_cmd - v0) / config.CONTROL_DT
+            if acc <= 0:
+                self._acc = 0.0
+            else:
+                self._acc = min(acc, self._acc + config.SPEED_JERK * config.CONTROL_DT)
+                v_cmd = v0 + self._acc * config.CONTROL_DT
         # steer towards that point like a real steering wheel: the turn rate follows the heading
         # error smoothly (STEER_TIME), changes at most STEER_YAW_ACCEL per second (no instant
         # left-right flicks) and is never tighter than STEER_MIN_RADIUS (no spinning on the spot)

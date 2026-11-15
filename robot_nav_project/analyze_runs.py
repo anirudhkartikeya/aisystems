@@ -1,12 +1,17 @@
 """analyze_runs.py - group results and uncertainty from a saved run dataset (no new simulation).
 
-    python analyze_runs.py run_data/v3
+    python analyze_runs.py run_data/v3                 # writes run_data/v3/analysis/
+    python analyze_runs.py run_data/v3 analysis_exact  # same, into run_data/v3/analysis_exact/ (keeps the old one)
 
 Uses only the saved files of make_run_dataset.py. Writes <folder>/analysis/:
   A. main_with_ci.csv     every brain, dev and eval: contact rate, near misses, min gap, goal rate,
-                          time - with 95 % bootstrap confidence intervals over the seeds
-     paired.csv           brain vs brain on the SAME seeds: average difference + 95 % CI, and in how
-                          many seeds each one was better (the honest "is it really better?" check)
+                          time - with 95 % intervals over the seeds: EXACT (Clopper-Pearson) for the
+                          "% of runs" rates (0 of 20 runs -> 0-16.8 %, never [0, 0]), bootstrap for averages
+     paired.csv           brain vs brain on the SAME seeds: difference + 95 % interval (Newcombe's paired
+                          score interval + exact McNemar p for "touched a person", bootstrap for averages),
+                          how many seeds each one was better in, and a verdict that says "no difference
+                          detected" - never "the same". Eval (held out) first; dev and pooled dev+eval are
+                          shown separately because the dev seeds were used for tuning
   B. by_scripted_person   P1-P5: correct action, contact, closest gap, per brain
   C. by_p5                P5's random choice (stop / cross, left / right) per brain
   D. by_timing            crossers who step out early vs late (+/- 1 s jitter) per brain
@@ -15,6 +20,7 @@ Uses only the saved files of make_run_dataset.py. Writes <folder>/analysis/:
                           car, by kind (adult / child / elderly), aware or not, on the phone, jaywalker
   G. failures.csv         every run that touched a person or did not reach the goal, with the person
                           involved and the kind of failure
+  H. report-ready sentences for the eval seeds (safety_statements.txt)
   + group_results.txt (all tables) and charts (main_ci.png, groups.png)
 Dev = seeds 0-19 (used while tuning), eval = the held-out seeds. Groups B-F pool dev + eval (more
 runs per group) and also show eval alone where it matters.
@@ -29,9 +35,10 @@ from collections import defaultdict
 import numpy as np
 
 from metrics import count_contacts_and_near_misses
+from stats import p_text, paired_rate_diff, rate_ci, rate_text, verdict, zero_count_ci
 
 folder = sys.argv[1] if len(sys.argv) > 1 else "run_data/v3"
-out = os.path.join(folder, "analysis")
+out = os.path.join(folder, sys.argv[2] if len(sys.argv) > 2 else "analysis")
 os.makedirs(out, exist_ok=True)
 rng = np.random.default_rng(0)
 lines = []
@@ -64,6 +71,25 @@ def boot_ci(vals, stat=np.mean, n=4000):
     idx = rng.integers(0, len(vals), size=(n, len(vals)))
     s = np.array([stat(vals[i]) for i in idx]) if stat is not np.mean else vals[idx].mean(1)
     return float(stat(vals)), float(np.percentile(s, 2.5)), float(np.percentile(s, 97.5))
+
+
+BINARY = ("contact_run", "goal")          # yes/no per run -> exact interval for the rate
+COUNTS = ("contacts", "near_misses", "hard_brakes")
+
+
+def interval(key, vals):
+    """mean and 95 % interval: exact for yes/no rates, bootstrap for averages - except an event count
+    that was 0 in every run, which gets the exact Poisson bound instead of the bootstrap's [0, 0]"""
+    if key in BINARY:
+        return rate_ci(int(sum(vals)), len(vals))
+    if key in COUNTS and len(vals) and sum(vals) == 0:
+        return zero_count_ci(len(vals))
+    return boot_ci(vals)
+
+
+def ci_text(k, n):
+    _, lo, hi = rate_ci(k, n)
+    return f"[{100 * lo:.1f}, {100 * hi:.1f}]"
 
 
 def table(rows, cols, title):
@@ -102,39 +128,68 @@ rows = []
 for sp in ("dev", "eval"):
     for b in brains:
         ids = [r["run_id"] for r in runs if r["brain"] == b and r["split"] == sp]
-        row = {"split": sp, "brain": b, "runs": len(ids)}
+        row = {"split": sp, "brain": b, "runs": len(ids),
+               "runs touching": sum(per[i]["contact_run"] for i in ids)}
         for k, label, mult in METRICS:
-            m, lo, hi = boot_ci([per[i][k] for i in ids])
+            m, lo, hi = interval(k, [per[i][k] for i in ids])
             row[label] = f"{m * mult:.2f} [{lo * mult:.2f}, {hi * mult:.2f}]"
         rows.append(row)
 write("main_with_ci.csv", rows)
-table(rows, ["split", "brain", "runs"] + [m[1] for m in METRICS[:5]],
-      "A. Main results, mean [95% bootstrap CI over seeds]")
+table(rows, ["split", "brain", "runs", "runs touching"] + [m[1] for m in METRICS[:5]],
+      "A. Main results, mean [95% CI over seeds: exact for % of runs, bootstrap for averages]")
+say("   0 runs touching a person is NOT a 0 % risk: with 20 runs the exact interval still reaches 16.8 %.")
 
 prow = []
 pairs = [(a, b) for i, a in enumerate(brains) for b in brains[i + 1:]]
-for sp in ("dev", "eval", "all"):
+SPLITS = (("eval", "eval (held out)"), ("dev", "dev (used for tuning)"), ("all", "pooled dev+eval (not held-out evidence)"))
+for sp, sp_label in SPLITS:
     for a, b in pairs:
         ra = {r["seed"]: r["run_id"] for r in runs if r["brain"] == a and (sp == "all" or r["split"] == sp)}
         rb = {r["seed"]: r["run_id"] for r in runs if r["brain"] == b and (sp == "all" or r["split"] == sp)}
         seeds = sorted(set(ra) & set(rb))
-        for k, label, mult in (METRICS[1], METRICS[2], METRICS[3], METRICS[5]):
-            d = np.array([per[rb[s]][k] - per[ra[s]][k] for s in seeds])
+        if not seeds:
+            continue
+        # yes/no outcome: did the run touch a person? -> Newcombe paired interval + exact McNemar
+        pr = paired_rate_diff([per[ra[s_]]["contact_run"] for s_ in seeds], [per[rb[s_]]["contact_run"] for s_ in seeds])
+        prow.append({"split": sp_label, "comparison": f"{b} - {a}", "metric": "runs touching a person (%)",
+                     "seeds": len(seeds), "mean difference [95% CI]":
+                         f"{100 * pr['diff']:+.1f} [{100 * pr['lo']:+.1f}, {100 * pr['hi']:+.1f}] points",
+                     "interval": "Newcombe paired score", "seeds that differ": pr["only_first"] + pr["only_second"],
+                     "seeds second better": pr["only_first"], "seeds first better": pr["only_second"],
+                     "ties": pr["both"] + pr["neither"], "McNemar exact p": p_text(pr["p_mcnemar"]),
+                     "verdict": verdict(pr["lo"], pr["hi"])})
+        for k, label, mult in (METRICS[1], METRICS[2], METRICS[3], METRICS[4], METRICS[5]):
+            if k == "goal":
+                pr = paired_rate_diff([per[ra[s_]]["goal"] for s_ in seeds], [per[rb[s_]]["goal"] for s_ in seeds])
+                prow.append({"split": sp_label, "comparison": f"{b} - {a}", "metric": label, "seeds": len(seeds),
+                             "mean difference [95% CI]":
+                                 f"{100 * pr['diff']:+.1f} [{100 * pr['lo']:+.1f}, {100 * pr['hi']:+.1f}] points",
+                             "interval": "Newcombe paired score", "seeds that differ": pr["only_first"] + pr["only_second"],
+                             "seeds second better": pr["only_second"], "seeds first better": pr["only_first"],
+                             "ties": pr["both"] + pr["neither"], "McNemar exact p": p_text(pr["p_mcnemar"]),
+                             "verdict": verdict(pr["lo"], pr["hi"])})
+                continue
+            d = np.array([per[rb[s_]][k] - per[ra[s_]][k] for s_ in seeds])
             m, lo, hi = boot_ci(d)
             better_b = int(np.sum(d < 0)) if k != "min_gap" else int(np.sum(d > 0))
             better_a = int(np.sum(d > 0)) if k != "min_gap" else int(np.sum(d < 0))
-            prow.append({"split": sp, "comparison": f"{b} - {a}", "metric": label, "seeds": len(seeds),
-                         "mean difference [95% CI]": f"{m:+.2f} [{lo:+.2f}, {hi:+.2f}]",
-                         "seeds second better": better_b, "seeds first better": better_a, "ties": len(seeds) - better_a - better_b,
-                         "CI excludes 0": "yes" if (lo > 0 or hi < 0) else "no"})
+            differ = better_a + better_b
+            note = "bootstrap" if differ >= 5 else f"bootstrap - unreliable: only {differ} seed(s) differ"
+            prow.append({"split": sp_label, "comparison": f"{b} - {a}", "metric": label, "seeds": len(seeds),
+                         "mean difference [95% CI]": f"{m:+.2f} [{lo:+.2f}, {hi:+.2f}]", "interval": note,
+                         "seeds that differ": differ, "seeds second better": better_b, "seeds first better": better_a,
+                         "ties": len(seeds) - differ, "McNemar exact p": "",
+                         "verdict": verdict(lo, hi) if differ >= 5 else "too few differing seeds to judge"})
 write("paired.csv", prow)
-say("\n   Paired comparison on the SAME seeds (difference = second brain minus first; CI excludes 0 = a real difference):")
+say("\n   Paired comparison on the SAME seeds (difference = second brain minus first). 'No difference detected'")
+say("   means the interval includes 0 - it does NOT show the brains are equally safe. Eval seeds are the evidence;")
+say("   dev seeds were used for tuning, so pooled dev+eval numbers are shown only for reference.")
 for p in prow:
-    if p["split"] in ("eval", "all") and p["metric"] in ("contacts per run", "closest gap (m)"):
+    if p["metric"] in ("runs touching a person (%)", "closest gap (m)"):
         b_, a_ = p["comparison"].split(" - ")
-        say(f"   {p['split']:4s} {p['comparison']:24s} {p['metric']:18s} {p['mean difference [95% CI]']:22s} "
+        say(f"   {p['split']:40s} {p['comparison']:22s} {p['metric']:26s} {p['mean difference [95% CI]']:32s} "
             f"{b_} better in {p['seeds second better']}, {a_} better in {p['seeds first better']}, ties {p['ties']} "
-            f"-> CI excludes 0: {p['CI excludes 0']}")
+            f"-> {p['verdict']}")
 
 # ------------------------------------------------------------------ B. scripted people
 by_run_brain = {r["run_id"]: r for r in runs}
@@ -148,13 +203,14 @@ for name in sorted({c["name"] for c in crossers}):
                      "correct %": round(100 * np.mean([c["action"] == c["expected"] and float(c["min_gap"]) > 0
                                                        for c in cs]), 1) if cs[0]["expected"] != "decide" else "-",
                      "contact %": round(100 * np.mean([float(c["min_gap"]) <= 0 for c in cs]), 1),
+                     "contact CI": ci_text(sum(float(c["min_gap"]) <= 0 for c in cs), len(cs)),
                      "mean closest gap (m)": round(float(np.mean([float(c["min_gap"]) for c in cs])), 2),
                      "actions": ", ".join(f"{a} {n}" for a, n in sorted(
                          {(a or "never reached"): sum(1 for c in cs if c["action"] == a)
                           for a in {c["action"] for c in cs}}.items(),
                          key=lambda kv: -kv[1]))})
 write("by_scripted_person.csv", rows)
-table(rows, ["person", "expected", "brain", "runs", "correct %", "contact %", "mean closest gap (m)", "actions"],
+table(rows, ["person", "expected", "brain", "runs", "correct %", "contact %", "contact CI", "mean closest gap (m)", "actions"],
       "B. Scripted people (dev + eval pooled)")
 
 # ------------------------------------------------------------------ C-E. scene groups
@@ -169,12 +225,13 @@ def group_rows(keyfn, title, fname, only=None):
         ids = groups[(g, b)]
         rows.append({"group": g, "brain": b, "runs": len(ids),
                      "touch a person %": round(100 * np.mean([per[i]["contact_run"] for i in ids]), 1),
+                     "touch CI": ci_text(sum(per[i]["contact_run"] for i in ids), len(ids)),
                      "near misses/run": round(float(np.mean([per[i]["near_misses"] for i in ids])), 2),
                      "closest gap (m)": round(float(np.mean([per[i]["min_gap"] for i in ids])), 2),
                      "goal %": round(100 * np.mean([per[i]["goal"] for i in ids]), 1),
                      "time (s)": round(float(np.mean([per[i]["time"] for i in ids])), 1)})
     write(fname, rows)
-    table(rows, ["group", "brain", "runs", "touch a person %", "near misses/run", "closest gap (m)", "goal %", "time (s)"], title)
+    table(rows, ["group", "brain", "runs", "touch a person %", "touch CI", "near misses/run", "closest gap (m)", "goal %", "time (s)"], title)
     return rows
 
 
@@ -194,9 +251,10 @@ for name in ("P1", "P2", "P3", "P4", "P5"):
             if cs:
                 rows.append({"person": name, "timing": f"{lab} (median {med:+.2f} s)", "brain": b, "runs": len(cs),
                              "contact %": round(100 * np.mean([float(c["min_gap"]) <= 0 for c in cs]), 1),
+                             "contact CI": ci_text(sum(float(c["min_gap"]) <= 0 for c in cs), len(cs)),
                              "mean closest gap (m)": round(float(np.mean([float(c["min_gap"]) for c in cs])), 2)})
 write("by_timing.csv", rows)
-table(rows, ["person", "timing", "brain", "runs", "contact %", "mean closest gap (m)"],
+table(rows, ["person", "timing", "brain", "runs", "contact %", "contact CI", "mean closest gap (m)"],
       "D. Crossers stepping out earlier vs later than the median (timing jitter, dev + eval)")
 bp = np.median([int(s["background_people"]) for s in scen.values()])
 tc = np.median([int(s["traffic_cars"]) for s in scen.values()])
@@ -283,6 +341,27 @@ for f_ in fails:
 table(fails, ["run", "split", "failure", "person involved", "aware of cars", "gap (m)", "when (s)"],
       "G. Every run that touched a person or did not reach the goal")
 
+# ------------------------------------------------------------------ H. report-ready sentences
+stmt = [f"Safety statements for {folder} (eval = held-out seeds; exact / Newcombe 95 % intervals)", ""]
+for b in brains:
+    ids = [r["run_id"] for r in runs if r["brain"] == b and r["split"] == "eval"]
+    if ids:
+        k = sum(per[i]["contact_run"] for i in ids)
+        g = sum(per[i]["goal"] for i in ids)
+        stmt.append(f"{b}: {rate_text(k, len(ids), 'eval runs')} touched a person; "
+                    f"{rate_text(g, len(ids), 'eval runs')} reached the goal.")
+stmt.append("")
+for p in prow:
+    if p["split"].startswith("eval") and p["metric"] in ("runs touching a person (%)", "reached the goal (%)"):
+        stmt.append(f"{p['comparison']}, {p['metric']}: {p['mean difference [95% CI]']} over {p['seeds']} paired eval seeds "
+                    f"({p['seeds that differ']} seed(s) differ, McNemar p = {p['McNemar exact p']}) -> {p['verdict']}.")
+stmt += ["", "Wording: a zero count is 'no contact observed in n runs', with its interval - not a zero failure rate;",
+         "an interval that includes 0 is 'no difference detected', not 'the same safety'."]
+open(os.path.join(out, "safety_statements.txt"), "w").write("\n".join(stmt) + "\n")
+say("\nH. Report-ready sentences (also in safety_statements.txt)")
+for line in stmt:
+    say("   " + line)
+
 open(os.path.join(out, "group_results.txt"), "w").write("\n".join(lines) + "\n")
 
 # ------------------------------------------------------------------ charts
@@ -296,14 +375,14 @@ try:
         for j, sp in enumerate(("dev", "eval")):
             for i, b in enumerate(brains):
                 ids = [r["run_id"] for r in runs if r["brain"] == b and r["split"] == sp]
-                m, lo, hi = boot_ci([per[x][k] for x in ids])
+                m, lo, hi = interval(k, [per[x][k] for x in ids])
                 xpos = j * (len(brains) + 1) + i
                 ax.bar(xpos, m * mult, color=colors.get(b, "gray"), label=b if j == 0 else None)
                 ax.errorbar(xpos, m * mult, yerr=[[m * mult - lo * mult], [hi * mult - m * mult]], color="k", capsize=3)
         ax.set_xticks([(len(brains) - 1) / 2, len(brains) + 1 + (len(brains) - 1) / 2], ["dev", "eval"])
         ax.set_title(label, fontsize=10)
     axes[0].legend(fontsize=8)
-    fig.suptitle("Mean and 95% bootstrap confidence interval over seeds")
+    fig.suptitle("Mean and 95% interval over seeds (exact for % of runs, bootstrap for averages)")
     plt.tight_layout(); plt.savefig(os.path.join(out, "main_ci.png"), dpi=120); plt.close()
     fig, ax = plt.subplots(1, 2, figsize=(13, 4))
     names = sorted({c["name"] for c in crossers})

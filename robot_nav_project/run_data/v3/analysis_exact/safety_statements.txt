@@ -1,0 +1,15 @@
+Safety statements for run_data/v3 (eval = held-out seeds; exact / Newcombe 95 % intervals)
+
+reactive: 14 of 20 eval runs (95 % CI 45.7-88.1 %) touched a person; 20 of 20 eval runs (95 % CI 83.2-100.0 %) reached the goal.
+predictive: 1 of 20 eval runs (95 % CI 0.1-24.9 %) touched a person; 18 of 20 eval runs (95 % CI 68.3-98.8 %) reached the goal.
+lstm: 0 of 20 eval runs (95 % CI 0.0-16.8 %) touched a person; 19 of 20 eval runs (95 % CI 75.1-99.9 %) reached the goal.
+
+predictive - reactive, runs touching a person (%): -65.0 [-80.4, -38.5] points over 20 paired eval seeds (13 seed(s) differ, McNemar p = <0.001) -> difference detected.
+predictive - reactive, reached the goal (%): -10.0 [-30.1, +7.7] points over 20 paired eval seeds (2 seed(s) differ, McNemar p = 0.500) -> no difference detected (not the same as equal).
+lstm - reactive, runs touching a person (%): -70.0 [-85.5, -42.8] points over 20 paired eval seeds (14 seed(s) differ, McNemar p = <0.001) -> difference detected.
+lstm - reactive, reached the goal (%): -5.0 [-23.6, +11.6] points over 20 paired eval seeds (1 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+lstm - predictive, runs touching a person (%): -5.0 [-23.6, +11.6] points over 20 paired eval seeds (1 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+lstm - predictive, reached the goal (%): +5.0 [-15.5, +25.8] points over 20 paired eval seeds (3 seed(s) differ, McNemar p = 1.000) -> no difference detected (not the same as equal).
+
+Wording: a zero count is 'no contact observed in n runs', with its interval - not a zero failure rate;
+an interval that includes 0 is 'no difference detected', not 'the same safety'.

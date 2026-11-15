@@ -1,0 +1,58 @@
+brain,seed,kind,t,status,near,gap,detail
+lstm,3,status flicker,2.4,swerving left around a person,P1,10.64,swerving left around a person > driving > swerving left around a person > swerving right around a person
+lstm,3,target flip,2.6,swerving left around a person,P1,10.2,lane target +1.5 -> +2.5 -> +0.0 m
+lstm,3,target flip,3.2,swerving left around a person,P1,8.96,lane target +2.5 -> +3.0 -> -0.5 m
+lstm,3,status flicker,3.5,driving,P1,8.34,driving > back into the lane > driving > slowing for a person
+lstm,3,target flip,5.3,swerving left around a person,P1,4.36,lane target +0.0 -> +3.0 -> +2.5 m
+lstm,3,target flip,33.3,swerving left around a person,P2,9.31,lane target +0.0 -> +0.5 -> -2.5 m
+lstm,3,status flicker,33.3,swerving left around a person,P2,9.31,swerving left around a person > swerving right around a person > swerving left around a person > slowing for a
+lstm,3,target flip,33.6,swerving left around a person,P2,8.66,lane target -2.5 -> +0.5 -> +0.0 m
+lstm,3,target flip,33.9,swerving right around a person,P2,8.03,lane target +0.0 -> -2.5 -> -2.0 m
+lstm,3,steering wobble,36.0,swerving right around a person,P2,2.95,turn rate flips at 36.0 and 37.2 s
+lstm,3,target flip,37.1,swerving right around a person,P2,1.27,lane target -2.0 -> -2.5 -> -2.0 m
+lstm,3,status flicker,77.8,driving,P3,10.61,driving > stopping for a person > stopped for a person > stopping: person on the zebra crossing
+lstm,3,target flip,98.3,swerving right around a person,P3,8.99,lane target -2.5 -> -3.0 -> +0.5 m
+lstm,3,steering wobble,98.5,swerving left around a person,P3,9.23,turn rate flips at 98.5 and 99.9 s
+lstm,3,target flip,101.4,swerving right around a person,P4,4.34,lane target +0.0 -> -3.0 -> -2.5 m
+lstm,3,steering wobble,126.8,swerving right around a person,P5,9.52,turn rate flips at 126.8 and 127.7 s
+lstm,3,target flip,126.8,swerving right around a person,P5,9.52,lane target +0.0 -> -2.0 -> -1.5 m
+lstm,3,target flip,129.0,back into the lane,P5,4.43,lane target -0.5 -> +0.0 -> -1.0 m
+lstm,3,steering wobble,142.1,swerving right around a person,P5,1.49,turn rate flips at 142.1 and 143.6 s
+lstm,0,target flip,0.8,swerving right around a person,P1,13.62,lane target +0.0 -> -0.5 -> +0.0 m
+lstm,0,steering wobble,4.1,swerving right around a person,P1,6.63,turn rate flips at 4.1 and 4.5 s
+lstm,0,target flip,4.2,swerving right around a person,P1,6.46,lane target -0.5 -> -1.0 -> +2.5 m
+lstm,0,steering wobble,74.9,swerving right around a person,P4,9.79,turn rate flips at 74.9 and 75.2 s
+lstm,0,target flip,75.7,swerving right around a person,P4,8.35,lane target -2.5 -> -3.0 -> +0.5 m
+lstm,0,target flip,77.2,back into the lane,P4,5.11,lane target +0.5 -> +0.0 -> +0.5 m
+lstm,0,target flip,77.8,swerving left around a person,P4,3.91,lane target +0.5 -> +2.5 -> -3.0 m
+lstm,0,steering wobble,104.2,swerving right around a person,P5,7.48,turn rate flips at 104.2 and 105.7 s
+lstm,0,target flip,104.2,swerving right around a person,P5,7.48,lane target +0.0 -> -2.5 -> -2.0 m
+lstm,0,target flip,104.7,swerving right around a person,P5,6.3,lane target -2.0 -> -1.5 -> -2.0 m
+lstm,0,steering wobble,106.2,swerving right around a person,P5,3.34,turn rate flips at 106.2 and 106.8 s
+lstm,1,status flicker,2.4,swerving left around a person,P1,10.65,swerving left around a person > swerving right around a person > swerving left around a person > swerving righ
+lstm,1,target flip,2.8,swerving left around a person,P1,9.86,lane target +2.5 -> +3.0 -> -0.5 m
+lstm,1,target flip,3.6,swerving left around a person,P1,8.41,lane target +2.0 -> +2.5 -> -0.5 m
+lstm,1,steering wobble,3.9,swerving right around a person,P1,7.88,turn rate flips at 3.9 and 5.2 s
+lstm,1,steering wobble,6.0,swerving right around a person,P1,3.63,turn rate flips at 6.0 and 6.6 s
+lstm,1,target flip,6.1,swerving right around a person,P1,3.47,lane target -0.5 -> -2.5 -> +2.5 m
+lstm,1,target flip,6.9,swerving left around a person,P1,2.06,lane target +2.0 -> +1.5 -> +2.0 m
+lstm,1,status flicker,7.9,squeezing past (not much room),P1,0.79,squeezing past (not much room) > swerving left around a person > squeezing past (not much room) > swerving lef
+lstm,1,target flip,8.5,swerving left around a person,P1,0.55,lane target +1.5 -> +1.0 -> +1.5 m
+lstm,1,target flip,9.1,squeezing past (not much room),P1,0.41,lane target +1.5 -> +4.0 -> +1.0 m
+lstm,1,target flip,9.3,back into the lane,P1,0.44,lane target +1.0 -> +0.0 -> +0.5 m
+lstm,1,steering wobble,10.2,swerving left around a person,P1,0.65,turn rate flips at 10.2 and 11.6 s
+lstm,1,target flip,10.3,swerving left around a person,P1,0.7,lane target +1.5 -> +2.0 -> +1.5 m
+lstm,1,target flip,11.6,swerving left around a person,P1,2.59,lane target +1.5 -> +2.0 -> +0.0 m
+lstm,1,steering wobble,38.3,swerving right around a person,P2,2.78,turn rate flips at 38.3 and 39.7 s
+lstm,1,target flip,38.9,swerving right around a person,P2,1.75,lane target -1.0 -> -1.5 -> -1.0 m
+lstm,1,target flip,54.8,swerving left around a person,P3,15.86,lane target +0.5 -> +1.0 -> +0.0 m
+lstm,1,steering wobble,78.4,swerving right around a person,P3,6.85,turn rate flips at 78.4 and 79.7 s
+lstm,1,target flip,79.3,swerving right around a person,P3,8.18,lane target -2.5 -> -3.0 -> +0.5 m
+lstm,1,target flip,83.1,swerving right around a person,P4,4.25,lane target +0.0 -> -3.0 -> -2.5 m
+lstm,1,status flicker,90.8,car ahead,P4,6.03,car ahead > slowing for the bend > car ahead > slowing for the bend
+lstm,1,target flip,109.9,swerving right around a person,P5,8.38,lane target -2.0 -> -2.5 -> +0.0 m
+lstm,1,steering wobble,110.4,back into the lane,P5,7.53,turn rate flips at 110.4 and 111.8 s
+lstm,1,target flip,111.1,swerving left around a person,P5,5.68,lane target +0.0 -> +1.0 -> +0.5 m
+lstm,1,status flicker,111.1,swerving left around a person,P5,5.68,swerving left around a person > back into the lane > swerving left around a person > back into the lane
+lstm,1,target flip,111.5,back into the lane,P5,4.74,lane target +0.5 -> +0.0 -> +0.5 m
+lstm,1,steering wobble,112.6,swerving left around a person,P5,3.17,turn rate flips at 112.6 and 113.0 s

@@ -16,15 +16,16 @@
 
     python run_sim.py --brain reactive          # who drives: predictive (default), reactive, or
     python run_sim.py --brain none              #   none = the old placeholder that ignores people
-    python run_sim.py --brain lstm              # the trained LSTM v2 predicts where people go
+    python run_sim.py --brain lstm              # the trained LSTM (v3, config.LSTM_MODEL) predicts where people go
 
 The car is driven by a brain (brains.py) + the shared planner (planner.py):
 it sees people only through its front camera (perception.py), predicts where
 they will go (or not, for the reactive brain) and picks a safe path: keep
 going, slow down, swerve, or stop. The text above the car says what it is
 doing and why. At the end the run's metrics are printed (metrics.py) and saved as a
-report in run_reports/<brain>_seed<seed>_<date-time>/ (report.html opens in the browser,
-plus report.txt and a speed / closest-gap chart). --no-report skips it.
+report in run_reports/<brain>_seed<seed>_<date-time>/ (report.html, report.txt, a speed / closest-gap
+chart, run.json), and the brain's page run_reports/<brain>.html is rebuilt and opened in the browser
+(all runs of that brain, next to the other two brains - brain_pages.py). --no-report skips it.
 """
 import argparse
 import os
@@ -148,7 +149,14 @@ def main():
         if trace:
             from run_report import write_report
             folder, page = write_report(info, row, people, trace, args)
-            print(f"Report saved: {folder}/ (report.html, report.txt, report.png)")
+            print(f"Report saved: {folder}/ (report.html, report.txt, report.png, run.json)")
+            try:                                   # the per-brain pages (run_reports/<brain>.html)
+                from brain_pages import build_all
+                pages = build_all()
+                page = pages.get(args.brain, page)
+                print(f"Brain page updated: {page}")
+            except Exception as ex:                # the run's own report still opens
+                print(f"(brain pages not updated: {ex})")
             if not args.headless:
                 import webbrowser
                 webbrowser.open("file://" + os.path.abspath(page))
