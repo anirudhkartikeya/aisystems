@@ -116,7 +116,7 @@ class Simulation:
         self._clock_start = None      # for keeping the GUI in real time
         self._light_states = {}
         # what the robot should do for each scripted person, and what it did
-        self.crosser_log = [dict(ped.plan, ped_id=ped.ped_id, min_gap=math.inf, action=None, stopped=False)
+        self.crosser_log = [dict(ped.plan, ped_id=ped.ped_id, min_gap=math.inf, action=None, stopped=False, cleared=False)
                             for ped in self.peds if getattr(ped, "plan", None)]
 
         self.sync_visuals()
@@ -171,7 +171,7 @@ class Simulation:
             "path_length": self.path_length,
             "traffic_ped_contacts": self.traffic_ped_contacts,
             "crossers": [{k: c[k] for k in ("name", "expected", "action", "min_gap", "behaviour", "side",
-                                            "contact", "zebra")} for c in self.crosser_log],
+                                            "contact", "zebra", "cleared")} for c in self.crosser_log],
             "seed": self.seed,
             "layout": self.layout,
             "scenario": self.scenario,
@@ -331,6 +331,9 @@ class Simulation:
             if speed < 0.3 and 0 < ahead < 12:
                 log["stopped"] = True
             if ahead < 0:                                  # the robot has reached this person
+                # already out of the car's way? (sideways distance between them, minus both half-widths)
+                lat_p = ped.path.project(ped.x, ped.y)[2]
+                log["cleared"] = abs(lat_p - lateral) - config.CAR_WIDTH / 2 - ped.radius > config.PED_MARGIN
                 if log["stopped"]:
                     log["action"] = "stop"
                 elif lateral > 0.9:

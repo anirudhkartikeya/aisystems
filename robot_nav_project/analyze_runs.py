@@ -34,7 +34,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from metrics import count_contacts_and_near_misses
+from metrics import count_contacts_and_near_misses, is_correct
 from stats import p_text, paired_rate_diff, rate_ci, rate_text, verdict, zero_count_ci
 
 folder = sys.argv[1] if len(sys.argv) > 1 else "run_data/v3"
@@ -200,8 +200,8 @@ for name in sorted({c["name"] for c in crossers}):
         if not cs:
             continue
         rows.append({"person": name, "expected": cs[0]["expected"], "brain": b, "runs": len(cs),
-                     "correct %": round(100 * np.mean([c["action"] == c["expected"] and float(c["min_gap"]) > 0
-                                                       for c in cs]), 1) if cs[0]["expected"] != "decide" else "-",
+                     "correct %": round(100 * np.mean([bool(is_correct(c)) for c in cs]), 1)
+                     if cs[0]["expected"] != "decide" else "-",
                      "contact %": round(100 * np.mean([float(c["min_gap"]) <= 0 for c in cs]), 1),
                      "contact CI": ci_text(sum(float(c["min_gap"]) <= 0 for c in cs), len(cs)),
                      "mean closest gap (m)": round(float(np.mean([float(c["min_gap"]) for c in cs])), 2),

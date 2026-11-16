@@ -35,7 +35,7 @@ import pybullet as p
 
 import config
 from controllers import placeholder_controller
-from metrics import EpisodeMetrics
+from metrics import EpisodeMetrics, action_text
 from scenarios import SCENARIOS
 from simulation import Simulation
 from world import LAYOUTS
@@ -141,9 +141,8 @@ def main():
               f"hard brakes {row['hard_brakes']}  |  time stopped {row['time_stopped']} s  |  "
               f"ADE {row['ade']} m  FDE {row['fde']} m")
         for person in people:
-            ok = "OK " if person["action"] == person["expected"] and person["min_gap"] > 0 else \
-                ("-- " if person["expected"] == "decide" else "NO ")
-            print(f"   {ok}{person['name']}: expected {person['expected']:12s} did {str(person['action']):12s} "
+            ok = {True: "OK ", False: "NO ", None: "-- "}[person["correct"]]
+            print(f"   {ok}{person['name']}: expected {person['expected']:12s} did {action_text(person):12s} "
                   f"closest {person['min_gap']:.2f} m  ({person['behaviour']}, from the {person['side']}, "
                   f"contact {person['contact']:+.1f})")
         if trace:

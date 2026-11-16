@@ -196,6 +196,8 @@ class TrafficManager:
         """Choose every car's acceleration for the next control step."""
         dt = config.CONTROL_DT
         self._escort_track = self._escort_update(ctx)
+        if self.escort is not None:                       # seen from outside: it keeps level with the robot
+            self.escort.pacing = self.escort_state == "escorting"
         for veh in self.vehicles:
             if not veh.active:
                 if veh is self.escort and self.escort_state == "waiting":

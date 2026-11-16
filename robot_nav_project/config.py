@@ -403,6 +403,14 @@ VEH_COMFORT = 1.2
 COST_SIDEWAYS = 1.0            # per metre away from the route
 COST_ONCOMING = 4.0            # for using the oncoming lane (only when it is free)
 ONCOMING_WAIT = 4.0            # s: the car must have been held up this long before it may go round through the oncoming lane (0 = at once)
+GRADE_CLEARED_STRAIGHT = True  # grading: a scripted person who walks across and is already out of the car's way when it
+                               #   gets there may also be passed straight (False = only the planned swerve counts)
+HOLD_STANDING = True           # while a new sideways move waits for its confirmation, a standing car stays standing
+ONCOMING_CONFIRM = 1.0         # s: a move into the oncoming lane must stay the best choice this long before it starts
+PACING_SHADOW = 6.0            # m: a car keeping level with us (the escort) is predicted to block its lane this far ahead
+                               #   of its front too - we can't cut in front of a car that moves on when we do. 0 = off
+STILL_CARS_BLOCK = True        # a lane (sideways position) filled further ahead by the escort (a car keeping level with us) counts as
+                               #   blocked, like one with a person standing in it (False = only people, as before)
 COST_SLOW = 3.5                # for going slower than allowed (full stop = 2.5)
 COST_WAIT = 1.0                # extra per second already spent held up by a person (then it goes round)
 COST_HARD_BRAKE = 1.0          # for braking hard instead of gently

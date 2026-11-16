@@ -16,7 +16,7 @@ import math
 import os
 
 import config
-from metrics import surface_gap
+from metrics import action_text, is_correct, surface_gap
 
 
 class Trace:
@@ -133,9 +133,9 @@ def write_report(info, row, people, trace, args, folder="run_reports"):
     lines += ["", "Scripted people (OK = handled as planned, NO = not, -- = not graded):"]
     prow = []
     for p_ in people:
-        ok = "OK" if p_["action"] == p_["expected"] and p_["min_gap"] > 0 else ("--" if p_["expected"] == "decide" else "NO")
+        ok = {True: "OK", False: "NO", None: "--"}[is_correct(p_)]
         prow.append((ok, p_))
-        lines.append(f"  {ok} {p_['name']}: expected {p_['expected']:12s} did {str(p_['action']):12s} "
+        lines.append(f"  {ok} {p_['name']}: expected {p_['expected']:12s} did {action_text(p_):12s} "
                      f"closest {p_['min_gap']:.2f} m   ({p_['behaviour']}, from the {p_['side']}, "
                      f"{'on a zebra' if p_['zebra'] else 'not on a crossing'})")
     open(os.path.join(out, "report.txt"), "w").write("\n".join(lines) + "\n")
@@ -147,7 +147,7 @@ def write_report(info, row, people, trace, args, folder="run_reports"):
                    f"<td class=x>{e(text)}</td></tr>" for key, label, text in EXPLAIN if key in row)
     people_rows = "".join(
         f"<tr class={'ok' if ok == 'OK' else 'bad' if ok == 'NO' else ''}><td>{ok}</td><td>{e(p_['name'])}</td>"
-        f"<td>{e(p_['expected'])}</td><td>{e(str(p_['action']))}</td><td class=v>{p_['min_gap']:.2f}</td>"
+        f"<td>{e(p_['expected'])}</td><td>{e(action_text(p_))}</td><td class=v>{p_['min_gap']:.2f}</td>"
         f"<td>{e(p_['behaviour'])}, from the {e(p_['side'])}</td></tr>" for ok, p_ in prow)
     img = ""
     if has_chart:
@@ -185,8 +185,8 @@ time: <b>{row['time']} s</b></p>
         sets["model"] = os.path.basename(config.LSTM_MODEL)
     rec = {"brain": args.brain, "layout": args.layout, "scenario": args.scenario, "seed": info["seed"],
            "lighting": config.LIGHTING, "made": stamp.replace("_", " "), "settings": sets,
-           "row": row, "people": [{k: p_[k] for k in ("name", "expected", "action", "min_gap", "behaviour", "side", "zebra")
-                                   if k in p_} for p_ in people]}
+           "row": row, "people": [{k: p_[k] for k in ("name", "expected", "action", "min_gap", "behaviour", "side", "zebra",
+                                                       "cleared", "correct") if k in p_} for p_ in people]}
     with open(os.path.join(out, "run.json"), "w") as f:
         json.dump(rec, f, indent=1, default=lambda v: v.item() if hasattr(v, "item") else str(v))
     return out, path

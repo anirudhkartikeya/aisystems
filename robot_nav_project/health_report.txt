@@ -1,4 +1,4 @@
-HEALTH CHECK - 2026-11-13 20:10 - /Users/anirudhpisipati/Documents/robot_nav/robot_nav_blender 4
+HEALTH CHECK - 2026-11-15 23:00 - /Users/anirudhpisipati/Documents/robot_nav/robot_nav_blender 4
 
 1. SETUP
   python 3.10.20 | numpy 1.26.4 | pybullet ok | torch 2.14.0 | ultralytics 8.4.143 | PIL 12.3.0 | matplotlib 3.10.9 | skimage 0.25.2 | pandas 2.3.3
@@ -27,20 +27,20 @@ HEALTH CHECK - 2026-11-13 20:10 - /Users/anirudhpisipati/Documents/robot_nav/rob
   [PASS] lstm brain drives with today's settings - seed 0: goal 0 contact(s), seed 1: goal 0 contact(s), seed 2: goal 0 contact(s)
   [WARN] reactive: same as the dev stress test - no run_data/stress_dev_escort/stress_runs.csv to compare with
   [WARN] predictive: same as the dev stress test - no run_data/stress_dev_escort/stress_runs.csv to compare with
-  [PASS] lstm: same result as the dev stress test (run_data/stress_dev_escort_lstm) - 3/3 runs identical
+  [PASS] lstm: same result as the dev stress test (run_data/stress_dev_p4fix_lstm) - 3/3 runs identical
   [PASS] the same scene twice gives the same result - goal / goal
   [PASS] new parts switched off -> run_data/v3 reproduced exactly - 6/6 runs identical (no filter, no guard, no smoothing, LSTM v2; dev + eval seeds)
 
 5. RUN_SIM (the normal command, without a window)
-  [PASS] python run_sim.py --headless works and writes its report - exit 0, 7 s, report run_reports/predictive_seed3_2026-11-13_20-11-20 | Result: goal  |  time 116.2 s  |  path 195.42 m  |  min gap 0.49 m  |  collisions 0  |  cr
+  [PASS] python run_sim.py --headless works and writes its report - exit 0, 8 s, report run_reports/predictive_seed3_2026-11-15_23-00-40 | Result: goal  |  time 116.3 s  |  path 195.37 m  |  min gap 0.49 m  |  collisions 0  |  cr
   [PASS] the brain pages are rebuilt after the run - run_reports/predictive.html updated; pages present: lstm, predictive, reactive
 
 6. YOLO
-  [PASS] day model on dataset (whole picture) - found 38/43 people in 20 val pictures (0.88), 61 ms/picture
-  [PASS] day model on dataset (sliced) - found 39/43 people in 20 val pictures (0.91), 39 ms/picture
-  [PASS] day model on dataset_night (whole picture) - found 51/65 people in 20 val pictures (0.78), 11 ms/picture
-  [PASS] day model on dataset_night (sliced) - found 53/65 people in 20 val pictures (0.82), 36 ms/picture
-  [PASS] day + night model on dataset (whole picture) - found 39/43 people in 20 val pictures (0.91), 12 ms/picture
+  [PASS] day model on dataset (whole picture) - found 38/43 people in 20 val pictures (0.88), 63 ms/picture
+  [PASS] day model on dataset (sliced) - found 39/43 people in 20 val pictures (0.91), 40 ms/picture
+  [PASS] day model on dataset_night (whole picture) - found 51/65 people in 20 val pictures (0.78), 10 ms/picture
+  [PASS] day model on dataset_night (sliced) - found 53/65 people in 20 val pictures (0.82), 34 ms/picture
+  [PASS] day + night model on dataset (whole picture) - found 39/43 people in 20 val pictures (0.91), 13 ms/picture
   [PASS] day + night model on dataset (sliced) - found 38/43 people in 20 val pictures (0.88), 34 ms/picture
   [PASS] day + night model on dataset_night (whole picture) - found 54/65 people in 20 val pictures (0.83), 10 ms/picture
   [PASS] day + night model on dataset_night (sliced) - found 56/65 people in 20 val pictures (0.86), 35 ms/picture

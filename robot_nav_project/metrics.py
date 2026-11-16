@@ -18,6 +18,34 @@ import numpy as np
 import config
 
 
+GRADED = ("swerve_left", "swerve_right", "stop")
+
+
+def is_correct(c):
+    """Did the car handle this scripted person as planned? True / False, or None if not graded (P5).
+    The planned action, without touching them. With GRADE_CLEARED_STRAIGHT, a person who WALKS ACROSS
+    (behaviour "cross") and is already out of the car's way when it gets there may also be passed
+    straight - swerving for someone who has gone is not needed ("cleared": sideways distance minus
+    both half-widths > PED_MARGIN at that moment)."""
+    if c.get("expected") not in GRADED:
+        return None
+    if float(c.get("min_gap", 0)) <= 0:
+        return False
+    if c.get("action") == c["expected"]:
+        return True
+    cleared = c.get("cleared") in (True, 1, "1", "True", "true")
+    return bool(getattr(config, "GRADE_CLEARED_STRAIGHT", False) and c["expected"] in ("swerve_left", "swerve_right")
+                and c.get("behaviour") == "cross" and c.get("action") == "straight" and cleared)
+
+
+def action_text(c):
+    """what the car did, for reports: 'straight (already crossed)' when that was fine"""
+    a = str(c.get("action"))
+    if a == "straight" and c.get("action") != c.get("expected") and is_correct(c):
+        return "straight (already crossed)"
+    return a
+
+
 # ---------------- the ONE definition of "gap", "contact" and "near miss" ----------------
 def surface_gap(footprint, x, y, radius):
     """Gap (m) between the car's SURFACE and a person's SURFACE - not between centres.
@@ -188,8 +216,8 @@ class EpisodeMetrics:
     def finish(self, info, brain=""):
         sim = self.sim
         crossers = info["crossers"]
-        graded = [c for c in crossers if c["expected"] in ("swerve_left", "swerve_right", "stop")]
-        correct = sum(1 for c in graded if c["action"] == c["expected"] and c["min_gap"] > 0)
+        graded = [c for c in crossers if c["expected"] in GRADED]
+        correct = sum(1 for c in graded if is_correct(c))
         reacts = [self.reaction[i] for i in self.reaction]
         ade, fde = self._prediction_errors(sim.t)
         # a run that STOPPED at a contact (run_sim.py without --drive-through) ends inside the step
@@ -218,6 +246,7 @@ class EpisodeMetrics:
             people.append({"brain": brain, "seed": info["seed"], "name": c["name"], "expected": c["expected"],
                            "action": c["action"], "min_gap": round(c["min_gap"], 3), "behaviour": c["behaviour"],
                            "side": c["side"], "contact": round(float(c["contact"]), 2), "zebra": c["zebra"],
+                           "cleared": bool(c.get("cleared", False)), "correct": is_correct(c),
                            "reaction_gap": round(self.reaction[c["ped_id"]], 2) if c["ped_id"] in self.reaction
                            else math.nan})
         return row, people

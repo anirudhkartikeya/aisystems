@@ -196,7 +196,13 @@ def predict_vehicles(vehicles, times, robot, me_s=None):
                 k += 1
             pos.append(els[k].poly.point_at(min(ss, els[k].length)))
         pos = np.array(pos)                                  # (K, 3): x, y, heading
-        for o, r in v._offsets:
+        offs = list(v._offsets)
+        if config.PACING_SHADOW > 0 and getattr(v, "pacing", False):
+            # a car keeping level with us (the escort) moves on when we do: the lane beside us is taken
+            # for PACING_SHADOW m ahead of it too, so we can't cut in front of it
+            front, rr = max(v._offsets)
+            offs += [(front + k, rr) for k in np.arange(1.0, config.PACING_SHADOW + 1e-9, 1.0)]
+        for o, r in offs:
             centres.append(pos[:, :2] + np.stack([np.cos(pos[:, 2]) * o, np.sin(pos[:, 2]) * o], axis=1))
             radii.append(r)
     if not centres:
@@ -467,13 +473,33 @@ class Planner:
         # predicted to be) in it? The same for every speed - it only helps choose WHICH lane:
         # slowing down behind a person standing in the lane only delays the problem.
         blocked_end = np.zeros(cx.shape[:2], dtype=bool)
-        if predictions:
-            F = np.stack([pr.at(T[-1:])[0] for pr in predictions])               # (N, 2)
+        # ... and (STILL_CARS_BLOCK) the same for a car keeping level with us (the escort): the lane it
+        # fills is no way round a person - without this the car crept "towards" it at P4
+        still = []
+        if config.STILL_CARS_BLOCK:
+            for vh in vehicles:
+                pacing = config.PACING_SHADOW > 0 and getattr(vh, "pacing", False)
+                if pacing:
+                    offs = list(vh._offsets)
+                    if pacing:
+                        front, rr = max(vh._offsets)
+                        offs += [(front + k, rr) for k in np.arange(1.0, config.PACING_SHADOW + 1e-9, 1.0)]
+                    still += [(vh.x + math.cos(vh.heading) * o, vh.y + math.sin(vh.heading) * o, rr) for o, rr in offs]
+        if predictions or still:
             ahead = s0 + config.CAR_LENGTH / 2 + np.arange(1.0, config.PLAN_CORRIDOR + 1e-9, 1.0)   # (M,)
             ex = self.frame.to_xy(np.broadcast_to(ahead[None], (len(self.offsets), len(ahead))),
                                   np.broadcast_to(self.offsets[:, None], (len(self.offsets), len(ahead))))
-            g = np.hypot(ex[..., None, 0] - F[:, 0], ex[..., None, 1] - F[:, 1]) - self.car_radius - pr_r
-            lane_blocked = g.min(axis=(1, 2)) < config.PED_MARGIN                # (D,)
+            lane_blocked = np.zeros(len(self.offsets), dtype=bool)
+            if predictions:
+                F = np.stack([pr.at(T[-1:])[0] for pr in predictions])           # (N, 2)
+                g = np.hypot(ex[..., None, 0] - F[:, 0], ex[..., None, 1] - F[:, 1]) - self.car_radius - pr_r
+                lane_blocked |= g.min(axis=(1, 2)) < config.PED_MARGIN            # (D,)
+            if still:
+                sc = np.array(still)
+                g = np.hypot(ex[..., None, 0] - sc[:, 0], ex[..., None, 1] - sc[:, 1]) - self.car_radius - sc[:, 2]
+                car_blocked = g.min(axis=(1, 2)) < config.VEH_MARGIN
+                car_blocked[on_route] = False                # our own lane: a car ahead is just followed
+                lane_blocked |= car_blocked
             blocked_end = np.broadcast_to(lane_blocked[:, None], cx.shape[:2])
 
         # people safe: every person keeps PED_MARGIN - except someone the car is ALREADY closer to
@@ -515,14 +541,15 @@ class Planner:
         full = 0                                                    # index of v_cap in v_targets
         conflict = bool(np.any(keep & ((c_ped[:, full] < config.PED_COMFORT) | blocked_end[:, full])))
         allowed = np.ones_like(safe) if (conflict and not lock) else keep[:, None] & np.ones_like(safe)
+        # which sideways targets END in the oncoming lane (a slow creep towards it stays out of it
+        # inside the 4 s plan, so the share of the plan in that lane alone would miss it)
+        s_end = s0 + L[:, 0, 0]
+        d_end = self.offsets[:, None] + np.array([-self.half_width, 0.0, self.half_width])[None, :]
+        onc_target = (self.lanes.lookup(np.repeat(s_end[:, None], 3, axis=1), d_end) == ONCOMING).any(axis=1)
+        onc_target[on_route] = False
         if config.ONCOMING_WAIT > 0 and self.wait < config.ONCOMING_WAIT:
             # the oncoming lane is a last resort: first stop and wait for the person to move on;
-            # only after ONCOMING_WAIT seconds held up may the car go round through it. Judged by
-            # where each sideways target ENDS (a slow creep towards it would otherwise slip through)
-            s_end = s0 + L[:, 0, 0]
-            d_end = self.offsets[:, None] + np.array([-self.half_width, 0.0, self.half_width])[None, :]
-            onc_target = (self.lanes.lookup(np.repeat(s_end[:, None], 3, axis=1), d_end) == ONCOMING).any(axis=1)
-            onc_target[on_route] = False
+            # only after ONCOMING_WAIT seconds held up may the car go round through it
             allowed = allowed & (oncoming <= 0) & ~onc_target[:, None]
         options = safe & allowed
         self.debug = dict(c_ped=c_ped, c_veh=c_veh, safe=safe, keep=keep, conflict=conflict, cost=cost,
@@ -545,12 +572,17 @@ class Planner:
             if config.PLAN_CONFIRM > 0 and (leaving or flipping):
                 sgn = 1 if new > old_t else -1
                 self._pending = (sgn, self._pending[1] + 1 if self._pending[0] == sgn else 1)
-                if self._pending[1] * config.CONTROL_DT < config.PLAN_CONFIRM:
+                need = config.PLAN_CONFIRM
+                if oncoming[k[0], k[1]] > 0 or onc_target[k[0]]:   # into the oncoming lane: be surer (the person in
+                    need = max(need, config.ONCOMING_CONFIRM)   # the way is often just starting to walk off)
+                if self._pending[1] * config.CONTROL_DT < need:
                     row = np.abs(self.offsets - old_t) < 0.3
                     hold = allowed & safe_soon & row[:, None] & ~hard[None, :]
                     if hold.any():
                         same_speed = hold[:, k[1]]
-                        if same_speed.any():                     # keep the lane target, same speed as the new plan
+                        if config.HOLD_STANDING and v0 < 0.3:    # standing: wait standing (no creep-and-stop)
+                            k = np.unravel_index(np.argmin(np.where(hold, v_targets[None, :], np.inf)), cost.shape)
+                        elif same_speed.any():                   # keep the lane target, same speed as the new plan
                             k = (int(np.argmax(same_speed)), int(k[1]))
                         else:
                             k = np.unravel_index(np.argmin(np.where(hold, cost, np.inf)), cost.shape)

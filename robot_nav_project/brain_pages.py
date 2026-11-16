@@ -25,6 +25,7 @@ import re
 import webbrowser
 
 import config
+from metrics import action_text, is_correct
 from stats import paired_rate_diff, rate_ci, verdict
 
 BRAINS = ["lstm", "predictive", "reactive"]
@@ -217,9 +218,9 @@ def section_latest(run):
         body.append(f"<tr><td>{e(lab)}</td><td class=v>{e(value_text(row, k))}</td><td class=x>{e(text)}</td></tr>")
     prow = []
     for p_ in run.get("people", []):
-        ok = "OK" if p_["action"] == p_["expected"] and p_["min_gap"] > 0 else ("--" if p_["expected"] == "decide" else "NO")
+        ok = {True: "OK", False: "NO", None: "--"}[p_["correct"] if "correct" in p_ else is_correct(p_)]
         prow.append(f"<tr class={'ok' if ok == 'OK' else 'bad' if ok == 'NO' else ''}><td>{ok}</td><td>{e(p_['name'])}</td>"
-                    f"<td>{e(str(p_['expected']))}</td><td>{e(str(p_['action']))}</td><td class=v>{p_['min_gap']:.2f}</td>"
+                    f"<td>{e(str(p_['expected']))}</td><td>{e(action_text(p_))}</td><td class=v>{p_['min_gap']:.2f}</td>"
                     f"<td>{e(str(p_.get('behaviour', '')))}, from the {e(str(p_.get('side', '')))}</td></tr>")
     chart = ""
     if os.path.exists(os.path.join(FOLDER, run["folder"], "report.png")):
@@ -236,7 +237,8 @@ made {e(run['made'])}{(' - ' + e(sets_txt)) if sets_txt else ''} &nbsp;
 <h3>All metrics</h3>{table(['Metric', 'Value', 'What it means'], body)}
 <h3>Scripted people</h3>
 {table(['', 'Person', 'Planned', 'What the car did', 'Closest gap (m)', 'What they did'], prow)}
-<p class=muted>OK = handled as planned without contact, NO = not, -- = P5 decides for itself (not graded).</p>
+<p class=muted>OK = handled as planned without contact, NO = not, -- = P5 decides for itself (not graded).
+Someone who walks across and has already left the car's path may be passed straight.</p>
 {chart}"""
 
 
