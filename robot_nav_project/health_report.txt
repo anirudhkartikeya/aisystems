@@ -1,7 +1,7 @@
-HEALTH CHECK - 2026-11-15 23:00 - /Users/anirudhpisipati/Documents/robot_nav/robot_nav_blender 4
+HEALTH CHECK - 2026-11-16 20:07 - /Users/anirudhpisipati/Documents/robot_nav/robot_nav_blender 4
 
 1. SETUP
-  python 3.10.20 | numpy 1.26.4 | pybullet ok | torch 2.14.0 | ultralytics 8.4.143 | PIL 12.3.0 | matplotlib 3.10.9 | skimage 0.25.2 | pandas 2.3.3
+  python 3.10.20 | numpy 1.26.4 | pybullet ok | torch 2.14.0 | ultralytics 8.4.143 | PIL 12.3.0 | matplotlib 3.10.9 | skimage 0.25.2 | pandas 2.3.3 | onnxruntime 1.23.2
   [PASS] LSTM v3 (default brain model) - results/lstm_v3/lstm_v3.pt
   [PASS] LSTM v2 - results/lstm_v2/lstm_v2.pt
   [PASS] YOLO day (yolo11n_sim_960) - runs/yolo11n_sim_960/weights/best.pt
@@ -32,25 +32,34 @@ HEALTH CHECK - 2026-11-15 23:00 - /Users/anirudhpisipati/Documents/robot_nav/rob
   [PASS] new parts switched off -> run_data/v3 reproduced exactly - 6/6 runs identical (no filter, no guard, no smoothing, LSTM v2; dev + eval seeds)
 
 5. RUN_SIM (the normal command, without a window)
-  [PASS] python run_sim.py --headless works and writes its report - exit 0, 8 s, report run_reports/predictive_seed3_2026-11-15_23-00-40 | Result: goal  |  time 116.3 s  |  path 195.37 m  |  min gap 0.49 m  |  collisions 0  |  cr
+  [PASS] python run_sim.py --headless works and writes its report - exit 0, 8 s, report run_reports/predictive_seed3_2026-11-16_20-07-50 | Result: goal  |  time 116.3 s  |  path 195.37 m  |  min gap 0.49 m  |  collisions 0  |  cr
   [PASS] the brain pages are rebuilt after the run - run_reports/predictive.html updated; pages present: lstm, predictive, reactive
 
 6. YOLO
-  [PASS] day model on dataset (whole picture) - found 38/43 people in 20 val pictures (0.88), 63 ms/picture
-  [PASS] day model on dataset (sliced) - found 39/43 people in 20 val pictures (0.91), 40 ms/picture
+  [PASS] day model on dataset (whole picture) - found 38/43 people in 20 val pictures (0.88), 44 ms/picture
+  [PASS] day model on dataset (sliced) - found 39/43 people in 20 val pictures (0.91), 38 ms/picture
   [PASS] day model on dataset_night (whole picture) - found 51/65 people in 20 val pictures (0.78), 10 ms/picture
   [PASS] day model on dataset_night (sliced) - found 53/65 people in 20 val pictures (0.82), 34 ms/picture
-  [PASS] day + night model on dataset (whole picture) - found 39/43 people in 20 val pictures (0.91), 13 ms/picture
+  [PASS] day + night model on dataset (whole picture) - found 39/43 people in 20 val pictures (0.91), 12 ms/picture
   [PASS] day + night model on dataset (sliced) - found 38/43 people in 20 val pictures (0.88), 34 ms/picture
-  [PASS] day + night model on dataset_night (whole picture) - found 54/65 people in 20 val pictures (0.83), 10 ms/picture
-  [PASS] day + night model on dataset_night (sliced) - found 56/65 people in 20 val pictures (0.86), 35 ms/picture
+  [PASS] day + night model on dataset_night (whole picture) - found 54/65 people in 20 val pictures (0.83), 9 ms/picture
+  [PASS] day + night model on dataset_night (sliced) - found 56/65 people in 20 val pictures (0.86), 34 ms/picture
+  [PASS] day + night ONNX (ONNX Runtime only) on dataset (whole picture) - found 39/43 people in 20 val pictures (0.91), 35 ms/picture
+  [PASS] day + night ONNX (ONNX Runtime only) on dataset (sliced) - found 38/43 people in 20 val pictures (0.88), 154 ms/picture
+  [PASS] day + night ONNX (ONNX Runtime only) on dataset_night (whole picture) - found 54/65 people in 20 val pictures (0.83), 35 ms/picture
+  [PASS] day + night ONNX (ONNX Runtime only) on dataset_night (sliced) - found 56/65 people in 20 val pictures (0.86), 155 ms/picture
+
+8. ONNX (the models the API / Docker image use)
+  [PASS] LSTM: ONNX gives the same predictions as PyTorch (30 people) - largest difference 0.0010 mm
+  [PASS] LSTM: the ONNX brain drives dev seed 0 like the PyTorch brain - torch goal gap 0.927 / onnx goal gap 0.927
+  [PASS] export_onnx.py report - 8 PASS | 0 FAIL
 
 7. DATASET SCRIPTS
   [PASS] make_yolo_data.py (day) - exit 0, 5 pictures, 5 label files
   [PASS] make_yolo_data.py (night + dark clothes) - exit 0, 5 pictures, 5 label files
   [PASS] check_run_dataset.py run_data/v3 - 19/19 checks passed
 
-34 PASS | 2 WARN | 0 FAIL   (57 s)
+41 PASS | 2 WARN | 0 FAIL   (70 s)
   WARN: reactive: same as the dev stress test
   WARN: predictive: same as the dev stress test
 Everything works.

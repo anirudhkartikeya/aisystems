@@ -30,9 +30,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ANALYSIS_ONLY = {
     "analyze_runs.py", "analyze_yolo.py", "brain_pages.py", "check_run_dataset.py", "diagnose_contacts.py",
     "evaluate.py", "explain_lstm.py", "explain_yolo_lime.py", "find_jitter.py", "freeze.py", "health_check.py",
-    "make_data.py", "make_yolo_data.py", "reproduce_run.py", "roadmap.py", "run_report.py", "stats.py",
-    "test_near_miss.py", "train_lstm.py", "train_yolo.py",
-}
+    "make_data.py", "make_yolo_data.py", "reproduce_run.py", "run_report.py", "stats.py",
+    "test_near_miss.py", "train_lstm.py", "train_yolo.py", "export_onnx.py", "yolo_onnx.py", "detect.py",
+    "analyze_yolo.py",
+}   # (roadmap.py is the town's road map - it DOES drive; freeze_v4.json listed it here by mistake, check() handles that)
 
 
 def sha(path):
@@ -101,30 +102,36 @@ def check(tag):
     path = os.path.join(HERE, "frozen", f"freeze_{tag}.json")
     rec = json.load(open(path))
     driving, analysis = code_hashes()
-    problems, notes = [], []
-    for f, h in rec["driving_code_sha256"].items():
+    changed, problems, notes = [], [], []                    # changed: today's code vs the freeze
+    frozen_all = {**rec["analysis_code_sha256"], **rec["driving_code_sha256"]}
+    frozen_driving = {f: h for f, h in frozen_all.items() if f not in ANALYSIS_ONLY}   # today's split
+    for f, h in frozen_driving.items():
         if f not in driving:
-            problems.append(f"driving file removed: {f}")
+            changed.append(f"driving file removed: {f}")
         elif driving[f] != h:
-            problems.append(f"driving file changed: {f}")
+            changed.append(f"driving file changed: {f}")
     for f in driving:
-        if f not in rec["driving_code_sha256"]:
-            problems.append(f"new driving file: {f}")
+        if f not in frozen_driving:
+            changed.append(f"new driving file: {f}")
     now_cfg = json.loads(json.dumps(config_snapshot()))   # same JSON form as the saved snapshot
     for k, v in rec["config"].items():
         if now_cfg.get(k) != v:
-            problems.append(f"config changed: {k} {v!r} -> {now_cfg.get(k)!r}")
+            changed.append(f"config changed: {k} {v!r} -> {now_cfg.get(k)!r}")
+    for k in now_cfg:
+        if k not in rec["config"]:
+            changed.append(f"new config setting: {k} = {now_cfg[k]!r}")
     model = os.path.join(HERE, rec["lstm_model"]["path"])
     if (sha(model) if os.path.exists(model) else "missing") != rec["lstm_model"]["sha256"]:
-        problems.append(f"LSTM model changed: {rec['lstm_model']['path']}")
-    for f, h in rec["analysis_code_sha256"].items():
-        if analysis.get(f) != h:
+        changed.append(f"LSTM model changed: {rec['lstm_model']['path']}")
+    for f, h in frozen_all.items():
+        if f in ANALYSIS_ONLY and analysis.get(f) != h:
             notes.append(f"analysis-only file changed (allowed, does not change runs): {f}")
     man_path = os.path.join(HERE, "run_data", tag, "manifest.json")
+    made_ok = None
     if os.path.exists(man_path):
         man = json.load(open(man_path))
         made = man.get("code_files_sha256", {})
-        for f, h in rec["driving_code_sha256"].items():
+        for f, h in frozen_driving.items():
             if f in made and made[f] != h:
                 problems.append(f"run_data/{tag} was made with a different {f}")
         ev = man.get("seeds", {}).get("eval", [])
@@ -136,20 +143,33 @@ def check(tag):
             problems.append(f"run_data/{tag} used a different LSTM model file")
         if man.get("created", "") < rec["frozen_at"]:
             problems.append(f"run_data/{tag} was made BEFORE the freeze ({man.get('created')} < {rec['frozen_at']})")
+        made_ok = not problems
         notes.append(f"run_data/{tag} checked against the freeze ({len(ev)} eval seeds, made {man.get('created')})")
     else:
         notes.append(f"run_data/{tag} not made yet - only the code, config and model were checked")
     print(f"Freeze check for {tag} (frozen {rec['frozen_at']}, eval seeds {rec['eval_seeds']['range']}):")
     for n in notes:
         print("  note: " + n)
-    if problems:
+    if made_ok is not None:                                  # the evaluation exists: is IT from the frozen setup?
         for p_ in problems:
-            print("  CHANGED: " + p_)
-        print("RESULT: NOT FROZEN - these results do not come from the frozen configuration")
+            print("  PROBLEM: " + p_)
+        if not made_ok:
+            print(f"RESULT: NOT FROZEN - run_data/{tag} does not come from the frozen configuration")
+            return 1
+        print(f"RESULT: OK - run_data/{tag} was made by exactly the frozen driving code, config, LSTM model and seeds")
+        if changed:
+            print(f"  Changed SINCE the evaluation (does not affect run_data/{tag}; a new evaluation needs a new "
+                  f"freeze and a new seed block):")
+            for c in changed:
+                print("    " + c)
+        return 0
+    if changed:                                              # not made yet: nothing may have changed
+        for c in changed:
+            print("  CHANGED: " + c)
+        print("RESULT: NOT FROZEN - the code changed after the freeze; make a new freeze before the evaluation")
         return 1
     print("RESULT: OK - driving code, config and LSTM model are exactly as frozen")
     return 0
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

@@ -1,0 +1,7 @@
+group,brain,runs,touch a person %,touch CI,near misses/run,closest gap (m),goal %,time (s)
+busy sidewalks (people > 17),reactive,105,54.3,"[44.3, 64.0]",0.9,-0.04,96.2,125.8
+busy sidewalks (people > 17),predictive,105,0.0,"[0.0, 3.5]",0.11,0.71,99.0,123.2
+busy sidewalks (people > 17),lstm,105,3.8,"[1.0, 9.5]",0.15,0.68,100.0,123.5
+quiet sidewalks (people <= 17),reactive,115,45.2,"[35.9, 54.8]",0.86,0.05,97.4,123.9
+quiet sidewalks (people <= 17),predictive,115,0.0,"[0.0, 3.2]",0.06,0.73,98.3,122.4
+quiet sidewalks (people <= 17),lstm,115,0.9,"[0.0, 4.7]",0.07,0.74,99.1,122.0

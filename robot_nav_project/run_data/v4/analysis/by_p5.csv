@@ -1,0 +1,13 @@
+group,brain,runs,touch a person %,touch CI,near misses/run,closest gap (m),goal %,time (s)
+"P5 crosses, from the left",reactive,51,84.3,"[71.4, 93.0]",1.51,-0.6,96.1,127.3
+"P5 crosses, from the left",predictive,51,0.0,"[0.0, 7.0]",0.08,0.77,96.1,125.6
+"P5 crosses, from the left",lstm,51,5.9,"[1.2, 16.2]",0.1,0.68,100.0,122.3
+"P5 crosses, from the right",reactive,61,57.4,"[44.1, 70.0]",0.98,-0.09,100.0,122.2
+"P5 crosses, from the right",predictive,61,0.0,"[0.0, 5.9]",0.02,0.77,100.0,120.6
+"P5 crosses, from the right",lstm,61,0.0,"[0.0, 5.9]",0.05,0.79,100.0,120.6
+"P5 stops in the lane, from the left",reactive,51,27.5,"[15.9, 41.7]",0.47,0.36,90.2,128.3
+"P5 stops in the lane, from the left",predictive,51,0.0,"[0.0, 7.0]",0.1,0.69,100.0,122.7
+"P5 stops in the lane, from the left",lstm,51,3.9,"[0.5, 13.5]",0.18,0.69,100.0,125.9
+"P5 stops in the lane, from the right",reactive,57,29.8,"[18.4, 43.4]",0.56,0.34,100.0,122.3
+"P5 stops in the lane, from the right",predictive,57,0.0,"[0.0, 6.3]",0.16,0.64,98.2,122.7
+"P5 stops in the lane, from the right",lstm,57,0.0,"[0.0, 6.3]",0.12,0.68,98.2,122.6

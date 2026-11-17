@@ -119,7 +119,7 @@ def run_one(job):
     from planner import Driver
     from simulation import Simulation
     global _SIM
-    if brain == "lstm":
+    if brain == "lstm" and config.LSTM_BACKEND == "torch":
         import torch
         torch.set_num_threads(1)                   # many runs side by side: one CPU thread each
     var = seed_variation(seed)
@@ -361,7 +361,9 @@ def main():
         "split_rule": "dev seeds: tuning may use these; eval seeds: reserved for the final comparison, chosen "
                       "from a range never run before (see split.csv, written before any run). Whole runs (seeds) "
                       "are assigned, never single steps.",
-        "models": ({config.LSTM_MODEL: sha256(config.LSTM_MODEL)} if "lstm" in args.brains else {}),
+        "models": (({config.LSTM_MODEL: sha256(config.LSTM_MODEL)} if config.LSTM_BACKEND == "torch" else
+                    {config.LSTM_ONNX: sha256(config.LSTM_ONNX)}) if "lstm" in args.brains else {}),
+        "lstm_backend": config.LSTM_BACKEND if "lstm" in args.brains else None,
         "variation_per_seed": {k: list(v) if isinstance(v, tuple) else v for k, v in VARIATION.items()},
         "fixed_settings": {"STOP_ON_COLLISION": False, "CONTROL_DT_s": config.CONTROL_DT,
                            "MAX_TIME_s": config.MAX_TIME},

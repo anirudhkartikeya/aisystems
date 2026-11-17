@@ -1,7 +1,7 @@
 """detect.py - run the person detector on one picture, optionally with slicing (SAHI-style).
 
     from detect import load_model, detect
-    model = load_model("runs/yolo11n_sim_960/weights/best.pt")
+    model = load_model("runs/yolo11n_sim_960/weights/best.pt")    # or the .onnx (export_onnx.py)
     boxes, conf = detect(model, "picture.jpg")                 # normal: the whole picture at once
     boxes, conf = detect(model, "picture.jpg", slice=True)     # + overlapping tiles, for tiny far people
 
@@ -22,6 +22,10 @@ import config
 
 
 def load_model(path):
+    """the .pt with ultralytics (PyTorch), or the exported .onnx with ONNX Runtime only (yolo_onnx.py)"""
+    if str(path).endswith(".onnx"):
+        from yolo_onnx import OnnxYolo
+        return OnnxYolo(path)
     from ultralytics import YOLO
     return YOLO(path)
 
@@ -76,7 +80,7 @@ def detect(model, image, conf=0.25, imgsz=960, slice=None, tile=None, overlap=No
     tile = tile or s["tile"]
     overlap = s["overlap"] if overlap is None else overlap
     tile_imgsz = tile_imgsz or s["tile_imgsz"]
-    device = device or _device()
+    device = device or (None if getattr(model, "onnx", False) else _device())   # ONNX: CPU, no torch
     rgb = np.asarray(Image.open(image).convert("RGB")) if isinstance(image, str) else np.asarray(image)
     H, W = rgb.shape[:2]
     bgr = np.ascontiguousarray(rgb[..., ::-1])                    # ultralytics reads arrays as BGR

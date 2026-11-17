@@ -1,0 +1,7 @@
+group,brain,runs,touch a person %,touch CI,near misses/run,closest gap (m),goal %,time (s)
+heavy traffic (cars > 8),reactive,97,51.5,"[41.2, 61.8]",0.87,-0.06,94.8,128.0
+heavy traffic (cars > 8),predictive,97,0.0,"[0.0, 3.7]",0.09,0.72,97.9,124.7
+heavy traffic (cars > 8),lstm,97,1.0,"[0.0, 5.6]",0.13,0.71,99.0,125.1
+light traffic (cars <= 8),reactive,123,48.0,"[38.9, 57.2]",0.89,0.06,98.4,122.3
+light traffic (cars <= 8),predictive,123,0.0,"[0.0, 3.0]",0.08,0.72,99.2,121.3
+light traffic (cars <= 8),lstm,123,3.3,"[0.9, 8.1]",0.09,0.71,100.0,120.9

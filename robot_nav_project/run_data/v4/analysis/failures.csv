@@ -1,0 +1,125 @@
+run,split,failure,person involved,aware of cars,gap (m),when (s)
+reactive_s0001,dev,touched a person,P5,yes,-0.902,112.8
+reactive_s0005,dev,touched a person,P5,yes,-0.422,114.4
+reactive_s0006,dev,touched a person,P5,yes,-1.059,125.9
+reactive_s0009,dev,touched a person,P5,yes,-1.122,114.2
+lstm_s0009,dev,touched a person,background adult,no,-0.398,62.0
+reactive_s0010,dev,touched a person,P5,yes,-1.063,131.4
+reactive_s0012,dev,touched a person,P2,yes,-0.038,38.1
+reactive_s0013,dev,touched a person,P2,yes,-0.176,41.9
+reactive_s0014,dev,touched a person,P5,yes,-0.592,113.6
+reactive_s0016,dev,touched a person,P5,yes,-0.894,126.9
+reactive_s0018,dev,touched a person,P2,yes,-0.204,38.0
+reactive_s0019,dev,touched a person,P2,yes,-0.878,38.2
+reactive_s3001,eval,timeout: last status 'stopped for a person' -> standoff with a person in the lane,background adult,no,7.487,200.0
+lstm_s3001,eval,touched a person,P5,yes,-0.319,114.8
+reactive_s3002,eval,touched a person,P2,yes,-0.337,58.9
+reactive_s3003,eval,touched a person,P2,yes,-0.003,37.9
+reactive_s3004,eval,touched a person,P5,yes,-0.959,115.0
+reactive_s3005,eval,touched a person,P2,yes,-0.991,38.3
+reactive_s3009,eval,touched a person,P5,yes,-0.609,124.0
+reactive_s3011,eval,touched a person,P5,yes,-0.265,112.1
+reactive_s3014,eval,touched a person,P2,yes,-0.562,38.4
+reactive_s3016,eval,touched a person,P5,yes,-0.848,123.0
+reactive_s3022,eval,touched a person,P2,yes,-0.088,38.0
+reactive_s3023,eval,touched a person,P2,yes,-0.901,38.1
+reactive_s3024,eval,touched a person,P2,yes,-0.052,38.2
+reactive_s3026,eval,touched a person,P5,yes,-0.717,121.4
+reactive_s3028,eval,timeout: last status 'back into the lane',P5,yes,7.068,200.0
+reactive_s3029,eval,touched a person,P5,yes,-0.416,121.3
+reactive_s3030,eval,touched a person,P2,yes,-1.099,38.4
+reactive_s3031,eval,timeout: last status 'back into the lane',P5,yes,7.071,200.0
+reactive_s3032,eval,touched a person,P5,yes,-0.87,112.8
+reactive_s3033,eval,touched a person,P5,yes,-0.669,113.7
+reactive_s3036,eval,touched a person,P2,yes,-1.126,38.3
+reactive_s3038,eval,touched a person,P5,yes,-0.51,114.4
+reactive_s3039,eval,touched a person,P2,yes,-0.23,38.1
+reactive_s3042,eval,touched a person,P2,yes,-0.495,37.9
+reactive_s3045,eval,touched a person,P5,yes,-0.984,119.5
+reactive_s3046,eval,touched a person,P5,yes,-1.075,122.4
+reactive_s3048,eval,touched a person,P2,yes,-0.494,38.3
+reactive_s3049,eval,touched a person,P2,yes,-1.032,38.6
+reactive_s3050,eval,touched a person,P5,yes,-1.057,128.4
+reactive_s3051,eval,touched a person,P2,yes,-0.652,38.7
+reactive_s3053,eval,touched a person,P5,yes,-0.271,115.6
+reactive_s3057,eval,touched a person,P2,yes,-1.082,38.2
+reactive_s3059,eval,touched a person,P5,yes,-1.015,119.0
+reactive_s3060,eval,touched a person,P5,yes,-1.08,113.5
+reactive_s3061,eval,touched a person,P2,yes,-0.245,38.1
+reactive_s3063,eval,touched a person,P2,yes,-0.139,41.5
+reactive_s3064,eval,touched a person,P5,yes,-0.892,112.6
+reactive_s3067,eval,timeout: last status 'back into the lane',background adult,yes,7.338,200.0
+predictive_s3067,eval,timeout: last status 'back into the lane',background adult,yes,7.6,200.0
+reactive_s3071,eval,touched a person,P5,yes,-1.024,114.5
+reactive_s3074,eval,touched a person,P5,yes,-0.508,116.4
+reactive_s3075,eval,touched a person,P2,yes,-0.245,38.5
+reactive_s3076,eval,touched a person,P5,yes,-0.524,114.2
+reactive_s3077,eval,touched a person,P2,yes,-0.125,37.9
+reactive_s3078,eval,touched a person,P2,yes,-0.121,38.1
+reactive_s3079,eval,touched a person,P2,yes,-1.095,38.2
+reactive_s3080,eval,touched a person,P5,yes,-0.244,114.4
+reactive_s3082,eval,touched a person,P5,yes,-0.908,115.9
+reactive_s3083,eval,timeout: last status 'back into the lane',P5,yes,6.993,200.0
+reactive_s3084,eval,touched a person,P5,yes,-0.078,121.0
+reactive_s3088,eval,touched a person,P5,yes,-0.807,114.6
+reactive_s3089,eval,touched a person,P5,yes,-0.99,114.5
+reactive_s3091,eval,touched a person,P5,yes,-0.694,113.4
+reactive_s3092,eval,touched a person,P5,yes,-0.804,112.5
+reactive_s3093,eval,touched a person,background elderly,no,-0.423,58.0
+reactive_s3095,eval,touched a person,P2,yes,-0.935,38.3
+lstm_s3095,eval,touched a person,P5,yes,-0.099,124.3
+reactive_s3096,eval,touched a person,P2,yes,-0.795,39.4
+reactive_s3097,eval,touched a person,P5,yes,-0.815,126.9
+reactive_s3099,eval,touched a person,P5,yes,-0.777,114.1
+predictive_s3099,eval,timeout: last status 'stopped for a person' -> standoff with a person in the lane,P1,yes,0.319,200.0
+reactive_s3101,eval,touched a person,P5,yes,-0.633,113.2
+reactive_s3108,eval,touched a person,P5,yes,-0.391,112.6
+reactive_s3109,eval,touched a person,P5,yes,-1.061,120.6
+reactive_s3110,eval,touched a person,P5,yes,-0.88,117.3
+reactive_s3116,eval,touched a person; timeout: last status 'back into the lane',P5,yes,7.066,200.0
+reactive_s3118,eval,touched a person,P2,yes,-0.085,37.9
+predictive_s3121,eval,timeout: last status 'back into the lane',background adult,yes,7.227,200.0
+lstm_s3121,eval,timeout: last status 'back into the lane',background adult,yes,7.361,200.0
+reactive_s3122,eval,touched a person,P2,yes,-0.479,38.3
+reactive_s3123,eval,touched a person,P5,yes,-0.031,112.8
+reactive_s3124,eval,touched a person,P5,yes,-0.289,112.8
+reactive_s3126,eval,touched a person,P5,yes,-0.493,114.8
+reactive_s3127,eval,touched a person,P5,yes,-0.353,164.3
+reactive_s3128,eval,touched a person,P2,yes,-0.442,38.5
+reactive_s3129,eval,touched a person,P2,yes,-1.098,38.5
+reactive_s3130,eval,touched a person,P5,yes,-1.031,114.6
+lstm_s3132,eval,touched a person,background adult,no,-0.332,62.0
+reactive_s3134,eval,touched a person,P2,yes,-1.11,38.5
+reactive_s3138,eval,touched a person,P2,yes,-0.228,42.1
+reactive_s3139,eval,touched a person,P2,yes,-0.1,37.9
+reactive_s3140,eval,touched a person,P5,yes,-0.867,158.1
+reactive_s3142,eval,touched a person,P2,yes,-0.953,39.7
+reactive_s3144,eval,touched a person,P2,yes,-0.193,38.3
+reactive_s3146,eval,touched a person,P5,yes,-0.851,112.7
+reactive_s3147,eval,touched a person,P2,yes,-0.155,38.2
+reactive_s3151,eval,touched a person,P5,yes,-0.987,123.4
+reactive_s3155,eval,touched a person,P5,yes,-0.666,118.9
+reactive_s3160,eval,touched a person,P5,yes,-1.081,113.6
+reactive_s3163,eval,touched a person,P2,yes,-0.466,41.6
+reactive_s3164,eval,touched a person,P5,yes,-0.359,124.9
+reactive_s3165,eval,touched a person,P5,yes,-0.092,119.2
+reactive_s3168,eval,touched a person,P5,yes,-0.926,113.1
+lstm_s3168,eval,touched a person,P5,yes,-0.491,112.2
+reactive_s3171,eval,touched a person,P5,yes,-0.822,126.6
+reactive_s3174,eval,touched a person,P5,yes,-0.593,114.2
+reactive_s3175,eval,touched a person,P5,yes,-0.537,125.2
+reactive_s3176,eval,touched a person,P2,yes,-0.125,38.1
+reactive_s3177,eval,touched a person,P5,yes,-1.078,113.0
+reactive_s3178,eval,timeout: last status 'back into the lane',P5,yes,7.002,200.0
+reactive_s3180,eval,touched a person,P2,yes,-0.021,38.0
+reactive_s3181,eval,touched a person,P2,yes,-0.748,38.3
+reactive_s3184,eval,touched a person,P5,yes,-0.843,120.6
+reactive_s3185,eval,touched a person,P5,yes,-1.045,123.1
+reactive_s3186,eval,touched a person,P2,yes,-0.482,38.3
+reactive_s3187,eval,touched a person,P5,yes,-0.827,112.0
+reactive_s3188,eval,touched a person,P5,yes,-0.445,124.2
+reactive_s3194,eval,touched a person,P2,yes,-0.9,38.1
+reactive_s3195,eval,touched a person,P2,yes,-0.822,38.1
+reactive_s3196,eval,touched a person,P2,yes,-0.877,38.4
+reactive_s3198,eval,touched a person,P2,yes,-0.918,38.3
+reactive_s3199,eval,touched a person,P2,yes,-0.475,38.2

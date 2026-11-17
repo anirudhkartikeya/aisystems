@@ -20,6 +20,8 @@ and are removed at the end.
  6. YOLO         both detectors load, find people in day and night pictures (normal and sliced)
  7. Datasets     make_yolo_data.py makes day and night pictures with labels; check_run_dataset.py
                  still passes on run_data/v3
+ 8. ONNX         the exported LSTM gives PyTorch's predictions and drives the same; the exported YOLO
+                 (ONNX Runtime only) finds people (in part 6)
 """
 import argparse
 import csv
@@ -77,7 +79,7 @@ def run(cmd, timeout=600):
 def part_setup():
     say("\n1. SETUP")
     vers = []
-    for mod in ("numpy", "pybullet", "torch", "ultralytics", "PIL", "matplotlib", "skimage", "pandas"):
+    for mod in ("numpy", "pybullet", "torch", "ultralytics", "PIL", "matplotlib", "skimage", "pandas", "onnxruntime"):
         try:
             m = __import__(mod)
             vers.append(f"{mod} {getattr(m, '__version__', 'ok')}")
@@ -296,8 +298,11 @@ def part_yolo():
             total += len(gt)
         return (found / total if total else 1.0), found, total
 
-    for name, path in (("day model", "runs/yolo11n_sim_960/weights/best.pt"),
-                       ("day + night model", "runs/yolo11n_sim_960_night/weights/best.pt")):
+    models = [("day model", "runs/yolo11n_sim_960/weights/best.pt"),
+              ("day + night model", "runs/yolo11n_sim_960_night/weights/best.pt")]
+    if os.path.exists(config.YOLO_ONNX):
+        models.append(("day + night ONNX (ONNX Runtime only)", config.YOLO_ONNX))
+    for name, path in models:
         model = load_model(path)
         for data in ("dataset", "dataset_night"):
             imgs = sorted(glob.glob(f"{data}/images/val/*.jpg"))[::10][:20]
@@ -308,6 +313,34 @@ def part_yolo():
                 ok = True if rec >= 0.6 else ("warn" if rec >= 0.4 else False)
                 check(f"{name} on {data} ({'sliced' if sliced else 'whole picture'})", ok,
                       f"found {found}/{total} people in {len(imgs)} val pictures ({rec:.2f}), {ms:.0f} ms/picture")
+
+
+# ===================================================================== 8. ONNX
+def part_onnx():
+    say("\n8. ONNX (the models the API / Docker image use)")
+    if not os.path.exists(config.LSTM_ONNX):
+        check("ONNX models exported", "warn", f"no {config.LSTM_ONNX} yet - run python export_onnx.py")
+        return
+    from lstm_model import OnnxPredictor, TorchPredictor
+    tp, op = TorchPredictor(), OnnxPredictor()
+    rng = np.random.default_rng(1)
+    x = rng.normal(0, 1, (30, tp.obs - 1, tp.n_in)).astype(np.float32)
+    cv = rng.normal(0, 1, (30, tp.pred, 2)).astype(np.float32)
+    d = float(np.abs(tp(x, cv) - op(x, cv)).max())
+    check("LSTM: ONNX gives the same predictions as PyTorch (30 people)", d < 1e-3, f"largest difference {d * 1000:.4f} mm")
+    from multiprocessing import get_context
+    from stress_test import run_stress
+    jobs = [("lstm", 0, "clean", "town", "crossing", {"LSTM_BACKEND": b}) for b in ("torch", "onnx")]
+    pool = get_context("spawn").Pool(2)
+    a, b = pool.map(run_stress, jobs)
+    pool.close()
+    keys = ("result", "ped_collisions", "near_misses", "min_gap")
+    check("LSTM: the ONNX brain drives dev seed 0 like the PyTorch brain", all(str(a[k]) == str(b[k]) for k in keys),
+          f"torch {a['result']} gap {a['min_gap']} / onnx {b['result']} gap {b['min_gap']}")
+    rep = "results/onnx/export_report.txt"
+    if os.path.exists(rep):
+        last = [l for l in open(rep).read().splitlines() if "PASS |" in l]
+        check("export_onnx.py report", bool(last) and " 0 FAIL" in last[-1], (last[-1] if last else "no summary line"))
 
 
 # ===================================================================== 7. dataset scripts
@@ -335,6 +368,7 @@ def main():
     guarded("driving", part_driving)
     guarded("run_sim", part_run_sim)
     guarded("YOLO", part_yolo)
+    guarded("ONNX", part_onnx)
     if not args.quick:
         guarded("dataset scripts", part_datasets)
     n = {t: sum(1 for r in results if r[0] == t) for t in ("PASS", "WARN", "FAIL")}

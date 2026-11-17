@@ -1,0 +1,1253 @@
+{
+ "dataset": "run_data/v4",
+ "description": "Core navigation comparison: the same seeds driven by each brain; simulator positions of people (perfect sensing, no camera / YOLO).",
+ "created": "2026-11-15T23:26:03",
+ "command": "python make_run_dataset.py --brains reactive predictive lstm --tag v4 --eval-start 3000 --eval-count 200",
+ "seconds_to_make": 1353.0,
+ "code_version": "f47e6cd45439",
+ "code_files_sha256": {
+  "analyze_runs.py": "4bd83f54d3d080fa5f143272e16f733c44d0fdc330eb871e7ad6feb535b4b7f8",
+  "analyze_yolo.py": "7eefe898f62c1e72607b4165c951844bb057c106946fa4f127ce5ebaa98807d7",
+  "brain_pages.py": "dff43762c7d2ed9089c21f64c4faf52a9c283fc53506a83f23929c3e8616e884",
+  "brains.py": "378d1793c3382ff8f30b368a9c3a58d37ba4f5f7e981cea12332a2896fad5e50",
+  "camera.py": "a09f4eceaab23a4355f3e6bf6cd82704d43433e19d40469be54be8953db1905e",
+  "check_run_dataset.py": "ac85a5aab11f83eb259a79e02dceb980c5040de01a3ce89a080c613b16d3a22d",
+  "config.py": "fe3c2c75dff7661718e864c56ab096583236588cfe39726e0d0ee7ae5d2bd597",
+  "controllers.py": "776ba70b461347e1d381746b2febb45b7c9049e5f5074f8e3d94977e7dd2cfab",
+  "datasets.py": "91149d4a53876aeaae8a8c2cbf86f05f9ff39fe7ebaf10ec77686bcdfe123891",
+  "detect.py": "4d8682b6fc675565c12737f94fa5b739523a70c644bc7cdeb944d704522a75d6",
+  "diagnose_contacts.py": "3a0dae02f7ac4dae4616320a3906b28476fd2bac68d4e470a1ef9cad19e68b26",
+  "evaluate.py": "0f57f7835c19add413cce371eb50c467440164979eb3cb9e3ed6a79cd82af2f7",
+  "explain_lstm.py": "62ca7632b496615e77aef147be83e96b96a155fc83b50c6e61c1d8b49741ef1a",
+  "explain_yolo_lime.py": "a04e11ae594e2df594d918793dc5ff5197595c54aad5f9daea4d6ba8cca8b826",
+  "find_jitter.py": "94b7c11fb53fb2c09f7185276092b1c6307a69f24ca435c7143f20b08879f210",
+  "freeze.py": "04d0d92d79dc4699781cbb48d653b18d5b3abac04c87c2cf01c14547919a95c7",
+  "health_check.py": "df4d9f8d66cbe3bb08c54068f056db4511cf4f8d3008a95d0117b8001da8a8ad",
+  "lstm_features.py": "f1fdd85ab2a7c2a65f9914879739076e52bc78bfbb8fcbd252ce08c8969ba5ad",
+  "make_data.py": "6c18c3039e8a35d389dfc3116e01f9d1116af696de61f0e104e2f1dc241d7810",
+  "make_models.py": "0af351f12c3e2f963344552f8f5e1b9423f218fd22e43cf023ff8e4ebdc8e63e",
+  "make_run_dataset.py": "61a1a156c55c14a114e265fd66d10b54aa526062edab3b2d53947b0d809fe394",
+  "make_yolo_data.py": "7b902f8ce0ca5541ce500050284010f2ef2ca325fc641448e896f12daf0cae78",
+  "metrics.py": "db7e2776409869e19355730ddf76abf01da60860c5284a0721233ec16e0af098",
+  "model_specs.py": "5d22e3ab3c2775f9e53b0e0b40a8a5ea3fedb6b0784b15b426ad009b45fbfcb8",
+  "pedestrians.py": "5af7ab2ea00d9776072dd2b4d42280af49bf6e0321e5ee723f362861ce190e31",
+  "perception.py": "3b336d5e4e3ac3c956e6a04efaf98542f8cdbc129d3d43c41ee94cf068767a66",
+  "planner.py": "9ae1aff0893aec1aedf53c564da46d9497114d1ba2cd36f77d50c58f87ed97e9",
+  "reproduce_run.py": "a1320041b7f534f0aae9fec406affdf7451726b7e41f83d29cdb6471844bb007",
+  "roadmap.py": "b4ebddb5b1e4a1feec074f75d384dbdb3820da4eb73e1d386b7ba0bb71eb410b",
+  "robot.py": "0d2f261ef628b8bead69776e00870e03159ceba4ff8089627708d05beeec3e15",
+  "run_report.py": "58ef1be933a8c225f4b64a342da63c0f737a107f7c9d355fbc019b73f668e14a",
+  "run_sim.py": "104d84c22f70e86a721b873173bc42d588fbca353dcb85d2839347c9c52a4517",
+  "scenarios.py": "5d9078b2d51a8712a55c000a15f014e166ab46601547b64cc746d2a2f7ab136c",
+  "simulation.py": "5621ea744ac737ed3b2b8fba606d68a66fa56e70ec2a580b59b2632669b7ea9a",
+  "stats.py": "4b94b87d49dfe5381ac5a6cd703b83520a2b6416c15a0ff3103cdaac24ce6519",
+  "stress_test.py": "d8ae33621e29ffcb641a5c9997e517f14fa55a05f44e074b13a931519a062627",
+  "test_near_miss.py": "2f59e0f114dfca0c74504ffbcb38343ecd9e1eb8396ce079c789af37cb561fba",
+  "textures.py": "2b0dc23f4138a8d75805a085e3dfbcac9181373abd815dacf63a607c4a1f6ba5",
+  "tracking.py": "13553f52e071c7568d4fbf5413daa19b1ab6782e70b2f6db958bb72ad4c8ac99",
+  "traffic.py": "71bfd9e0b052213e24b9f9d7abf63680feb41b9d46c4afdfd8d4a82c5c23ff62",
+  "train_lstm.py": "13f73cd707201c57969606029463840cce73043161c0fc3e6696d151c59ea7d0",
+  "train_yolo.py": "3d1cb787aebe5b07d6c7b442a8e7a4b156dfd4fca1c0f9d77b429f43cdac44f9",
+  "visuals.py": "c5ff859c8cf42e6d7726e54276f995097a9618606c69cb7372a73d9da100885f",
+  "world.py": "13d99d0a23757656a61524474f4c709af264361901f7f5288547496fd3b0bfb6"
+ },
+ "versions": {
+  "python": "3.10.20",
+  "numpy": "1.26.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "pybullet": "3.2.5",
+  "torch": "2.14.0"
+ },
+ "brains": [
+  "reactive",
+  "predictive",
+  "lstm"
+ ],
+ "layout": "town",
+ "scenario": "crossing",
+ "seeds": {
+  "dev": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "eval": [
+   3000,
+   3001,
+   3002,
+   3003,
+   3004,
+   3005,
+   3006,
+   3007,
+   3008,
+   3009,
+   3010,
+   3011,
+   3012,
+   3013,
+   3014,
+   3015,
+   3016,
+   3017,
+   3018,
+   3019,
+   3020,
+   3021,
+   3022,
+   3023,
+   3024,
+   3025,
+   3026,
+   3027,
+   3028,
+   3029,
+   3030,
+   3031,
+   3032,
+   3033,
+   3034,
+   3035,
+   3036,
+   3037,
+   3038,
+   3039,
+   3040,
+   3041,
+   3042,
+   3043,
+   3044,
+   3045,
+   3046,
+   3047,
+   3048,
+   3049,
+   3050,
+   3051,
+   3052,
+   3053,
+   3054,
+   3055,
+   3056,
+   3057,
+   3058,
+   3059,
+   3060,
+   3061,
+   3062,
+   3063,
+   3064,
+   3065,
+   3066,
+   3067,
+   3068,
+   3069,
+   3070,
+   3071,
+   3072,
+   3073,
+   3074,
+   3075,
+   3076,
+   3077,
+   3078,
+   3079,
+   3080,
+   3081,
+   3082,
+   3083,
+   3084,
+   3085,
+   3086,
+   3087,
+   3088,
+   3089,
+   3090,
+   3091,
+   3092,
+   3093,
+   3094,
+   3095,
+   3096,
+   3097,
+   3098,
+   3099,
+   3100,
+   3101,
+   3102,
+   3103,
+   3104,
+   3105,
+   3106,
+   3107,
+   3108,
+   3109,
+   3110,
+   3111,
+   3112,
+   3113,
+   3114,
+   3115,
+   3116,
+   3117,
+   3118,
+   3119,
+   3120,
+   3121,
+   3122,
+   3123,
+   3124,
+   3125,
+   3126,
+   3127,
+   3128,
+   3129,
+   3130,
+   3131,
+   3132,
+   3133,
+   3134,
+   3135,
+   3136,
+   3137,
+   3138,
+   3139,
+   3140,
+   3141,
+   3142,
+   3143,
+   3144,
+   3145,
+   3146,
+   3147,
+   3148,
+   3149,
+   3150,
+   3151,
+   3152,
+   3153,
+   3154,
+   3155,
+   3156,
+   3157,
+   3158,
+   3159,
+   3160,
+   3161,
+   3162,
+   3163,
+   3164,
+   3165,
+   3166,
+   3167,
+   3168,
+   3169,
+   3170,
+   3171,
+   3172,
+   3173,
+   3174,
+   3175,
+   3176,
+   3177,
+   3178,
+   3179,
+   3180,
+   3181,
+   3182,
+   3183,
+   3184,
+   3185,
+   3186,
+   3187,
+   3188,
+   3189,
+   3190,
+   3191,
+   3192,
+   3193,
+   3194,
+   3195,
+   3196,
+   3197,
+   3198,
+   3199
+  ]
+ },
+ "split_rule": "dev seeds: tuning may use these; eval seeds: reserved for the final comparison, chosen from a range never run before (see split.csv, written before any run). Whole runs (seeds) are assigned, never single steps.",
+ "models": {
+  "results/lstm_v3/lstm_v3.pt": "d4223be21061d489246dc1bdf86ff3de7db09ba9468633044afbe8719c61a52e"
+ },
+ "variation_per_seed": {
+  "CROSSING_TIMING_JITTER": 1.0,
+  "CROSSING_SPEED_JITTER": 0.2,
+  "background_people": [
+   10,
+   24
+  ],
+  "traffic_cars": [
+   4,
+   12
+  ],
+  "PED_AWARE_SHARE": [
+   0.6,
+   0.9
+  ],
+  "PED_PHONE_SHARE": [
+   0.05,
+   0.25
+  ],
+  "PED_JAYWALKER_SHARE": [
+   0.0,
+   0.25
+  ],
+  "PED_PAUSE_RATE": [
+   0.01,
+   0.04
+  ],
+  "PED_TURN_BACK_PROB": [
+   0.0,
+   0.08
+  ]
+ },
+ "fixed_settings": {
+  "STOP_ON_COLLISION": false,
+  "CONTROL_DT_s": 0.1,
+  "MAX_TIME_s": 200.0
+ },
+ "metric_definitions": {
+  "gap": "surface-to-surface distance between the car (3 circles) and a person (circle), metrics.surface_gap; < 0 = contact",
+  "near_miss": "0 <= gap < 0.5 m, counted once per person until the gap opens past 0.8 m (metrics.count_contacts_and_near_misses)",
+  "min_gap (runs.csv)": "smallest gap to any person within 6 m, checked every 0.01 s (physics sub-steps)"
+ },
+ "units": {
+  "t": "s since the run started",
+  "x": "m (world)",
+  "y": "m (world)",
+  "heading": "rad",
+  "vx": "m/s",
+  "vy": "m/s",
+  "speed": "m/s",
+  "cmd_vx": "m/s, velocity the planner asked for",
+  "cmd_vy": "m/s",
+  "gap_to_car": "m, surface-to-surface gap car <-> person (metrics.surface_gap); < 0 = contact",
+  "done": "1 on the last step (the run ended here)",
+  "step": "0.1 s control steps, 1 = after the first step"
+ },
+ "files": {
+  "split.csv": {
+   "sha256": "539293ab4cab1796f11367ee4158be20075f7c27fc31c30f86778ff8b84d315f",
+   "bytes": 6773,
+   "rows": 220
+  },
+  "scenarios.csv": {
+   "sha256": "48d4608b87661b094020280a5a6af167669c90757e0d391378db4b746f73054f",
+   "bytes": 51446,
+   "rows": 220
+  },
+  "runs.csv": {
+   "sha256": "508d5eec60e1e36872a011ef9d2c867d9081b39020bc047faf19b852b9430bb2",
+   "bytes": 85543,
+   "rows": 660
+  },
+  "crossers.csv": {
+   "sha256": "99263040951752afa62235bbbfc6fe913c9b4d56c3c4b5db1eaa6d27369982ed",
+   "bytes": 296894,
+   "rows": 3300
+  },
+  "people_info.csv": {
+   "sha256": "964a9fb84c10cfe4ca1eecbf119d6e27f3a5d75a0518b2caa5a37a712b843ca0",
+   "bytes": 888114,
+   "rows": 14562
+  },
+  "robot_steps.csv.gz": {
+   "sha256": "3f79a70bf20080212509c5967f9804a44f9b804a9f8d64a41673c5e5f526f68a",
+   "bytes": 18902351,
+   "rows": 814973
+  },
+  "people_steps.csv.gz": {
+   "sha256": "a0aaa948c0cb36fdb7606e93bba78ebbfe38fcd4c0fc49bc24aca5ab1e1ca4c4",
+   "bytes": 284258181,
+   "rows": 18017537
+  },
+  "vehicle_steps.csv.gz": {
+   "sha256": "cb988cbcf6d05d15a807703bbee2601d5226f60a29fdfff02113f34e02980d6d",
+   "bytes": 51208890,
+   "rows": 6510981
+  }
+ },
+ "config": {
+  "ANIMATE_WALK": true,
+  "BEND_MIN_SPEED": 0.6,
+  "BRAIN": "predictive",
+  "BUILDING_SETBACK": 0.6,
+  "CAMERA_DISTANCE": 14.0,
+  "CAMERA_EVERY": 10,
+  "CAMERA_FAR": 60.0,
+  "CAMERA_FOV": 60.0,
+  "CAMERA_HEIGHT_PX": 480,
+  "CAMERA_JITTER": {
+   "height": 0.1,
+   "pitch_deg": 3.0,
+   "yaw_deg": 2.0,
+   "fov_deg": [
+    52.0,
+    70.0
+   ]
+  },
+  "CAMERA_MIN_BOX": 6,
+  "CAMERA_MIN_PIXELS": 25,
+  "CAMERA_MIN_VISIBLE": {
+   "brightness": 14.0,
+   "contrast": 8.0
+  },
+  "CAMERA_MOUNT_HEIGHT": 1.3,
+  "CAMERA_NEAR": 0.05,
+  "CAMERA_PITCH": -30.0,
+  "CAMERA_SMOOTH": 0.6,
+  "CAMERA_VIEW": "chase",
+  "CAMERA_WIDTH": 640,
+  "CAR_CAMERA_HEIGHT": 1.3,
+  "CAR_GOAL_TOLERANCE": 1.0,
+  "CAR_HEIGHT": 1.45,
+  "CAR_LENGTH": 3.8,
+  "CAR_MAX_ACCEL": 2.0,
+  "CAR_MAX_SPEED": 2.0,
+  "CAR_WIDTH": 1.7,
+  "COMFORT_DECEL": 1.0,
+  "CONTROL_DT": 0.1,
+  "CONTROL_HZ": 10,
+  "COST_CHANGE": 0.5,
+  "COST_HARD_BRAKE": 1.0,
+  "COST_ONCOMING": 4.0,
+  "COST_PED_CLOSE": 8.0,
+  "COST_QUICK_MOVE": 0.25,
+  "COST_SIDEWAYS": 1.0,
+  "COST_SLOW": 3.5,
+  "COST_VEH_CLOSE": 3.0,
+  "COST_WAIT": 1.0,
+  "CROSSERS": {
+   "room": [
+    {
+     "at": 0.6,
+     "side": "left",
+     "start_offset": 3.0,
+     "end_offset": 3.0,
+     "speed": 1.2
+    }
+   ],
+   "doorway": [
+    {
+     "at": 0.35,
+     "side": "right",
+     "start_offset": 2.5,
+     "end_offset": 1.2,
+     "speed": 1.2
+    }
+   ],
+   "road": [
+    {
+     "at": 0.5,
+     "side": "left",
+     "start_offset": 4.0,
+     "end_offset": 3.0,
+     "speed": 1.2
+    }
+   ]
+  },
+  "CROSSER_CAR_MOVING": 0.6,
+  "CROSSER_PAUSE": 6.0,
+  "CROSSER_PAUSE_GO": 0.3,
+  "CROSSER_RANDOM_CONTACT": 0.8,
+  "CROSSER_ROAD_PACE": 0.85,
+  "CROSSER_STAND_MAX": 12.0,
+  "CROSSER_STOP_LEAD": 3.0,
+  "CROSSING_BACKGROUND_PEDS": {
+   "town": 16,
+   "street": 6,
+   "road": 0,
+   "room": 0,
+   "doorway": 0
+  },
+  "CROSSING_CARS": {
+   "town": 8,
+   "street": 2,
+   "road": 0,
+   "room": 0,
+   "doorway": 0
+  },
+  "CROSSING_SPEED_JITTER": 0.0,
+  "CROSSING_TIMING": 0.0,
+  "CROSSING_TIMING_JITTER": 0.0,
+  "CROSSWALK_WIDTH": 2.0,
+  "CROSSWALK_X": 0.0,
+  "CURB_HEIGHT": 0.12,
+  "DARK_CLOTHES_SHARE": 0.0,
+  "DATASET_DIR": "dataset",
+  "DATA_VARIETY": true,
+  "DETECT_SLICE": false,
+  "DETECT_SLICE_SETTINGS": {
+   "tile": 320,
+   "overlap": 0.25,
+   "tile_imgsz": 640
+  },
+  "DOOR_WIDTH": 1.4,
+  "DOOR_X": 0.0,
+  "ESCORT_CAR": true,
+  "ESCORT_JOIN_S": 2.0,
+  "ESCORT_LANE_AT": [
+   34.5,
+   30.0
+  ],
+  "ESCORT_LEAD": 0.5,
+  "ESCORT_P4": {
+   "behaviour": "pause",
+   "contact": 0.0,
+   "expected": "stop"
+  },
+  "ESCORT_UNTIL_S": 42.0,
+  "FOLLOW_CAMERA": true,
+  "FURNITURE_LOOK": true,
+  "GOAL": [
+   4.0,
+   4.0
+  ],
+  "GOAL_TOLERANCE": 1.0,
+  "GRADE_CLEARED_STRAIGHT": true,
+  "GUI_AGENT_EVERY": 3,
+  "GUI_CAMERA_EVERY": 1,
+  "GUI_SHADOWS": true,
+  "GUI_SKY_COLOR": [
+   0.62,
+   0.78,
+   0.95
+  ],
+  "HARD_BRAKE": 1.5,
+  "HOLD_STANDING": true,
+  "HUMAN_LOOK": true,
+  "IMAGE_AUGMENT": {
+   "brightness": 0.15,
+   "contrast": 0.15,
+   "noise": 4.0,
+   "blur_prob": 0.2
+  },
+  "INFLUENCE_RADIUS": 2.0,
+  "KALMAN_ACCEL": 0.8,
+  "KALMAN_LEARN_NOISE": true,
+  "KALMAN_MEAS_STD": 0.1,
+  "KALMAN_NOISE_CEIL": 0.1,
+  "KALMAN_NOISE_FLOOR": 0.02,
+  "KALMAN_NOISE_RATE": 0.03,
+  "LANE_WIDTH": 3.0,
+  "LAYOUT": "town",
+  "LEFT_TURN_GAP": 80.0,
+  "LEFT_TURN_HOLD": 2.0,
+  "LIGHTING": "noon",
+  "LIGHTING_PRESETS": {
+   "noon": {
+    "dir": [
+     0.3,
+     0.4,
+     1.0
+    ],
+    "color": [
+     1.0,
+     1.0,
+     0.97
+    ],
+    "ambient": 0.6,
+    "diffuse": 0.5,
+    "specular": 0.1,
+    "shadow": 1,
+    "sky": [
+     [
+      0.45,
+      0.66,
+      0.95
+     ],
+     [
+      0.8,
+      0.88,
+      0.98
+     ]
+    ]
+   },
+   "morning": {
+    "dir": [
+     1.0,
+     0.5,
+     0.45
+    ],
+    "color": [
+     1.0,
+     0.95,
+     0.85
+    ],
+    "ambient": 0.5,
+    "diffuse": 0.55,
+    "specular": 0.1,
+    "shadow": 1,
+    "sky": [
+     [
+      0.55,
+      0.7,
+      0.92
+     ],
+     [
+      0.95,
+      0.88,
+      0.78
+     ]
+    ]
+   },
+   "evening": {
+    "dir": [
+     -1.0,
+     0.3,
+     0.3
+    ],
+    "color": [
+     1.0,
+     0.78,
+     0.55
+    ],
+    "ambient": 0.4,
+    "diffuse": 0.6,
+    "specular": 0.05,
+    "shadow": 1,
+    "sky": [
+     [
+      0.35,
+      0.4,
+      0.65
+     ],
+     [
+      0.98,
+      0.7,
+      0.45
+     ]
+    ]
+   },
+   "overcast": {
+    "dir": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "color": [
+     0.88,
+     0.9,
+     0.95
+    ],
+    "ambient": 0.75,
+    "diffuse": 0.25,
+    "specular": 0.02,
+    "shadow": 0,
+    "sky": [
+     [
+      0.62,
+      0.64,
+      0.68
+     ],
+     [
+      0.8,
+      0.81,
+      0.83
+     ]
+    ]
+   },
+   "dusk": {
+    "dir": [
+     -0.5,
+     -1.0,
+     0.15
+    ],
+    "color": [
+     0.75,
+     0.7,
+     0.85
+    ],
+    "ambient": 0.32,
+    "diffuse": 0.4,
+    "specular": 0.02,
+    "shadow": 0,
+    "sky": [
+     [
+      0.12,
+      0.14,
+      0.3
+     ],
+     [
+      0.45,
+      0.35,
+      0.5
+     ]
+    ]
+   },
+   "night": {
+    "dir": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "color": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "ambient": 1.0,
+    "diffuse": 0.0,
+    "specular": 0.0,
+    "shadow": 0,
+    "sky": [
+     [
+      0.01,
+      0.01,
+      0.03
+     ],
+     [
+      0.05,
+      0.05,
+      0.09
+     ]
+    ],
+    "night": true
+   },
+   "harsh_shadow": {
+    "dir": [
+     -0.7,
+     0.5,
+     0.4
+    ],
+    "color": [
+     1.0,
+     0.94,
+     0.82
+    ],
+    "ambient": 0.22,
+    "diffuse": 0.9,
+    "specular": 0.05,
+    "shadow": 1,
+    "sky": [
+     [
+      0.4,
+      0.6,
+      0.92
+     ],
+     [
+      0.85,
+      0.86,
+      0.9
+     ]
+    ]
+   }
+  },
+  "LIGHT_ALL_RED": 1.5,
+  "LIGHT_GREEN_MAIN": 15.0,
+  "LIGHT_GREEN_SIDE": 10.0,
+  "LIGHT_LEFT_ARROW": 12.0,
+  "LIGHT_YELLOW": 3.0,
+  "LSTM_MODEL": "results/lstm_v3/lstm_v3.pt",
+  "MAX_TIME": 200.0,
+  "MODELS_DIR": "models",
+  "NEAR_MISS_DIST": 0.5,
+  "NEAR_MISS_REARM": 0.3,
+  "NIGHT": {
+   "moon": [
+    0.03,
+    0.1
+   ],
+   "headlight": 30.0,
+   "headlight_deg": 22.0,
+   "lamp": 14.0,
+   "lamp_range": 35.0,
+   "tint": [
+    1.0,
+    0.92,
+    0.75
+   ],
+   "noise": 7.0
+  },
+  "NIGHT_AUGMENT_BRIGHTNESS": 0.03,
+  "N_CARS": {
+   "town": 12,
+   "street": 4,
+   "road": 0,
+   "room": 0,
+   "doorway": 0
+  },
+  "N_PEDS": {
+   "town": 30,
+   "street": 12,
+   "road": 3,
+   "room": 3,
+   "doorway": 3
+  },
+  "OBSTACLES": [
+   {
+    "type": "cylinder",
+    "center": [
+     -1.5,
+     1.5
+    ],
+    "radius": 0.4,
+    "height": 1.0,
+    "look": "plant"
+   },
+   {
+    "type": "cylinder",
+    "center": [
+     1.0,
+     -1.8
+    ],
+    "radius": 0.35,
+    "height": 1.0,
+    "look": "pillar"
+   },
+   {
+    "type": "box",
+    "center": [
+     1.0,
+     3.0
+    ],
+    "half_extents": [
+     0.6,
+     0.4
+    ],
+    "height": 0.75,
+    "look": "table"
+   },
+   {
+    "type": "box",
+    "center": [
+     -3.2,
+     -1.0
+    ],
+    "half_extents": [
+     0.4,
+     0.6
+    ],
+    "height": 0.9,
+    "look": "cabinet"
+   }
+  ],
+  "ONCOMING_CONFIRM": 1.0,
+  "ONCOMING_WAIT": 4.0,
+  "PACING_SHADOW": 6.0,
+  "PARKED_CARS": true,
+  "PARKED_CAR_FILL": 0.65,
+  "PARKING_WIDTH": 2.0,
+  "PED_ARRIVE_PAUSE": [
+   2.0,
+   8.0
+  ],
+  "PED_AVOID_ROBOT": false,
+  "PED_AWARE_SHARE": 0.75,
+  "PED_CAR_REPULSION": 6.0,
+  "PED_COMFORT": 1.2,
+  "PED_GAP_ACCEPT": [
+   2.5,
+   5.0
+  ],
+  "PED_GOAL_TOLERANCE": 0.4,
+  "PED_GROUP_SIZES": {
+   "1": 0.6,
+   "2": 0.27,
+   "3": 0.1,
+   "4": 0.03
+  },
+  "PED_GROUP_SPACING": 0.75,
+  "PED_HEADING_NOISE": 0.08,
+  "PED_HEIGHT": 1.7,
+  "PED_HURRY": 1.35,
+  "PED_JAYWALKER_SHARE": 0.12,
+  "PED_JAYWALK_PROB": 0.5,
+  "PED_KERB_LOOK": [
+   0.3,
+   1.5
+  ],
+  "PED_KINDS": {
+   "adult": {
+    "share": 0.8,
+    "speed": [
+     1.05,
+     1.6
+    ],
+    "height": [
+     1.55,
+     1.92
+    ],
+    "radius": 0.25
+   },
+   "elderly": {
+    "share": 0.1,
+    "speed": [
+     0.65,
+     0.95
+    ],
+    "height": [
+     1.5,
+     1.8
+    ],
+    "radius": 0.25
+   },
+   "child": {
+    "share": 0.1,
+    "speed": [
+     0.9,
+     1.45
+    ],
+    "height": [
+     1.05,
+     1.4
+    ],
+    "radius": 0.2
+   }
+  },
+  "PED_LANE_WANDER": 0.6,
+  "PED_MARGIN": 0.5,
+  "PED_PAUSE_MAX": 3.0,
+  "PED_PAUSE_MIN": 1.0,
+  "PED_PAUSE_PROB": 0.005,
+  "PED_PAUSE_RATE": 0.02,
+  "PED_PAUSE_TIME": [
+   1.5,
+   6.0
+  ],
+  "PED_PHONE_SHARE": 0.15,
+  "PED_RADIUS": 0.25,
+  "PED_RED_LIGHT_PROB": 0.35,
+  "PED_RELAX_TIME": 0.5,
+  "PED_REPULSION_CUTOFF": 1.0,
+  "PED_REPULSION_RANGE": 0.3,
+  "PED_REPULSION_STRENGTH": 2.0,
+  "PED_SPAWN_CLEARANCE": 1.5,
+  "PED_SPEED_MAX": 1.5,
+  "PED_SPEED_MIN": 0.8,
+  "PED_SPEED_NOISE": 0.06,
+  "PED_TURN_BACK_PROB": 0.04,
+  "PERCEPTION_CAMERA_FORWARD": 0.5,
+  "PERCEPTION_DELAY": 0.0,
+  "PERCEPTION_FOV_DEG": 90.0,
+  "PERCEPTION_MISS_RATE": 0.0,
+  "PERCEPTION_NEAR": 3.0,
+  "PERCEPTION_NOISE": 0.0,
+  "PERCEPTION_OCCLUDER_HEIGHT": 1.4,
+  "PERCEPTION_RANGE": 30.0,
+  "PERCEPTION_VEHICLE_RANGE": 40.0,
+  "PHYSICS_HZ": 100,
+  "PHYSICS_STEPS_PER_CONTROL": 10,
+  "PLAN_CONFIRM": 0.3,
+  "PLAN_CONFIRM_CLEAR": 2.5,
+  "PLAN_CORRIDOR": 12.0,
+  "PLAN_DT": 0.2,
+  "PLAN_GENTLE": 1.5,
+  "PLAN_HORIZON": 4.0,
+  "PLAN_LOOKAHEAD": [
+   2.5,
+   1.2
+  ],
+  "PLAN_OFFSETS": [
+   -6.0,
+   6.0,
+   0.5
+  ],
+  "PLAN_SHIFT_LENGTH": [
+   3.0,
+   2.5
+  ],
+  "PLAN_SIDE_LOCK": true,
+  "PLAN_SPEEDS": [
+   1.0,
+   0.8,
+   0.6,
+   0.4,
+   0.2,
+   0.0
+  ],
+  "PREDICTION_HORIZON": 3.0,
+  "PREDICTION_STEP": 0.25,
+  "REAL_TIME_GUI": true,
+  "ROAD_CAR_GOAL": [
+   4.5,
+   -1.0
+  ],
+  "ROAD_CAR_START": [
+   -4.5,
+   -1.0
+  ],
+  "ROAD_OBSTACLES": [
+   {
+    "type": "cylinder",
+    "center": [
+     -2.0,
+     -2.3
+    ],
+    "radius": 0.15,
+    "look": "lamp"
+   },
+   {
+    "type": "cylinder",
+    "center": [
+     2.0,
+     2.3
+    ],
+    "radius": 0.15,
+    "look": "lamp"
+   },
+   {
+    "type": "cylinder",
+    "center": [
+     2.6,
+     -3.9
+    ],
+    "radius": 0.2,
+    "look": "tree"
+   },
+   {
+    "type": "cylinder",
+    "center": [
+     -3.2,
+     3.4
+    ],
+    "radius": 0.2,
+    "look": "tree"
+   },
+   {
+    "type": "box",
+    "center": [
+     -1.2,
+     4.3
+    ],
+    "half_extents": [
+     0.7,
+     0.25
+    ],
+    "height": 0.85,
+    "look": "bench"
+   }
+  ],
+  "ROAD_WIDTH": 4.0,
+  "ROBOT_HEIGHT": 0.3,
+  "ROBOT_MAX_ACCEL": 2.0,
+  "ROBOT_MAX_SPEED": 2.0,
+  "ROBOT_RADIUS": 0.3,
+  "ROBOT_START": [
+   -4.0,
+   -4.0
+  ],
+  "ROOM_SIZE": 10.0,
+  "SAFETY_MARGIN": 0.5,
+  "SCENARIO": "crossing",
+  "SEED": 0,
+  "SHOW_PED_TRAILS": false,
+  "SHOW_PLAN": true,
+  "SHOW_PLAN_EVERY": 5,
+  "SIDEWALK_WIDTH": 3.5,
+  "SIM_SPEED": 1.25,
+  "SPEED_JERK": 4.0,
+  "SPLIT_OF_20": "{'train': range(0, 14), 'val': range(14, 17), 'test': range(17, 20)}",
+  "STEER_MIN_RADIUS": 1.0,
+  "STEER_TIME": 0.4,
+  "STEER_YAW_ACCEL": 1.5,
+  "STILL_CARS_BLOCK": true,
+  "STILL_GUARD": true,
+  "STILL_GUARD_SPEED": 0.3,
+  "STOP_LINE_GAP": 1.0,
+  "STOP_ON_COLLISION": true,
+  "STREET_CROSSWALKS_X": [
+   -18.0,
+   2.0,
+   22.0
+  ],
+  "STREET_CROSSWALK_WIDTH": 3.0,
+  "STREET_CROSS_SIDES": [
+   "right",
+   "left",
+   "right"
+  ],
+  "STREET_CROSS_SPEED": 1.3,
+  "STREET_GOAL": [
+   36.0,
+   -1.5
+  ],
+  "STREET_LENGTH": 80.0,
+  "STREET_START": [
+   -36.0,
+   -1.5
+  ],
+  "TEXTURED_GROUND": true,
+  "TOWN_CROSSERS": [
+   {
+    "name": "P1",
+    "at": [
+     -50.0,
+     -4.5
+    ],
+    "side": "right",
+    "behaviour": "stop",
+    "contact": -0.5,
+    "expected": "swerve_left",
+    "zebra": false
+   },
+   {
+    "name": "P2",
+    "at": [
+     8.0,
+     -1.5
+    ],
+    "side": "right",
+    "behaviour": "cross",
+    "contact": 0.0,
+    "expected": "swerve_right",
+    "zebra": false
+   },
+   {
+    "name": "P3",
+    "at": [
+     30.0,
+     20.0
+    ],
+    "side": "left",
+    "behaviour": "cross",
+    "contact": 0.0,
+    "expected": "stop",
+    "zebra": true
+   },
+   {
+    "name": "P4",
+    "at": [
+     31.5,
+     42.0
+    ],
+    "side": "left",
+    "behaviour": "stop",
+    "contact": 0.5,
+    "expected": "swerve_right",
+    "zebra": false
+   },
+   {
+    "name": "P5",
+    "at": [
+     -6.0,
+     61.5
+    ],
+    "side": "random",
+    "behaviour": "random",
+    "contact": "random",
+    "expected": "decide",
+    "zebra": false
+   }
+  ],
+  "TOWN_CURVE_RADIUS": 12.0,
+  "TOWN_GOAL": [
+   -14.0,
+   61.5
+  ],
+  "TOWN_HALF_X": 70.0,
+  "TOWN_JUNCTIONS_X": [
+   -30.0,
+   30.0
+  ],
+  "TOWN_LIGHT_OFFSETS": [
+   0.0,
+   4.0
+  ],
+  "TOWN_LOOP_CROSSINGS": [
+   [
+    30.0,
+    20.0
+   ],
+   [
+    -30.0,
+    28.0
+   ]
+  ],
+  "TOWN_MIDBLOCK_X": [
+   -58.0,
+   52.0
+  ],
+  "TOWN_NORTH_Y": 60.0,
+  "TOWN_ROUTE": [
+   [
+    -66.0,
+    -4.5
+   ],
+   [
+    -20.0,
+    -4.5
+   ],
+   [
+    -6.0,
+    -1.5
+   ],
+   [
+    31.5,
+    25.0
+   ],
+   [
+    -14.0,
+    61.5
+   ]
+  ],
+  "TOWN_ROUTE_LANES": 2,
+  "TOWN_SOUTH_Y": -50.0,
+  "TOWN_START": [
+   -66.0,
+   -4.5
+  ],
+  "TRACK_FILTER": "kalman",
+  "TRACK_FORGET": 1.0,
+  "TRACK_HISTORY": 3.0,
+  "TRAFFIC_ACCEL": 1.8,
+  "TRAFFIC_BRAKE": 3.0,
+  "TRAFFIC_BUS_SHARE": 0.08,
+  "TRAFFIC_DRIVER_SPREAD": 0.15,
+  "TRAFFIC_HEADWAY": 1.3,
+  "TRAFFIC_LIGHTS": true,
+  "TRAFFIC_LOOKAHEAD": 45.0,
+  "TRAFFIC_MAX_BRAKE": 7.0,
+  "TRAFFIC_MIN_GAP": 2.0,
+  "TRAFFIC_SPEED_MAIN": 8.0,
+  "TRAFFIC_SPEED_SIDE": 6.5,
+  "TRAFFIC_TURN_WEIGHTS": {
+   "straight": 0.5,
+   "right": 0.25,
+   "left": 0.25
+  },
+  "TRAFFIC_YIELD_ZEBRA": true,
+  "USE_BLENDER_MODELS": true,
+  "VEH_COMFORT": 1.2,
+  "VEH_MARGIN": 0.4,
+  "VELOCITY_STILL": 0.15,
+  "VELOCITY_WINDOW": 0.6,
+  "WALL_HEIGHT": 1.0,
+  "WALL_THICKNESS": 0.2,
+  "YIELD_ZONE": 2.0,
+  "YOLO_LABEL_CARS": false,
+  "YOLO_LIGHTINGS": [
+   "noon",
+   "morning",
+   "evening",
+   "overcast",
+   "dusk"
+  ]
+ }
+}

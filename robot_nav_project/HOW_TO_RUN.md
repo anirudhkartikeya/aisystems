@@ -175,6 +175,19 @@ Both scripts run without a window. Whole runs (seeds) go into one split - train 
    200 seeds: if no run touches a person, the exact upper bound is about 1.8 % (20 seeds: 16.8 %).
    The seeds 3000-3199 are looked at once; changing the car afterwards means a new freeze and a new block.
 
+## ONNX export (the models the API, Docker image and Hugging Face demo use)
+1. Once, in the aml environment: `pip install onnx onnxruntime onnxscript onnxslim`
+2. `python export_onnx.py` (5-10 minutes) - writes `results/onnx/`:
+   `lstm_v3.onnx` + `lstm_v3.json` (the settings the brain needs with it), `yolo11n_sim_960_night.onnx`,
+   and `export_report.txt`, which proves the ONNX models give the same answers:
+   - LSTM: the same predictions as PyTorch on every input the brain gets during a real drive,
+     and 20 dev seeds driven with `LSTM_BACKEND = "torch"` and `"onnx"` give the same runs
+   - YOLO: the .onnx (run with ONNX Runtime only, `yolo_onnx.py` - no PyTorch, no ultralytics)
+     finds the same people as the .pt on day and night validation pictures, whole and sliced
+3. Use them: `LSTM_BACKEND = "onnx"` in config.py (or `--set LSTM_BACKEND=onnx` in stress_test.py);
+   `detect.load_model("results/onnx/yolo11n_sim_960_night.onnx")`. `python health_check.py` checks both (part 8).
+4. `python freeze.py --check v4` still certifies the v4 evaluation and lists what changed after it.
+
 ## Train the models
 - `python train_lstm.py` : LSTM v2 on `trajectories/` (output in `results/lstm_v2/`).
 - `python train_lstm.py --noisy` : **LSTM v3** (the default model): the same data, but each training track is

@@ -114,7 +114,8 @@ class PredictiveBrain(Brain):
 
 
 class LSTMBrain(Brain):
-    """The trained LSTM (config.LSTM_MODEL: v3 = train_lstm.py --noisy -> results/lstm_v3/lstm_v3.pt).
+    """The trained LSTM (config.LSTM_MODEL: v3 = train_lstm.py --noisy -> results/lstm_v3/lstm_v3.pt,
+    or its ONNX export config.LSTM_ONNX with config.LSTM_BACKEND = "onnx" - lstm_model.py).
 
     For every person the car sees, it takes their last 2.8 s (resampled to one point
     every 0.4 s, like the training data), adds the same context the model was trained
@@ -126,34 +127,17 @@ class LSTMBrain(Brain):
     name = "lstm"
 
     def __init__(self, sim=None, model_path=None):
-        import torch
-        import torch.nn as nn
         import lstm_features as lf
+        from lstm_model import load_predictor
         from roadmap import RoadMap
         if sim is None:
             raise ValueError("The LSTM brain needs the simulation (make_brain('lstm', sim)).")
-        self.torch, self.lf, self.sim = torch, lf, sim
-        path = model_path or config.LSTM_MODEL
-        ck = torch.load(path, map_location="cpu", weights_only=False)
-        self.obs, self.pred, self.dt = int(ck["obs"]), int(ck["pred"]), float(ck["dt"])
-        self.scale = float(ck["scale"])
-        self.ctx_mean = np.asarray(ck["ctx_mean"], dtype=np.float32)
-        self.ctx_std = np.asarray(ck["ctx_std"], dtype=np.float32)
-        pred, scale = self.pred, self.scale
-
-        class Predictor(nn.Module):                         # the same network as in train_lstm.py
-            def __init__(self, n_in, hidden):
-                super().__init__()
-                self.lstm = nn.LSTM(n_in, hidden, num_layers=1, batch_first=True)
-                self.head = nn.Sequential(nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, pred * 2))
-
-            def forward(self, x, cv):
-                _, (h, _) = self.lstm(x)
-                return cv + torch.cumsum(self.head(h[-1]).view(-1, pred, 2), dim=1) * scale
-
-        self.model = Predictor(int(ck["n_in"]), int(ck["hidden"]))
-        self.model.load_state_dict(ck["state_dict"])
-        self.model.eval()
+        self.lf, self.sim = lf, sim
+        # the network: PyTorch (.pt) or ONNX Runtime (.onnx) - config.LSTM_BACKEND, same answers
+        self.model = load_predictor(path=model_path)
+        self.obs, self.pred, self.dt = self.model.obs, self.model.pred, self.model.dt
+        self.scale = self.model.scale
+        self.ctx_mean, self.ctx_std = self.model.ctx_mean, self.model.ctx_std
         self.roadmap = RoadMap(sim.world.layout)           # own copy: its lights can be "looked up" in the past
         self.horizon = self.pred * self.dt
         self.times = np.arange(0, self.pred + 1) * self.dt
@@ -227,8 +211,7 @@ class LSTMBrain(Brain):
         ctx = (ctx - self.ctx_mean) / self.ctx_std
         x = np.concatenate([np.stack(X), ctx], axis=2).astype(np.float32)
         cv = np.stack(CV).astype(np.float32)
-        with self.torch.no_grad():
-            offsets = self.model(self.torch.from_numpy(x), self.torch.from_numpy(cv)).numpy()   # (n, pred, 2)
+        offsets = self.model(x, cv)                                                # (n, pred, 2)
         for tr, off, p0, lag in zip(ready, offsets, last_pts, lags):
             xy = np.vstack([p0[None, :], p0[None, :] + off])
             vel = tuple((off[0] / self.dt).tolist())

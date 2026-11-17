@@ -1,0 +1,25 @@
+ONNX EXPORT - 2026-11-16 19:44 - /Users/anirudhpisipati/Documents/robot_nav/robot_nav_blender 4
+versions: torch 2.14.0, onnx 1.23.2, onnxruntime 1.23.2, onnxscript 0.7.2, ultralytics 8.4.143, numpy 2.2.6
+
+LSTM
+  exported results/onnx/lstm_v3.onnx (TorchScript exporter, opset 17) in 0.1 s
+  [PASS] LSTM: the ONNX file is a valid model (onnx.checker) - 0.41 MB vs .pt 0.42 MB
+  recording what the LSTM brain is asked during one driving run (dev seed 0) ...
+  [PASS] LSTM: same predictions as PyTorch - 660 real calls (1002 people-predictions): largest difference 0.0014 mm; random batches of 1 / 30 / 1000 people: 0.0005, 0.0010, 0.0019 mm
+  [PASS] LSTM: speed (30 people, 1 CPU thread) - PyTorch 0.545 ms, ONNX Runtime 0.337 ms (1.6x)
+
+DRIVING: 20 dev seeds with the LSTM brain, PyTorch vs ONNX (13 workers) ...
+  [PASS] DRIVING: the ONNX LSTM drives like the PyTorch LSTM - 20/20 runs identical (result, ped_collisions, near_misses, min_gap, time, correct_actions) in 50 s | runs touching a person: torch 1, onnx 1
+
+
+(YOLO re-run 2026-11-16 20:06)
+
+YOLO
+  using the existing export results/onnx/yolo11n_sim_960_night.onnx (10.9 MB, made 2026-11-16 19:45; --reexport to redo it)
+  [PASS] YOLO: same detections as the .pt (whole picture, 50 day + night pictures) - boxes .pt 165 / .onnx 165, matched 165 (100.0 %), mean IoU 1.000, largest confidence difference 0.000; recall vs labels .pt 86.7 % / .onnx 86.7 %
+  [PASS] YOLO: speed (whole picture) - .pt (ultralytics, its device) 14 ms, .onnx (ONNX Runtime, CPU, no PyTorch) 34 ms per picture
+  [PASS] YOLO: same detections as the .pt (sliced, 10 day + night pictures) - boxes .pt 32 / .onnx 32, matched 32 (100.0 %), mean IoU 1.000, largest confidence difference 0.000; recall vs labels .pt 84.8 % / .onnx 84.8 %
+  [PASS] YOLO: speed (sliced) - .pt (ultralytics, its device) 45 ms, .onnx (ONNX Runtime, CPU, no PyTorch) 157 ms per picture
+
+8 PASS | 0 FAIL
+The ONNX models give the same answers - ready for the API.

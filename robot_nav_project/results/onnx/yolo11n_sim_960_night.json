@@ -1,0 +1,13 @@
+{
+ "source_pt": "runs/yolo11n_sim_960_night/weights/best.pt",
+ "source_pt_sha256": "54c9fb176d19211877465f3ee2b24c7ff8488af1c503c6c7c361a3427169fd1d",
+ "onnx_sha256": "23887943c8af78f5847f40d09f35b8456cd47c15499a551c5af3c92bfc1b4fed",
+ "imgsz": 960,
+ "dynamic": true,
+ "classes": [
+  "person"
+ ],
+ "letterbox": "rect (pad to a multiple of 32), grey 114",
+ "nms_iou": 0.7,
+ "output": "(1, 5, N): cx, cy, w, h (letterboxed pixels), person score"
+}

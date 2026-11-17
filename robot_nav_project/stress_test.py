@@ -53,7 +53,7 @@ def run_stress(job):
     from planner import Driver
     from simulation import Simulation
     global _SIM
-    if brain == "lstm":
+    if brain == "lstm" and settings.get("LSTM_BACKEND", config.LSTM_BACKEND) == "torch":
         import torch
         torch.set_num_threads(1)
     old = apply_variation(seed_variation(seed), layout)
