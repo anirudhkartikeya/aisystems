@@ -1,0 +1,247 @@
+120 runs, 0 already recorded, 120 to go on 5 workers. Safe to stop (Ctrl+C) and run the same command again.
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[1/120] 14:06 feet  lstm       seed 0: goal, touched 0, 343 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[2/120] 14:07 feet  lstm       seed 4: goal, touched 0, 353 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[3/120] 14:07 feet  lstm       seed 1: goal, touched 0, 360 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[4/120] 14:07 feet  lstm       seed 2: goal, touched 0, 398 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[5/120] 14:08 feet  lstm       seed 3: goal, touched 0, 403 s | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[6/120] 14:13 feet  lstm       seed 5: goal, touched 0, 372 s | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[7/120] 14:13 feet  lstm       seed 7: goal, touched 0, 364 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[8/120] 14:13 feet  lstm       seed 6: goal, touched 0, 383 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[9/120] 14:13 feet  lstm       seed 9: goal, touched 0, 334 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[10/120] 14:14 feet  lstm       seed 8: goal, touched 0, 374 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[11/120] 14:19 feet  lstm       seed 10: goal, touched 1, 382 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[12/120] 14:20 feet  lstm       seed 12: goal, touched 0, 402 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[13/120] 14:20 feet  lstm       seed 13: goal, touched 0, 404 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[14/120] 14:20 feet  lstm       seed 14: goal, touched 0, 374 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[15/120] 14:22 feet  lstm       seed 11: timeout, touched 0, 563 s | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[16/120] 14:25 feet  lstm       seed 15: goal, touched 0, 343 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[17/120] 14:26 feet  lstm       seed 17: goal, touched 0, 375 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[18/120] 14:27 feet  lstm       seed 16: goal, touched 1, 404 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[19/120] 14:28 feet  lstm       seed 18: goal, touched 0, 469 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[20/120] 14:28 feet  lstm       seed 19: goal, touched 0, 358 s | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[21/120] 14:31 feet  lstm       seed 100: goal, touched 0, 357 s | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[22/120] 14:32 feet  lstm       seed 101: goal, touched 0, 375 s | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[23/120] 14:33 feet  lstm       seed 102: goal, touched 0, 414 s | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[24/120] 14:33 feet  lstm       seed 103: goal, touched 0, 342 s | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[25/120] 14:34 feet  lstm       seed 104: goal, touched 0, 356 s | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[26/120] 14:37 feet  lstm       seed 105: goal, touched 0, 393 s | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[27/120] 14:39 feet  lstm       seed 106: goal, touched 0, 377 s | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[28/120] 14:39 feet  lstm       seed 108: goal, touched 0, 355 s | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[29/120] 14:40 feet  lstm       seed 107: goal, touched 0, 385 s | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[30/120] 14:41 feet  lstm       seed 109: goal, touched 0, 378 s | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[31/120] 14:44 feet  lstm       seed 110: goal, touched 0, 381 s | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[32/120] 14:45 feet  lstm       seed 111: goal, touched 0, 385 s | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[33/120] 14:46 feet  lstm       seed 112: goal, touched 0, 409 s | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[34/120] 14:47 feet  lstm       seed 114: goal, touched 0, 363 s | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[35/120] 14:47 feet  lstm       seed 113: goal, touched 0, 407 s | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[36/120] 14:50 feet  lstm       seed 115: goal, touched 0, 388 s | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[37/120] 14:52 feet  lstm       seed 117: goal, touched 0, 357 s | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[38/120] 14:52 feet  lstm       seed 116: goal, touched 0, 432 s | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[39/120] 14:53 feet  lstm       seed 119: goal, touched 0, 373 s | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[40/120] 14:53 feet  lstm       seed 118: goal, touched 0, 382 s | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[41/120] 14:57 feet  lstm       seed 120: goal, touched 0, 404 s | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[42/120] 14:58 feet  lstm       seed 122: goal, touched 0, 360 s | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[43/120] 14:59 feet  lstm       seed 121: goal, touched 0, 395 s | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[44/120] 14:59 feet  lstm       seed 124: goal, touched 0, 367 s | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[45/120] 15:00 feet  lstm       seed 123: goal, touched 0, 446 s | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[46/120] 15:03 feet  lstm       seed 125: goal, touched 0, 386 s | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[47/120] 15:05 feet  lstm       seed 126: goal, touched 0, 371 s | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[48/120] 15:05 feet  lstm       seed 128: goal, touched 0, 373 s | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[49/120] 15:06 feet  lstm       seed 127: goal, touched 0, 409 s | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[50/120] 15:07 feet  lstm       seed 129: goal, touched 0, 412 s | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[51/120] 15:09 feet  lstm       seed 130: goal, touched 0, 346 s | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[52/120] 15:11 feet  lstm       seed 131: goal, touched 0, 368 s | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[53/120] 15:12 feet  lstm       seed 132: goal, touched 0, 371 s | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[54/120] 15:12 feet  lstm       seed 133: goal, touched 0, 390 s | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[55/120] 15:13 feet  lstm       seed 134: goal, touched 0, 367 s | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[56/120] 15:15 feet  lstm       seed 135: goal, touched 0, 371 s | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[57/120] 15:17 feet  lstm       seed 136: goal, touched 0, 383 s | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[58/120] 15:18 feet  lstm       seed 137: goal, touched 0, 355 s | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[59/120] 15:19 feet  lstm       seed 139: goal, touched 0, 317 s | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[60/120] 15:19 feet  lstm       seed 138: goal, touched 0, 406 s | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[61/120] 15:22 feet  lstm       seed 140: goal, touched 0, 388 s | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[62/120] 15:23 feet  lstm       seed 141: goal, touched 0, 367 s | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[63/120] 15:25 feet  lstm       seed 142: goal, touched 0, 439 s | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[64/120] 15:25 feet  lstm       seed 143: goal, touched 0, 382 s | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[65/120] 15:26 feet  lstm       seed 144: goal, touched 0, 399 s | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[66/120] 15:29 feet  lstm       seed 145: goal, touched 0, 412 s | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[67/120] 15:29 feet  lstm       seed 146: goal, touched 0, 371 s | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[68/120] 15:31 feet  lstm       seed 147: goal, touched 0, 365 s | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[69/120] 15:32 feet  lstm       seed 148: goal, touched 0, 386 s | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[70/120] 15:32 feet  lstm       seed 149: goal, touched 0, 381 s | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[71/120] 15:36 feet  lstm       seed 150: goal, touched 0, 407 s | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[72/120] 15:36 feet  lstm       seed 151: goal, touched 0, 386 s | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[73/120] 15:38 feet  lstm       seed 152: goal, touched 0, 396 s | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[74/120] 15:38 feet  lstm       seed 153: goal, touched 0, 372 s | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[75/120] 15:38 feet  lstm       seed 154: goal, touched 0, 379 s | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[76/120] 15:41 feet  lstm       seed 155: goal, touched 0, 348 s | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[77/120] 15:42 feet  lstm       seed 156: goal, touched 0, 344 s | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[78/120] 15:44 feet  lstm       seed 157: goal, touched 0, 374 s | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[79/120] 15:44 feet  lstm       seed 158: goal, touched 0, 401 s | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[80/120] 15:45 feet  lstm       seed 159: goal, touched 0, 372 s | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[81/120] 15:48 feet  lstm       seed 160: goal, touched 0, 374 s | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[82/120] 15:49 feet  lstm       seed 161: goal, touched 0, 413 s | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[83/120] 15:51 feet  lstm       seed 162: goal, touched 0, 416 s | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[84/120] 15:51 feet  lstm       seed 164: goal, touched 0, 374 s | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[85/120] 15:51 feet  lstm       seed 163: goal, touched 0, 387 s | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[86/120] 15:56 feet  lstm       seed 165: goal, touched 0, 493 s | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[87/120] 15:56 feet  lstm       seed 166: goal, touched 0, 443 s | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[88/120] 15:59 feet  lstm       seed 167: goal, touched 0, 464 s | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[89/120] 15:59 feet  lstm       seed 169: goal, touched 0, 457 s | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[90/120] 15:59 feet  lstm       seed 168: goal, touched 0, 506 s | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[91/120] 16:04 feet  lstm       seed 170: goal, touched 0, 488 s | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[92/120] 16:05 feet  lstm       seed 171: goal, touched 0, 524 s | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[93/120] 16:07 feet  lstm       seed 172: goal, touched 0, 507 s | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[94/120] 16:07 feet  lstm       seed 173: goal, touched 0, 530 s | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[95/120] 16:08 feet  lstm       seed 174: goal, touched 0, 495 s | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[96/120] 16:12 feet  lstm       seed 175: goal, touched 0, 497 s | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[97/120] 16:13 feet  lstm       seed 176: goal, touched 0, 484 s | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[98/120] 16:15 feet  lstm       seed 178: goal, touched 0, 466 s | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[99/120] 16:15 feet  lstm       seed 177: goal, touched 0, 502 s | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[100/120] 16:15 feet  lstm       seed 179: goal, touched 0, 471 s | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[101/120] 16:21 feet  lstm       seed 180: goal, touched 0, 511 s | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[102/120] 16:21 feet  lstm       seed 181: goal, touched 1, 486 s | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[103/120] 16:23 feet  lstm       seed 182: goal, touched 0, 475 s | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[104/120] 16:24 feet  lstm       seed 184: goal, touched 0, 486 s | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[105/120] 16:24 feet  lstm       seed 183: goal, touched 0, 520 s | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[106/120] 16:30 feet  lstm       seed 185: goal, touched 0, 530 s | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[107/120] 16:30 feet  lstm       seed 186: goal, touched 0, 536 s | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[108/120] 16:31 feet  lstm       seed 187: goal, touched 0, 483 s | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[109/120] 16:32 feet  lstm       seed 189: goal, touched 0, 496 s | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[110/120] 16:33 feet  lstm       seed 188: goal, touched 0, 551 s | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[111/120] 16:38 feet  lstm       seed 191: goal, touched 0, 466 s | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[112/120] 16:38 feet  lstm       seed 190: goal, touched 0, 485 s | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[113/120] 16:40 feet  lstm       seed 192: goal, touched 0, 519 s | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[114/120] 16:41 feet  lstm       seed 193: goal, touched 0, 505 s | about 0.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[115/120] 16:41 feet  lstm       seed 194: goal, touched 0, 521 s | about 0.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[116/120] 16:46 feet  lstm       seed 196: goal, touched 0, 506 s | about 0.1 h left
+[117/120] 16:47 feet  lstm       seed 195: goal, touched 0, 549 s | about 0.1 h left
+[118/120] 16:48 feet  lstm       seed 197: goal, touched 0, 510 s | about 0.0 h left
+[119/120] 16:49 feet  lstm       seed 199: goal, touched 0, 450 s | about 0.0 h left
+[120/120] 16:49 feet  lstm       seed 198: goal, touched 0, 499 s | about 0.0 h left
+RECORDED RUNS dev_v4 - 120 runs
+feet  lstm       120 runs | success  96.7% | touching a person   3 | timeouts   1 | cars hit 0 | 417 s per run
+      seed 10: goal, touched 1, stopped 15.5 s, closest -1.018 | P5 straight gap -1.01
+      seed 11: timeout, touched 0, stopped 88.5 s, closest 0.709 | -
+      seed 16: goal, touched 1, stopped 15.4 s, closest -1.071 | P5 stop gap -1.05
+      seed 181: goal, touched 1, stopped 11.3 s, closest -0.319 | P5 stop gap -0.32

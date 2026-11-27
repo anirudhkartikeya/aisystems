@@ -1,0 +1,4 @@
+condition,brain,runs,runs touching,touch a person %,touch CI (exact 95%),contacts/run,near misses/run,closest gap (m),goal %,time (s),hard brakes/run,prediction FDE (m)
+clean,reactive,20,12,60.0,"[36.1, 80.9]",0.9,1.05,-0.1,100.0,131.7,2.15,2.663
+clean,predictive,20,0,0.0,"[0.0, 16.8]",0.0,0.05,0.94,100.0,131.7,0.35,1.012
+clean,lstm,20,0,0.0,"[0.0, 16.8]",0.0,0.1,0.85,100.0,130.7,0.65,1.141

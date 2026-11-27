@@ -43,6 +43,10 @@ def street_crosser_specs(world, path, rng):
     from roadmap import Polyline
     if world.layout == "town":
         wanted = [dict(c) for c in config.TOWN_CROSSERS]
+        if config.ESCORT_CAR:                        # a car beside ours: P4 walks across, we must stop
+            for c in wanted:
+                if c.get("name") == "P4":
+                    c.update(config.ESCORT_P4)
     else:
         wanted = [{"name": f"P{k + 1}", "at": (x, 0.0), "side": side, "behaviour": "cross", "contact": 0.0,
                    "expected": "stop", "zebra": True}
@@ -123,7 +127,7 @@ def make_crossers(world, rng, robot_start, robot_goal, look_rng):
         # Small per-seed variation, for experiments (zero by default).
         speed = spec["speed"] * (1 + rng.uniform(-1, 1) * config.CROSSING_SPEED_JITTER)
         timing = config.CROSSING_TIMING + rng.uniform(-1, 1) * config.CROSSING_TIMING_JITTER
-        if spec["behaviour"] == "stop":
+        if spec["behaviour"] in ("stop", "pause"):
             timing -= config.CROSSER_STOP_LEAD             # be standing in the lane before the car arrives
 
         # The person steps out when the robot is as many seconds away as they

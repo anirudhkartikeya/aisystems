@@ -1,0 +1,21 @@
+{
+ "windows": 34527,
+ "runs": 200,
+ "last_point_error_m": {
+  "median": 0.248,
+  "mean": 0.933,
+  "p90": 3.15,
+  "p99": 5.371
+ },
+ "along_sd_m": 1.086,
+ "across_sd_m": 1.21,
+ "share_over_1m": 0.2793,
+ "error_change_per_0.4s_median_m": 0.094,
+ "by_distance_median_m": {
+  "0-5": 0.005,
+  "5-10": 0.727,
+  "10-15": 0.26,
+  "15-40": 0.368
+ },
+ "seen_share_mean": 0.753
+}

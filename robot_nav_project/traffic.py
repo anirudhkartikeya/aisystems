@@ -49,6 +49,7 @@ class Vehicle:
         self.yield_to = None              # id of the crossing it is stopping for
         self.stopped_for = 0.0
         self.respawn_in = 0.0
+        self.passing_robot = False        # decided to drive past the waiting robot car (it fits)
 
     def place(self):
         self.x, self.y, self.heading = self.element.poly.point_at(self.s)
@@ -154,6 +155,7 @@ class TrafficManager:
         veh.queue = []
         veh.yield_to = None
         veh.stopped_for = 0.0
+        veh.passing_robot = False
         self._extend_queue(veh)
         veh.place()
 
@@ -279,18 +281,31 @@ class TrafficManager:
                 d = np.hypot(pts[:, None, 0] - obs_xy[None, idx, 0], pts[:, None, 1] - obs_xy[None, idx, 1])
                 hit = d < (obs_r[idx][None, :] + veh.width / 2 + 0.25)
                 any_hit = hit.any(axis=0)
+                fits_robot = None
                 for j in np.nonzero(any_hit)[0]:
                     k = int(np.argmax(hit[:, j]))
                     o = idx[j]
                     if obs_owner[o] >= 0 and veh.stopped_for > 12.0 and \
                             abs(_wrap(obs_heading[o] - heads[k])) > 1.0:
                         continue                  # break a rare junction deadlock
-                    if obs_owner[o] == -1 and veh.stopped_for > 4.0 and abs(obs_v[o, 0]) + abs(obs_v[o, 1]) < 0.2 \
+                    if obs_owner[o] == -1 and (veh.stopped_for > 4.0 or (config.TRAFFIC_PASS_LATCH and veh.passing_robot)) \
+                            and abs(obs_v[o, 0]) + abs(obs_v[o, 1]) < 0.2 \
                             and not (d[:, j] < obs_r[o] + veh.width / 2 + 0.05).any():
+                        fits_robot = True if fits_robot is None else fits_robot
                         continue                  # the robot car is waiting for us and we really fit past it
+                    if obs_owner[o] == -1:
+                        fits_robot = False
                     gap = max(0.1, dist[k] - 0.3)
+                    if obs_owner[o] == -1 and config.TRAFFIC_ROBOT_CROSS_GAP > 0 and \
+                            math.cos(obs_heading[o] - heads[k]) < 0.85:
+                        # the robot car is across our path (turning, or round a person): stop further
+                        # back, clear of the way it will drive on - creeping up to it boxed it in
+                        gap = max(0.1, gap - config.TRAFFIC_ROBOT_CROSS_GAP)
                     lead_v = obs_v[o, 0] * math.cos(heads[k]) + obs_v[o, 1] * math.sin(heads[k])
                     acc = min(acc, _idm_follow(v, v0, gap, max(0.0, lead_v)))
+                # (TRAFFIC_PASS_LATCH) once it has started past the waiting robot it carries on - before, moving
+                # off reset "stopped for 4 s", it braked again, and crept 20 cm every 4 s for ever
+                veh.passing_robot = bool(fits_robot)
         # 1b. the escort keeps level with the robot: follow a virtual lead point just ahead of it
         if veh is self.escort and self.escort_state == "escorting" and self._escort_track is not None:
             s_r, v_r = self._escort_track

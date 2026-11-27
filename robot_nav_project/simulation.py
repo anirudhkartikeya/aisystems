@@ -105,6 +105,18 @@ class Simulation:
 
         self.t = 0.0
         self.done = False
+        self._goal_dir = None         # direction of the route's last stretch (for GOAL_ZONE_LATERAL)
+        if self.robot_enabled and self.world.roadmap is not None:
+            try:
+                wp = [tuple(self.start)] + [tuple(p) for p in self.world.route(self.start, self.goal)]
+                for k in range(len(wp) - 1, 0, -1):
+                    ex, ey = wp[k][0] - wp[k - 1][0], wp[k][1] - wp[k - 1][1]
+                    n = math.hypot(ex, ey)
+                    if n > 0.5:
+                        self._goal_dir = (ex / n, ey / n)
+                        break
+            except Exception:
+                self._goal_dir = None
         self.result = None            # "goal", "collision_pedestrian", "collision_vehicle", "collision_obstacle", "timeout"
         self.collisions = 0
         self.min_gap = math.inf       # closest robot-pedestrian surface gap seen
@@ -299,6 +311,13 @@ class Simulation:
         if math.hypot(rx - self.goal[0], ry - self.goal[1]) < config.GOAL_TOLERANCE:
             self._finish("goal")
             return
+        gd = getattr(self, "_goal_dir", None)
+        if config.GOAL_ZONE_LATERAL > 0 and gd is not None:      # beside the goal, in the destination's lane area
+            dx, dy = rx - self.goal[0], ry - self.goal[1]
+            if abs(dx * gd[0] + dy * gd[1]) < config.GOAL_TOLERANCE and \
+                    abs(-dx * gd[1] + dy * gd[0]) < config.GOAL_ZONE_LATERAL:
+                self._finish("goal")
+                return
 
         if self.t >= config.MAX_TIME - 1e-9:
             self._finish("timeout")

@@ -1,0 +1,10 @@
+mode,brain,runs,wall_s_mean,wall_s_min,wall_s_max,wall_h_total,sim_h_total
+sim,reactive,100,11.6,8.3,17.0,0.32,3.47
+sim,predictive,100,11.1,8.0,15.8,0.31,3.36
+sim,lstm,100,12.6,9.0,18.8,0.35,3.41
+feet,reactive,100,342.1,305.5,533.4,9.5,3.48
+feet,predictive,100,345.4,303.8,529.8,9.59,3.52
+feet,lstm,100,356.4,306.1,549.9,9.9,3.62
+depth,reactive,100,340.7,305.6,543.0,9.46,3.5
+depth,predictive,100,340.4,297.6,550.5,9.46,3.5
+depth,lstm,100,339.1,291.1,536.8,9.42,3.47

@@ -96,6 +96,8 @@ class EpisodeMetrics:
         self.touching = set()
         self.near = set()
         self.ped_collisions = 0
+        self.contacts_moving = 0           # contacts unless the car had stood still (<= 0.1 m/s) for the whole second before -
+        self._speeds = []                  #   those are people walking into a standing car (the simulated people do not avoid it)
         self.near_misses = 0
         self.min_ttc = math.inf
         self.hard_brakes = 0
@@ -132,6 +134,7 @@ class EpisodeMetrics:
         if speed < 0.1 and not sim.done:
             self.time_stopped += dt
         self.prev_speed = speed
+        self._speeds = (self._speeds + [speed])[-(int(round(1.0 / dt)) + 1):]
         # safety: gaps to people, near misses, time to collision
         foot = r.footprint()
         for ped in sim.peds:
@@ -143,6 +146,7 @@ class EpisodeMetrics:
             if gap < 0:
                 if pid not in self.touching:
                     self.ped_collisions += 1
+                    self.contacts_moving += int(max(self._speeds) > 0.1)
                     self.touching.add(pid)
             else:
                 self.touching.discard(pid)
@@ -166,7 +170,7 @@ class EpisodeMetrics:
         # decisions: when did the car first react to each scripted person?
         drv = self.driver
         if drv is not None:
-            pid = drv.planner.reacting_to
+            pid = self._true_id(drv.planner.reacting_to)
             if pid in self.crosser_ids and pid not in self.reaction:
                 ped = next(p for p in sim.peds if p.ped_id == pid)
                 self.reaction[pid] = min(math.hypot(cx - ped.x, cy - ped.y) - cr for cx, cy, cr in foot)
@@ -174,11 +178,20 @@ class EpisodeMetrics:
             if self._k % 5 == 0:
                 for pr in drv.predictions:
                     if math.hypot(pr.xy[0][0] - r.x, pr.xy[0][1] - r.y) < 20:
-                        self.preds.append((sim.t, pr))
+                        self.preds.append((sim.t, pr, self._true_id(pr.id)))
         for ped in sim.peds:
             if abs(ped.x - r.x) < 35 and abs(ped.y - r.y) < 35:
                 self.actual.setdefault(ped.ped_id, []).append((sim.t, ped.x, ped.y))
         self._k += 1
+
+    def _true_id(self, track_id):
+        """the real person a track follows: the same id with simulator positions; with the camera +
+        YOLO the tracker's own ids, mapped by yolo_perception (evaluation only, the car never sees it)"""
+        per = getattr(self.driver, "perception", None) if self.driver is not None else None
+        truth = getattr(per, "truth", None)
+        if truth is None or track_id is None:
+            return track_id
+        return truth.get(track_id)
 
     def _veh_gap_now(self, foot):
         if not self.sim.traffic:
@@ -196,10 +209,10 @@ class EpisodeMetrics:
         H, st = config.PREDICTION_HORIZON, config.PREDICTION_STEP
         times = np.arange(st, H + 1e-9, st)
         ade, fde = [], []
-        for t0, pr in self.preds:
+        for t0, pr, true_id in self.preds:
             if t0 + H > t_end:
                 continue
-            track = self.actual.get(pr.id)
+            track = self.actual.get(true_id)
             if not track:
                 continue
             tt = np.array([a[0] for a in track])
@@ -230,6 +243,7 @@ class EpisodeMetrics:
             "brain": brain, "seed": info["seed"], "result": info["result"],
             "success": int(info["result"] == "goal" and self.ped_collisions == 0 and self.vehicle_collisions == 0),
             "ped_collisions": self.ped_collisions, "vehicle_collisions": self.vehicle_collisions,
+            "contacts_moving": self.contacts_moving,
             "min_gap": round(info["min_gap"], 3), "near_misses": self.near_misses,
             "min_ttc": round(self.min_ttc, 2) if math.isfinite(self.min_ttc) else 99.0,
             "time": round(info["time"], 1), "path_length": round(info["path_length"], 1),
@@ -240,6 +254,16 @@ class EpisodeMetrics:
             "reaction_gap": round(float(np.mean(reacts)), 2) if reacts else math.nan,
             "ade": round(ade, 3), "fde": round(fde, 3),
         }
+        gs = getattr(self.driver, "gate_stats", None) if self.driver is not None else None
+        if gs is not None and gs[1]:                   # MOTION_GATE: share of predictions set to "stays put"
+            row["gate_share"] = round(gs[0] / gs[1], 3)
+        pl = getattr(self.driver, "planner", None) if self.driver is not None else None
+        ws = getattr(pl, "wobble_stats", None)
+        if config.WOBBLE_RULE and ws is not None:      # WOBBLE_RULE: times it held the car, seconds held
+            row["wobble_holds"], row["wobble_held_s"] = int(ws[0]), round(float(ws[1]), 1)
+        per =getattr(self.driver, "perception", None) if self.driver is not None else None
+        if hasattr(per, "stats_row"):                  # camera + YOLO: how well it saw (evaluation only)
+            row.update(per.stats_row())
         people = []
         for c, log in zip(crossers, sim.crosser_log):
             c = dict(c, ped_id=log["ped_id"])

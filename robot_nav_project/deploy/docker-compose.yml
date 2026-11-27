@@ -1,0 +1,34 @@
+# The service with monitoring: API (8000), Prometheus (9090), Grafana (3000, login admin / admin).
+#     cd deploy && docker compose up --build
+# Then send some traffic:  python ../service/load_test.py --seconds 120
+# and open http://localhost:3000 -> dashboard "SEE YOU COMING service".
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: service/Dockerfile
+    image: see-you-coming:1.0
+    ports: ["8000:8000"]
+    environment:
+      - ORT_THREADS=1
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]

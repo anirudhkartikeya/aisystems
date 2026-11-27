@@ -1,0 +1,51 @@
+$ python monitor_runs.py run_data/v5 --mode sim --brain lstm
+monitor: run_data/v5 mode=sim brain=lstm runs=100
+  [     OK     ] S1 unsuccessful runs: 1.0 % (trigger > 5 %)
+  [     OK     ] S2 runs touching a person: 0.0 % (trigger > 5 %)
+  [     OK     ] S3 mean prediction FDE: 1.197 m (trigger > 1.5 m)
+  [     OK     ] S4 time stopped: mean 10.8 s, 1 % of runs stopped > 60 s, worst 89.4 s (trigger mean > 15 s or > 2 % stuck)
+  [    N/A     ] S5 camera health: no camera in this mode
+RESULT: all signals within range
+(exit 0)
+
+$ python monitor_runs.py run_data/v5 --mode sim --brain predictive
+monitor: run_data/v5 mode=sim brain=predictive runs=100
+  [     OK     ] S1 unsuccessful runs: 1.0 % (trigger > 5 %)
+  [     OK     ] S2 runs touching a person: 1.0 % (trigger > 5 %)
+  [     OK     ] S3 mean prediction FDE: 1.097 m (trigger > 1.5 m)
+  [     OK     ] S4 time stopped: mean 8.4 s, 0 % of runs stopped > 60 s, worst 48.7 s (trigger mean > 15 s or > 2 % stuck)
+  [    N/A     ] S5 camera health: no camera in this mode
+RESULT: all signals within range
+(exit 0)
+
+$ python monitor_runs.py run_data/v5 --mode depth --brain lstm
+monitor: run_data/v5 mode=depth brain=lstm runs=100
+  [     OK     ] S1 unsuccessful runs: 4.0 % (trigger > 5 %)
+  [     OK     ] S2 runs touching a person: 3.0 % (trigger > 5 %)
+  [   ALERT    ] S3 mean prediction FDE: 1.941 m (trigger > 1.5 m)
+  [     OK     ] S4 time stopped: mean 12.3 s, 1 % of runs stopped > 60 s, worst 86.1 s (trigger mean > 15 s or > 2 % stuck)
+  [     OK     ] S5 camera health: miss 5.3 %, false 0.12/frame, 261 ms/frame (trigger miss > 10 %, false > 0.3, > 400 ms)
+RESULT: ALERT - 1 signal(s) over threshold
+(exit 1)
+
+$ python monitor_runs.py run_data/v5 --mode feet --brain lstm
+monitor: run_data/v5 mode=feet brain=lstm runs=100
+  [   ALERT    ] S1 unsuccessful runs: 9.0 % (trigger > 5 %)
+  [     OK     ] S2 runs touching a person: 4.0 % (trigger > 5 %)
+  [   ALERT    ] S3 mean prediction FDE: 2.228 m (trigger > 1.5 m)
+  [   ALERT    ] S4 time stopped: mean 17.1 s, 5 % of runs stopped > 60 s, worst 91.6 s (trigger mean > 15 s or > 2 % stuck)
+  [     OK     ] S5 camera health: miss 5.4 %, false 0.11/frame, 263 ms/frame (trigger miss > 10 %, false > 0.3, > 400 ms)
+RESULT: ALERT - 3 signal(s) over threshold
+(exit 1)
+
+$ python monitor_runs.py run_data/v5 --mode sim --brain lstm --inject-stall 0.10 --inject-fde 1.6
+[injected] stall share 0.1, FDE x1.6
+monitor: run_data/v5 mode=sim brain=lstm runs=100
+  [   ALERT    ] S1 unsuccessful runs: 6.0 % (trigger > 5 %)
+  [     OK     ] S2 runs touching a person: 0.0 % (trigger > 5 %)
+  [   ALERT    ] S3 mean prediction FDE: 1.914 m (trigger > 1.5 m)
+  [   ALERT    ] S4 time stopped: mean 14.8 s, 6 % of runs stopped > 60 s, worst 99.0 s (trigger mean > 15 s or > 2 % stuck)
+  [    N/A     ] S5 camera health: no camera in this mode
+RESULT: ALERT - 3 signal(s) over threshold
+(exit 1)
+

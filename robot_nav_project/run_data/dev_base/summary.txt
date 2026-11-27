@@ -1,0 +1,17 @@
+RECORDED RUNS dev_base - 480 runs
+feet  lstm       120 runs | success  96.7% | touching a person   0 | timeouts   4 | cars hit 0 | 365 s per run
+      seed 8: timeout, touched 0, stopped 188.5 s, closest 0.131 | P1 None gap 0.13
+      seed 115: timeout, touched 0, stopped 76.1 s, closest 0.546 | -
+      seed 156: timeout, touched 0, stopped 76.0 s, closest 0.309 | -
+      seed 189: timeout, touched 0, stopped 95.1 s, closest 0.561 | -
+feet  predictive 120 runs | success  95.8% | touching a person   3 | timeouts   1 | cars hit 1 | 363 s per run
+      seed 9: goal, touched 1, stopped 6.6 s, closest -0.103 | -
+      seed 108: timeout, touched 0, stopped 85.8 s, closest 0.946 | -
+      seed 126: goal, touched 0, stopped 41.5 s, closest 0.979 | -
+      seed 142: goal, touched 1, stopped 21.6 s, closest -0.01 | -
+      seed 168: goal, touched 1, stopped 19.9 s, closest -0.155 | P1 stop gap -0.15
+sim   lstm       120 runs | success  98.3% | touching a person   1 | timeouts   1 | cars hit 0 | 14 s per run
+      seed 9: goal, touched 1, stopped 2.1 s, closest -0.398 | -
+      seed 156: timeout, touched 0, stopped 79.8 s, closest 0.445 | -
+sim   predictive 120 runs | success  99.2% | touching a person   0 | timeouts   0 | cars hit 1 | 13 s per run
+      seed 126: goal, touched 0, stopped 26.2 s, closest 0.307 | -

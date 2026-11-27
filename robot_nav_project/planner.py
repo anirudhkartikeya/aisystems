@@ -244,6 +244,8 @@ class Planner:
         self.s, self.d = self.frame.project(self.sim.robot.x, self.sim.robot.y)
         self._crossings = self._crossings_on_route()
         self._first = True                  # the very first step may point the car the right way
+        self._wob = None                    # WOBBLE_RULE: dict(id, since, released) for the person being watched
+        self.wobble_stats = [0, 0.0, 0]     # WOBBLE_RULE: times it held the car, seconds held, creeps after max wait
 
     def _crossings_on_route(self):
         """Painted crossings the route goes over: (s along the route, crossing)."""
@@ -305,12 +307,111 @@ class Planner:
                                        else "stopping: person on the crossing"))
                         stops.append(self.s + max(0.0, ahead - 0.5))
                     break
+        if config.WOBBLE_RULE:
+            wl = self._wobble_limit(tracks)
+            if wl is not None:
+                limits.append(wl)
         v_cap, why = min(limits, key=lambda a: a[0])
         self.stop_s = min(stops) if stops else None
         self.stop_why = min(((a, b) for a, b in limits if b not in ("driving", "slowing for the bend",
                                                                      "arriving at the goal")),
                             default=(0.0, "stopping at the line"))[1] if stops else None
         return max(0.0, min(vmax, v_cap)), why, lock
+
+    # ---------- (WOBBLE_RULE, idea: Anirudh) the person in front hesitates: wait until they move steadily ----------
+    @staticmethod
+    def _wobble_motion(track, t):
+        """(wobbled, steady) for one track, or None if its history is too short.
+        Velocities every 0.25 s, each from 0.5 s of movement. wobbled: in the last WOBBLE_WINDOW s the
+        person both walked (> WOBBLE_FAST) and stood (< WOBBLE_SLOW_PED), or turned back (two velocities
+        > 0.4 m/s pointing apart). steady: over the last WOBBLE_STEADY s they walked the same way the whole
+        time (all > 0.4 m/s, directions within ~45 deg) or stood still the whole time."""
+        h = getattr(track, "history", None)
+        if not h or len(h) < 6:
+            return None
+        h = np.asarray(h, dtype=float)
+        t_end = h[-1, 0]
+        span = min(config.WOBBLE_WINDOW + 0.5, t_end - h[0, 0])
+        if span < config.WOBBLE_STEADY + 0.5:
+            return None
+        ts = t_end - np.arange(0.0, span + 1e-9, 0.25)[::-1]
+        px, py = np.interp(ts, h[:, 0], h[:, 1]), np.interp(ts, h[:, 0], h[:, 2])
+        vel = np.stack([px[2:] - px[:-2], py[2:] - py[:-2]], axis=1) / 0.5
+        tv = ts[2:]
+        sp = np.hypot(vel[:, 0], vel[:, 1])
+
+        def turned(v, s, lim):
+            fast = s > 0.4
+            if fast.sum() < 2:
+                return False
+            a, n = v[fast], s[fast]
+            dots = a @ a.T
+            return bool((dots < lim * n[:, None] * n[None, :]).any())
+
+        win = tv >= t_end - config.WOBBLE_WINDOW - 1e-6
+        wobbled = (sp[win].max() > config.WOBBLE_FAST and sp[win].min() < config.WOBBLE_SLOW_PED) or \
+            turned(vel[win], sp[win], -0.3)
+        last = tv >= t_end - config.WOBBLE_STEADY - 1e-6
+        walking = bool((sp[last] > 0.4).all()) and not turned(vel[last], sp[last], 0.7)
+        standing = bool((sp[last] < config.WOBBLE_SLOW_PED).all())
+        return wobbled, walking or standing
+
+    def _wobble_limit(self, tracks):
+        """A speed limit while the person the car gives way to is unsteady, or None.
+        Watches only the person the planner reacted to last step (the one in front of the car) -
+        and keeps watching them until they have moved steadily for WOBBLE_STEADY s and the gentle
+        start is over, even if the planner stops reacting to them meanwhile (a stopped car often
+        is no longer "in conflict" with anyone)."""
+        t, r = self.sim.t, self.sim.robot
+        v0 = math.hypot(r.vx, r.vy)
+        w = self._wob
+        ids = [w["id"]] if w else []
+        if self.reacting_to is not None and self.reacting_to not in ids:
+            ids.append(self.reacting_to)
+        hint = self.frame._hint
+        for pid in ids:
+            tr = tracks.get(pid)
+            front = False
+            if tr is not None:
+                s_p, d_p = self.frame.project(*tr.position)
+                front = 0.0 < s_p - self.s < 15.0 and abs(d_p - self.d) < 4.0
+            if not front:
+                if w and w["id"] == pid:
+                    self._wob = w = None                       # gone, behind the car or far away: stop watching
+                continue
+            m = self._wobble_motion(tr, t)
+            if m is None:
+                continue
+            wobbled, steady = m
+            if w is None:
+                if wobbled and not steady:
+                    self._wob = w = dict(id=pid, first=t, released=None)
+                    self.wobble_stats[0] += 1
+                continue
+            if w["id"] != pid:
+                continue
+            if w["released"] is None:
+                if steady or not wobbled:
+                    w["released"] = t
+            elif wobbled and not steady:                      # unsteady again (seed 11: walked off, then stopped)
+                w["released"] = None
+                self.wobble_stats[0] += 1
+            elif t - w["released"] > config.WOBBLE_START_TIME:
+                # (WOBBLE_UNTIL_PASSED) ... and not while the car is still close behind / beside them
+                near = s_p - self.s < config.WOBBLE_PASS_DIST and abs(d_p - self.d) < 3.0
+                if not (config.WOBBLE_UNTIL_PASSED and near and t - w["released"] < config.WOBBLE_PASS_MAX):
+                    self._wob = w = None
+        self.frame._hint = hint
+        if w is None:
+            return None
+        if w["released"] is not None:
+            return config.WOBBLE_START, "gentle start: the person ahead was unsteady"
+        self.wobble_stats[1] += config.CONTROL_DT
+        if t - w["first"] > config.WOBBLE_MAX_WAIT:
+            self.wobble_stats[2] += 1
+            return config.WOBBLE_CREEP, "creeping: the person ahead keeps hesitating"
+        cap = 0.0 if v0 < config.WOBBLE_START + 0.1 else config.WOBBLE_SLOW
+        return cap, "waiting: the person ahead is unsteady"
 
     def _clear_of_us(self, track, s_c):
         """True if a person on a crossing is already past the car's lane plus one
@@ -406,8 +507,13 @@ class Planner:
         # sideways: smooth move from d0 to each target over a distance that grows with the shift
         d_t = self.offsets[:, None, None]                                       # (D, 1, 1)
         shift = d_t - d0
-        L = np.maximum(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * np.abs(shift)) * \
-            self.stretch[:, None, None]
+        # (PLAN_TIGHT_SHIFT) standing still and held up: a car creeping off can steer round in a shorter
+        # distance than one at speed - without this, a car that had stopped close behind a person standing
+        # in its lane could never get round them (the shortest sideways move was 3 m of road)
+        self._tight = bool(config.PLAN_TIGHT_SHIFT) and v0 < config.PLAN_TIGHT_SPEED and \
+            self.wait >= config.PLAN_TIGHT_WAIT
+        sl = config.PLAN_TIGHT_SHIFT if self._tight else config.PLAN_SHIFT_LENGTH
+        L = np.maximum(sl[0], sl[1] * np.abs(shift)) * self.stretch[:, None, None]
         u = np.clip((s[None] - s0) / L, 0.0, 1.0)                               # (D, S, K)
         smooth = u * u * (3 - 2 * u)
         d = d0 + shift * smooth
@@ -468,6 +574,28 @@ class Planner:
             gap = np.where(moving, gap, np.inf)
             c_veh = gap.min(axis=2)
             close_veh = (np.clip(config.VEH_COMFORT - gap, 0.0, None) * weight).max(axis=2)
+        # (STANDING_CROSS_BLOCK) a car standing ACROSS the way ahead (an oncoming car stopped in the junction,
+        # say): if driving on at full speed would run into it, creeping slowly towards it only boxes both
+        # in (it is often waiting for us) - so on that sideways row the car waits where it is
+        still_cross = np.zeros(len(self.offsets), dtype=bool)
+        if config.STANDING_CROSS_BLOCK and vehicles:
+            across = []
+            hint = self.frame._hint                     # project() remembers its last answer: keep the car's
+            for vh in vehicles:
+                if vh.v > 0.3 or math.hypot(vh.x - r.x, vh.y - r.y) > 25.0:
+                    continue
+                s_v, _ = self.frame.project(vh.x, vh.y)
+                _, h_v = self.frame.pose(np.array([s_v]))
+                if math.cos(vh.heading - float(np.ravel(h_v)[0])) < 0.85:
+                    across.append(vh)
+            self.frame._hint = hint
+            if across:
+                Vs, vrs = predict_vehicles(across, T, r)
+                if len(vrs):
+                    gxs = cx[:, 0, :, :, None] - Vs[:, :, 0].T[None, :, None, :]       # (D, K, 3, n) at full speed
+                    gys = cy[:, 0, :, :, None] - Vs[:, :, 1].T[None, :, None, :]
+                    g_full = (np.hypot(gxs, gys) - self.car_radius - vrs).min(axis=(1, 2, 3))
+                    still_cross = g_full < config.VEH_MARGIN
 
         # further ahead: is the lane at each sideways position blocked by someone standing (or
         # predicted to be) in it? The same for every speed - it only helps choose WHICH lane:
@@ -516,6 +644,28 @@ class Planner:
             ped_room = np.full(cx.shape[:2], np.inf)
             ped_ok_soon = ped_ok
         road_ok = ~bad_road & ~junction_shift & (c_veh >= config.VEH_MARGIN)
+        if still_cross.any():
+            road_ok &= ~(still_cross[:, None] & (v_targets[None, :] > 0.05))
+        # (STOP_STANDOFF) someone predicted to stand still IN the lane ahead: on the sideways rows that would
+        # pass too close to them, stop at least STOP_STANDOFF m (front of the car to the person) behind them,
+        # so that steering round them later has room (the shortest sideways move needs PLAN_SHIFT_LENGTH[0]).
+        # Not if the car is already closer than that, and not if no speed profile can stop in time.
+        self._standoff = False
+        if config.STOP_STANDOFF > 0 and predictions:
+            hint = self.frame._hint
+            for n, pr in enumerate(predictions):
+                if np.ptp(P[n], axis=0).max() >= config.STOP_STANDOFF_STILL:
+                    continue
+                s_p, d_p = self.frame.project(float(P[n][0][0]), float(P[n][0][1]))
+                s_lim = s_p - (config.CAR_LENGTH / 2 + pr_r[n] + config.STOP_STANDOFF)
+                if not (s0 < s_lim and s_p - s0 < 25.0):
+                    continue
+                rows = np.abs(self.offsets - d_p) < config.CAR_WIDTH / 2 + pr_r[n] + config.PED_MARGIN
+                stand_ok = s.max(axis=1) <= s_lim                                # (S,)
+                if rows.any() and stand_ok.any():
+                    road_ok &= ~(rows[:, None] & ~stand_ok[None, :])
+                    self._standoff = True
+            self.frame._hint = hint
         # stop lines (red light, waiting to turn left, crossing): don't roll past them -
         # unless the car can't stop in time any more (then it goes through, like at a yellow light)
         if self.stop_s is not None:
@@ -639,8 +789,8 @@ class Planner:
 
         # steer at a point a little ahead on the chosen path
         look = max(config.PLAN_LOOKAHEAD[0], config.PLAN_LOOKAHEAD[1] * v0)
-        u_l = min(1.0, look / (max(config.PLAN_SHIFT_LENGTH[0], config.PLAN_SHIFT_LENGTH[1] * abs(d_new - d0))
-                               * self._stretch))
+        sl = config.PLAN_TIGHT_SHIFT if self._tight else config.PLAN_SHIFT_LENGTH
+        u_l = min(1.0, look / (max(sl[0], sl[1] * abs(d_new - d0)) * self._stretch))
         d_l = d0 + (d_new - d0) * u_l * u_l * (3 - 2 * u_l)
         tx, ty = self.frame.to_xy(s0 + look, d_l)
         hx, hy = tx - r.x, ty - r.y
@@ -683,7 +833,11 @@ class Driver:
             raise ValueError("The planner drives the car on the street and town layouts.")
         self.sim = sim
         self.brain = make_brain(brain, sim) if isinstance(brain, str) else brain
-        self.perception = Perception(sim)
+        if config.PERCEPTION_SOURCE == "yolo":             # the car's own camera + YOLO + tracker
+            from yolo_perception import YoloPerception
+            self.perception = YoloPerception(sim)
+        else:
+            self.perception = Perception(sim)
         self.planner = Planner(sim)
         self.predictions = []
         self._lines = []
@@ -697,6 +851,8 @@ class Driver:
         self.predictions = []
         self._lines = []
         self._step = 0
+        self._moving_until = {}                          # MOTION_GATE: track id -> time until it counts as moving
+        self.gate_stats = [0, 0]                         # MOTION_GATE: predictions set to "stays put" / all
 
     def still_guard(self, tracks):
         """Someone standing still right now may simply STAY there, whatever the brain predicts
@@ -717,10 +873,42 @@ class Driver:
             extra.append(Prediction(tr.id, tr.radius, [0.0], [tr.position]))
         return extra
 
+    def motion_gate(self, tracks, predictions, t):
+        """(MOTION_GATE) A person counts as moving only if their track really moved more than MOTION_GATE_DIST m
+        in the last MOTION_GATE_WINDOW s (and then for at least MOTION_GATE_HOLD s). For everyone else the
+        prediction becomes "stays put": a learned brain otherwise predicts a slow drift for people standing
+        still (dev runs: median 0.7 m in 3.2 s), and the car would not pass them. Tracks with less history than
+        the window keep the brain's prediction."""
+        from brains import Prediction
+        out = []
+        self.gate_stats[1] += len(predictions)
+        for pr in predictions:
+            tr = tracks.get(pr.id)
+            h = getattr(tr, "history", None)
+            if not h or len(h) < 2 or h[0][0] > t - config.MOTION_GATE_WINDOW + 1e-6:
+                out.append(pr)
+                continue
+            past = h[0]
+            for q in reversed(h):                        # the newest sample at least WINDOW s old
+                if q[0] <= t - config.MOTION_GATE_WINDOW + 1e-6:
+                    past = q
+                    break
+            x, y = h[-1][1], h[-1][2]
+            if math.hypot(x - past[1], y - past[2]) > config.MOTION_GATE_DIST:
+                self._moving_until[pr.id] = t + config.MOTION_GATE_HOLD
+            if t < self._moving_until.get(pr.id, -1.0):
+                out.append(pr)
+                continue
+            self.gate_stats[0] += 1
+            out.append(Prediction(pr.id, pr.radius, pr.times, np.repeat([[x, y]], len(pr.times), axis=0), (0.0, 0.0)))
+        return out
+
     def act(self, state):
         sim = self.sim
         tracks = self.perception.update()
         self.predictions = self.brain.predict(tracks, sim.t)
+        if config.MOTION_GATE and self.brain.name in config.MOTION_GATE_BRAINS:
+            self.predictions = self.motion_gate(tracks, self.predictions, sim.t)
         foot = sim.robot.footprint()
         gaps = [min(math.hypot(p.x - fx, p.y - fy) - fr for fx, fy, fr in foot) - p.radius
                 for p in sim.peds if abs(p.x - sim.robot.x) < 6 and abs(p.y - sim.robot.y) < 6]

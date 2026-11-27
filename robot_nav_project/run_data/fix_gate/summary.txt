@@ -1,0 +1,3 @@
+RECORDED RUNS fix_gate - 10 runs
+feet  lstm         5 runs | success 100.0% | touching a person   0 | timeouts   0 | cars hit 0 | 361 s per run
+feet  predictive   5 runs | success 100.0% | touching a person   0 | timeouts   0 | cars hit 0 | 369 s per run

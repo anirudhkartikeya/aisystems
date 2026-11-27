@@ -207,6 +207,63 @@ Both scripts run without a window. Whole runs (seeds) go into one split - train 
   boxes. Off by default (`DETECT_SLICE` in `config.py`); measure it with `analyze_yolo.py ... --slice`.
   In Python: `from detect import load_model, detect; boxes, conf = detect(load_model(path), "picture.jpg", slice=True)`
 
+## Recording runs and diagnosing failures (dev and training seeds)
+- `python record_runs.py --tag dev_wob --seeds 0-19 100-199 --brains predictive lstm --modes feet --workers 5`
+  drives runs and saves a 0.1 s step log of each in `run_data/<tag>/rec/`:
+  - the car and planner;
+  - every track (raw measurement, Kalman estimate, the true person);
+  - every real person within 40 m;
+  - the brain's predictions at 0.4–3.2 s.
+  - `summary.txt` lists every failure.
+- **Seeds:** it refuses evaluation seeds. Only dev (0–19, 100–199) and training (5000–5199) seeds are allowed.
+- **`--set KEY=VALUE`** changes config.py settings for the run, for example `--set LSTM_MODEL=results/lstm_v4/lstm_v4.pt`. The settings are saved in `meta.json`.
+- **`--diagnose-after v6`** replays seeds of the FINISHED, frozen evaluation v6 with full logs, for example to explain a failure. It is refused unless the code is exactly as frozen.
+- **Running all night:** start it with `nohup caffeinate -i python record_runs.py ... > run_data/<tag>.log 2>&1 &`. Closing the Terminal won't stop it. If it stops, the same command resumes it.
+- **`python run_data/moving_contacts.py dev_wob v6`** splits contacts into those where the car was moving and those where a person walked into a standing car.
+
+## LSTM v4 (real camera errors; tried and rejected)
+1. Record camera tracks on the training seeds:
+   `python record_runs.py --tag train_cam --seeds 5000-5199 --brains lstm --modes feet`
+2. Cut out the real tracking errors (34,527 windows, 5 s):
+   `python extract_camera_errors.py --tag train_cam`
+   This writes `run_data/train_cam/camera_errors.npz` and `.json`.
+3. Train (about 4 minutes):
+   `python train_lstm.py --noisy --camera-errors run_data/train_cam/camera_errors.npz`
+   This writes `results/lstm_v4/`. `noise_results.csv` compares constant velocity, v3 and v4 on clean tracks, with Gaussian noise, and with held-out real camera errors.
+4. Drive it on the dev seeds with `--set LSTM_MODEL=results/lstm_v4/lstm_v4.pt`.
+   Result: better offline, worse in the car, so v6 uses v3.
+
+## Final evaluation v6 (what was run)
+1. `python stress_test.py --split dev --conditions clean --out run_data/stress_dev_final --workers 5` makes the dev reference.
+2. `python health_check.py` must show 43 PASS.
+3. `python freeze.py --tag v6 --eval-start 3300 --eval-count 100`
+4. Run the evaluation:
+   `nohup caffeinate -i sh -c "python run_eval.py --tag v6 --modes sim --workers 5 && python run_eval.py --tag v6 --modes feet --brains predictive lstm --workers 5" > run_data/v6.log 2>&1 &`
+   - It writes `run_data/v6/`: `runs.jsonl`, `report.txt`, `summary.csv`, `paired.csv` and `timing.csv`.
+   - It refuses to run if any driving file, setting or model changed after the freeze.
+5. `python freeze.py --check v6` shows the proof afterwards.
+
+## Prediction service, Docker, Prometheus, Grafana, Hugging Face
+- **Without Docker:**
+  - `pip install -r service/requirements.txt`
+  - `python -m pytest service/test_service.py -q` (11 checks)
+  - `uvicorn service.app:app --port 8000`, then open http://localhost:8000/docs
+- **Docker:**
+  - `docker build -f service/Dockerfile -t see-you-coming:1.0 .`
+  - `docker run --rm -p 8000:8000 see-you-coming:1.0`
+  - The `.dockerignore` lets in only the service and the 3 model files.
+- **With monitoring:**
+  - `cd deploy && docker compose up --build`
+  - Grafana: http://localhost:3000 (admin/admin), dashboard "SEE YOU COMING service"
+  - Prometheus: http://localhost:9090 (Status → Targets, Alerts)
+  - Stop with Ctrl+C, then `docker compose down`.
+- **Load test:** `python service/load_test.py --seconds 120 --rate 20` prints p50, p95 and p99 latency and the error count.
+- **Hugging Face Space:**
+  1. `python deploy/huggingface/make_space.py` writes `hf_space/` (not in git).
+  2. Log in with `hf auth login` (your own token, never shared).
+  3. Upload: `hf upload <user>/see-you-coming hf_space . --repo-type space` (create the Space first on the website: SDK Docker).
+- The service is described in `service/README.md`, including every metric and why it is there.
+
 ## Where things are
 | File | What it does |
 |---|---|
@@ -229,7 +286,7 @@ Both scripts run without a window. Whole runs (seeds) go into one split - train 
 | `make_models.py` | the Blender script that polishes and exports the models into `models/` |
 | `make_data.py` | the LSTM dataset script |
 | `make_yolo_data.py` | the YOLO dataset script |
-| `train_lstm.py`, `train_yolo.py` | train the LSTM v2 and fine-tune YOLO11n |
+| `train_lstm.py`, `train_yolo.py` | train the LSTM (v2, v3 `--noisy`, v4 `--camera-errors`) and fine-tune YOLO11n |
 | `analyze_yolo.py` | YOLO recall by group (size, lighting, crowd, camera) |
 | `make_run_dataset.py` | the saved run dataset (per-step logs, split, manifest) |
 | `check_run_dataset.py` | 19 automated checks on a run dataset |
@@ -243,5 +300,14 @@ Both scripts run without a window. Whole runs (seeds) go into one split - train 
 | `diagnose_contacts.py` | who each contact was with and what the car was doing |
 | `health_check.py` | checks that everything works (writes `health_report.txt`) |
 | `run_report.py` | the per-run report saved by `run_sim.py` |
+| `yolo_perception.py` | the car's camera perception: YOLO boxes, feet-on-ground ranging, tracking |
+| `yolo_onnx.py` | YOLO with ONNX Runtime only (used in the car and by the service) |
+| `run_eval.py` | the frozen fresh-seed evaluation (v5, v6): every brain x perception mode, paired |
+| `freeze.py` | freezes code, settings and model before an evaluation; checks them afterwards |
+| `stats.py` | exact intervals, paired differences, McNemar |
+| `record_runs.py` | recorded runs with 0.1 s step logs (dev / training seeds; `--diagnose-after`) |
+| `extract_camera_errors.py` | the car's real camera tracking errors, for LSTM v4 |
+| `service/` | the prediction web service (FastAPI + ONNX), its tests, load test and Dockerfile |
+| `deploy/` | docker-compose with Prometheus (alerts) and Grafana (dashboard); Hugging Face Space builder |
 
 The version before the Blender models is the `robot_nav_update` folder.

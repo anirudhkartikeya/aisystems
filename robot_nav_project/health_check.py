@@ -197,7 +197,9 @@ def part_driving():
     seeds = [0, 1, 2]
     old = {"TRACK_FILTER": "none", "STILL_GUARD": False, "LSTM_MODEL": "results/lstm_v2/lstm_v2.pt",
            "PLAN_CONFIRM": 0, "PLAN_SIDE_LOCK": False, "SPEED_JERK": 0, "PLAN_GENTLE": 1.0,
-           "ONCOMING_WAIT": 0, "ESCORT_CAR": False, "STILL_CARS_BLOCK": False, "PACING_SHADOW": 0, "ONCOMING_CONFIRM": 0, "HOLD_STANDING": False}
+           "ONCOMING_WAIT": 0, "ESCORT_CAR": False, "STILL_CARS_BLOCK": False, "PACING_SHADOW": 0, "ONCOMING_CONFIRM": 0, "HOLD_STANDING": False,
+           "TRAFFIC_ROBOT_CROSS_GAP": 0, "TRAFFIC_PASS_LATCH": False, "STANDING_CROSS_BLOCK": False,
+           "MOTION_GATE": False, "GOAL_ZONE_LATERAL": 0, "WOBBLE_RULE": False, "STOP_STANDOFF": 0.0}
     jobs = []
     for b in args.brains:
         jobs += [("now", (b, s, "clean", "town", "crossing", {})) for s in seeds]
@@ -217,7 +219,9 @@ def part_driving():
         check(f"{b} brain drives with today's settings", finite and all(r["result"] for r in rr), summary)
     # 3b. today's code = what the dev stress tests measured
     # reference: the brain's own escort stress test if there is one (e.g. stress_dev_escort_lstm), else the shared one
-    ref = {b: next((p_ for p_ in (f"run_data/stress_dev_p4fix_{b}/stress_runs.csv",
+    ref = {b: next((p_ for p_ in ("run_data/stress_dev_final/stress_runs.csv",       # v6 settings (motion gate, wobble rule,
+                                  "run_data/stress_dev_junction/stress_runs.csv",    #   stop further back) - before: junction
+                                  f"run_data/stress_dev_p4fix_{b}/stress_runs.csv",
                                   f"run_data/stress_dev_escort_{b}/stress_runs.csv",
                                   "run_data/stress_dev_escort/stress_runs.csv") if _rows(p_, b)),
                    "run_data/stress_dev_escort/stress_runs.csv") for b in ("reactive", "predictive", "lstm")}

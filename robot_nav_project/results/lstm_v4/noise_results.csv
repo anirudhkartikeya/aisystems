@@ -1,0 +1,13 @@
+camera noise (m),model,ADE_m,FDE_m
+0.0,constant velocity (last filtered step),0.59,1.245
+0.0,LSTM v3 (results/lstm_v3/lstm_v3.pt),0.501,1.01
+0.0,LSTM v4 (real camera errors),0.592,1.116
+0.1,constant velocity (last filtered step),0.82,1.577
+0.1,LSTM v3 (results/lstm_v3/lstm_v3.pt),0.548,1.056
+0.1,LSTM v4 (real camera errors),0.624,1.144
+0.3,constant velocity (last filtered step),1.444,2.563
+0.3,LSTM v3 (results/lstm_v3/lstm_v3.pt),0.663,1.176
+0.3,LSTM v4 (real camera errors),0.708,1.227
+real camera errors (held out),constant velocity (last filtered step),2.012,3.148
+real camera errors (held out),LSTM v3 (results/lstm_v3/lstm_v3.pt),1.331,1.866
+real camera errors (held out),LSTM v4 (real camera errors),0.864,1.357

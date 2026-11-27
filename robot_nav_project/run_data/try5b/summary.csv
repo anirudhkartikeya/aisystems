@@ -1,0 +1,4 @@
+mode,brain,runs,runs_touching,touch_pct,touch_ci_lo,touch_ci_hi,success_pct,goal_pct,runs_hitting_cars,near_misses_per_run,closest_gap_m,correct_actions,correct_pct,time_s,time_stopped_s,hard_brakes_per_run,ade_m,fde_m,wall_s_per_run,wall_h_total,cam_err_median,cam_err_mean,cam_err_p90,cam_miss_rate,cam_false_per_frame,cam_ms_render,cam_ms_detect
+depth,reactive,1,0,0.0,0.0,97.5,100.0,100.0,0,2.0,0.16,3/4,75.0,115.8,3.6,6.0,2.381,3.512,288.2,0.08,0.044,0.123,0.147,0.101,0.094,86.0,154.3
+depth,predictive,1,0,0.0,0.0,97.5,100.0,100.0,0,0.0,0.511,4/4,100.0,113.6,4.9,1.0,1.291,2.108,283.4,0.08,0.044,0.133,0.125,0.078,0.097,86.2,154.5
+depth,lstm,1,0,0.0,0.0,97.5,100.0,100.0,0,1.0,0.492,3/4,75.0,112.5,5.2,2.0,1.111,1.8,281.7,0.08,0.045,0.141,0.128,0.096,0.097,86.5,154.6

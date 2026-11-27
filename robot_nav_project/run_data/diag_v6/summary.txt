@@ -1,0 +1,4 @@
+RECORDED RUNS diag_v6 - 2 runs
+feet  lstm         2 runs | success   0.0% | touching a person   0 | timeouts   2 | cars hit 0 | 492 s per run
+      seed 3385: timeout, touched 0, stopped 186.1 s, closest 0.612 | -
+      seed 3388: timeout, touched 0, stopped 188.3 s, closest 0.625 | -

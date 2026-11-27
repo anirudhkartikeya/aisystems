@@ -1,0 +1,13 @@
+RECORDED RUNS dev_fix - 480 runs
+feet  lstm       120 runs | success  99.2% | touching a person   1 | timeouts   0 | cars hit 0 | 349 s per run
+      seed 11: goal, touched 1, stopped 21.3 s, closest -0.186 | P5 stop gap -0.19
+feet  predictive 120 runs | success  96.7% | touching a person   3 | timeouts   0 | cars hit 1 | 356 s per run
+      seed 9: goal, touched 1, stopped 6.6 s, closest -0.103 | -
+      seed 126: goal, touched 0, stopped 41.5 s, closest 0.979 | -
+      seed 142: goal, touched 1, stopped 21.6 s, closest -0.01 | -
+      seed 168: goal, touched 1, stopped 19.9 s, closest -0.155 | P1 stop gap -0.15
+sim   lstm       120 runs | success  98.3% | touching a person   1 | timeouts   1 | cars hit 0 | 13 s per run
+      seed 9: goal, touched 2, stopped 2.1 s, closest -0.529 | -
+      seed 11: timeout, touched 0, stopped 96.6 s, closest 0.615 | -
+sim   predictive 120 runs | success  99.2% | touching a person   0 | timeouts   0 | cars hit 1 | 12 s per run
+      seed 126: goal, touched 0, stopped 26.2 s, closest 0.307 | -

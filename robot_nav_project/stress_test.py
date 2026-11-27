@@ -137,7 +137,8 @@ def main():
         pool.close()
     rows.sort(key=lambda r: (args.conditions.index(r["condition"]), args.brains.index(r["brain"]), r["seed"]))
     with open(os.path.join(args.out, "stress_runs.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        # every column any run has (the LSTM's runs carry gate_share, which the others do not: rows[0] alone crashed)
+        w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         w.writeheader()
         w.writerows(rows)
 

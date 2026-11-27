@@ -1,0 +1,6 @@
+RECORDED RUNS dev_v4 - 120 runs
+feet  lstm       120 runs | success  96.7% | touching a person   3 | timeouts   1 | cars hit 0 | 417 s per run
+      seed 10: goal, touched 1, stopped 15.5 s, closest -1.018 | P5 straight gap -1.01
+      seed 11: timeout, touched 0, stopped 88.5 s, closest 0.709 | -
+      seed 16: goal, touched 1, stopped 15.4 s, closest -1.071 | P5 stop gap -1.05
+      seed 181: goal, touched 1, stopped 11.3 s, closest -0.319 | P5 stop gap -0.32

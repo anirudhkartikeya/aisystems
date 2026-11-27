@@ -1,0 +1,4 @@
+mode,brain,runs,wall_s_mean,wall_s_min,wall_s_max,wall_h_total,sim_h_total
+depth,reactive,1,288.2,288.2,288.2,0.08,0.03
+depth,predictive,1,283.4,283.4,283.4,0.08,0.03
+depth,lstm,1,281.7,281.7,281.7,0.08,0.03

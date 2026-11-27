@@ -1,0 +1,49 @@
+{
+ "created": "2026-11-25T16:35:42",
+ "code_version": "555acb0cefff",
+ "versions": {
+  "python": "3.10.20",
+  "numpy": "1.26.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "pybullet": "3.2.5",
+  "torch": "2.14.0"
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "split": "dev",
+ "brains": [
+  "reactive",
+  "predictive",
+  "lstm"
+ ],
+ "conditions": {
+  "clean": {}
+ },
+ "clean_check": "clean runs identical to run_data/v3/runs.csv: 0/60 (not expected to match: the dataset used tracking filter 'none', this test 'kalman')",
+ "tracking_filter": "kalman",
+ "settings": {},
+ "kalman": {
+  "KALMAN_MEAS_STD": 0.1,
+  "KALMAN_ACCEL": 0.8
+ }
+}

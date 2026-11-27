@@ -4,6 +4,8 @@
     python train_lstm.py --epochs 8       # quicker
     python train_lstm.py --runs v2        # only the full v2 model
     python train_lstm.py --noisy          # LSTM v3: trained on noisy, Kalman-filtered tracks -> results/lstm_v3/
+    python train_lstm.py --noisy --camera-errors run_data/train_cam/camera_errors.npz
+                                          # LSTM v4: also trained on the car's REAL camera errors -> results/lstm_v4/
 
 Uses the LSTM dataset (trajectories/*.csv from make_data.py) - nothing new to generate.
 Every past step of a person gets the context from lstm_features.py (kerb, crossing and its
@@ -24,6 +26,15 @@ examples, otherwise 0.02 to --noise-max m), and the car's own Kalman filter (sam
 config.py) smooths it. The target stays the TRUE future. Validation is reported at 0 / 0.1 / 0.3 m
 noise for constant velocity, v2 (if results/lstm_v2/lstm_v2.pt exists) and v3, on the same noise.
 Writes results/lstm_v3/: results.csv, noise_results.csv, hard_cases.csv, lstm_v3.pt, curves.png.
+
+--camera-errors (LSTM v4): Gaussian noise is not what the car's camera does (heavy tails, 28% of moments
+more than 1 m off, errors that last for seconds). extract_camera_errors.py cuts the car's REAL tracking
+errors (Kalman estimate minus the true person) out of camera runs on training seeds 5000-5199, as 12-point
+windows in the line of sight. With --camera-errors, --real-share of the training examples get a real error
+window added to their true history (rotated to the example's line of sight to the robot car, from the
+same distance band: 0-5 / 5-10 / 10-15 / 15+ m), --clean-share stay clean, the rest get the v3 Gaussian
+noise. Error windows from seeds 5160-5199 are kept apart for validation ("real camera errors, held out"),
+and the epoch kept is the best on those. Writes results/lstm_v4/.
 """
 import argparse
 import json
@@ -59,8 +70,16 @@ ap.add_argument("--noisy", action="store_true", help="LSTM v3: train on noisy, K
 ap.add_argument("--noise-max", type=float, default=0.3, help="--noisy: largest camera noise (m)")
 ap.add_argument("--clean-share", type=float, default=0.25, help="--noisy: share of examples with no noise")
 ap.add_argument("--compare", default="results/lstm_v2/lstm_v2.pt", help="--noisy: older model to compare with")
+ap.add_argument("--camera-errors", default=None, help="LSTM v4: real camera error windows (extract_camera_errors.py)")
+ap.add_argument("--real-share", type=float, default=0.6, help="--camera-errors: share of examples with a real error")
+ap.add_argument("--val-seeds-from", type=int, default=5160, help="--camera-errors: error windows from these seeds on "
+                                                                     "are kept for validation only")
 args = ap.parse_args()
-VERSION = "v3" if args.noisy else "v2"
+if args.camera_errors:
+    args.noisy = True
+VERSION = "v4" if args.camera_errors else ("v3" if args.noisy else "v2")
+if args.camera_errors and args.compare == "results/lstm_v2/lstm_v2.pt":
+    args.compare = "results/lstm_v3/lstm_v3.pt"
 if args.out is None:
     args.out = f"results/lstm_{VERSION}"
 
@@ -182,10 +201,47 @@ def as_car_sees(ctx, true_xy, true_v, seen_xy, seen_v):
     return ctx
 
 
+# ----- LSTM v4: the car's real camera errors (extract_camera_errors.py)
+REAL = None
+if args.camera_errors:
+    z = np.load(args.camera_errors)
+    BANDS = np.array([0.0, 5.0, 10.0, 15.0])
+    REAL = {}
+    for part, sel in (("train", z["seed"] < args.val_seeds_from), ("val", z["seed"] >= args.val_seeds_from)):
+        band = np.searchsorted(BANDS, z["dist"][sel], side="right") - 1
+        REAL[part] = [z["err"][sel][band == b] for b in range(len(BANDS))]
+        print(f"real camera errors ({part}): " + ", ".join(f"{int(BANDS[b])}+ m: {len(e):,}"
+                                                           for b, e in enumerate(REAL[part])))
+    I_RP, I_RX, I_RY = lf.NAMES.index("robot_present"), lf.NAMES.index("robot_dx"), lf.NAMES.index("robot_dy")
+
+
+def real_errors(last_rows, part, rng):
+    """One real error window (12, 2) per example, from the same distance band to the robot car,
+    turned from the line of sight into the map frame. No robot car within range: 15+ m band, random direction."""
+    f = FEAT[last_rows]
+    present = f[:, I_RP] > 0.5
+    rx, ry = f[:, I_RX] * 10.0, f[:, I_RY] * 10.0                       # robot car - person (m)
+    dist = np.where(present, np.hypot(rx, ry), 99.0)
+    band = np.searchsorted(BANDS, dist, side="right") - 1
+    ang = np.where(present, np.arctan2(-ry, -rx), rng.uniform(-np.pi, np.pi, len(f)))   # car -> person
+    out = np.zeros((len(f), OBS_MAX, 2), np.float32)
+    for b in range(len(BANDS)):
+        m = band == b
+        bank = REAL[part][b] if len(REAL[part][b]) else np.concatenate(REAL[part])
+        if m.any():
+            out[m] = bank[rng.integers(0, len(bank), m.sum())]
+    c, s_ = np.cos(ang)[:, None], np.sin(ang)[:, None]
+    return np.stack([out[..., 0] * c - out[..., 1] * s_, out[..., 0] * s_ + out[..., 1] * c], axis=-1)
+
+
 def draw_noise(n, rng):
-    """Camera noise per training example: none for --clean-share, else 0.02 .. --noise-max m."""
+    """Camera noise per training example: none for --clean-share, else 0.02 .. --noise-max m;
+    with --camera-errors, -1 (= a real camera error window) for --real-share of them."""
     sigma = rng.uniform(0.02, args.noise_max, n)
-    sigma[rng.random(n) < args.clean_share] = 0.0
+    u = rng.random(n)
+    sigma[u < args.clean_share] = 0.0
+    if REAL is not None:
+        sigma[(u >= args.clean_share) & (u < args.clean_share + args.real_share)] = -1.0
     return sigma
 
 
@@ -197,7 +253,12 @@ def batch(starts, obs, context, sigma=None, rng=None):
     true_hist = w[:, OBS_MAX - obs:OBS_MAX]
     if sigma is not None:
         w = w.copy()
-        w[:, :OBS_MAX] = seen_by_car(w[:, :OBS_MAX], sigma, rng)
+        real = sigma < 0                                                 # v4: a real camera error window
+        if (~real).any():
+            w[~real, :OBS_MAX] = seen_by_car(w[~real, :OBS_MAX], np.maximum(sigma[~real], 0.0), rng)
+        if real.any():                                                   # (already what the Kalman filter gave)
+            part = "val" if getattr(rng, "_syc_val", False) else "train"
+            w[real, :OBS_MAX] = w[real, :OBS_MAX] + real_errors(starts[real] + OBS_MAX - 1, part, rng)
     hist = w[:, OBS_MAX - obs:OBS_MAX]
     last = w[:, OBS_MAX - 1:OBS_MAX]
     steps = np.diff(hist, axis=1) / SCALE                                # (B, obs-1, 2)
@@ -233,11 +294,25 @@ class Predictor(nn.Module):
         return cv + out if self.residual else out
 
 
+class _ValRng:
+    """A numpy Generator that tells batch() to take real errors from the validation windows."""
+    _syc_val = True
+
+    def __init__(self, seed):
+        self._g = np.random.default_rng(seed)
+
+    def __getattr__(self, name):
+        return getattr(self._g, name)
+
+
 def predict(model, starts, obs, context, bs=8192, sigma=None, with_future=False):
     """sigma: camera noise (m) for every example -> the same noise for every model (fixed seed)."""
     if model is not None:
         model.eval()
     rng = np.random.default_rng(1234)
+    if sigma == "real":                                  # v4: held-out real camera errors (seeds 5160-5199)
+        rng = _ValRng(1234)
+        sigma = -1.0
     outs, futs = [], []
     with torch.no_grad():
         for i in range(0, len(starts), bs):
@@ -258,7 +333,7 @@ def train(name, obs, context, residual, hidden, epochs, lr, max_train=None):
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     steps_per_epoch = math.ceil(len(tr) / args.batch)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=epochs * steps_per_epoch)
-    pick = 0.1 if args.noisy else None              # v3: keep the epoch that is best at 0.1 m camera noise
+    pick = "real" if REAL is not None else (0.1 if args.noisy else None)   # v3: best at 0.1 m noise; v4: on real errors
     _, fut_val = predict(None, S_val, obs, context, sigma=pick, with_future=True)
     best, best_state, hist = math.inf, None, []
     t0 = time.time()
@@ -286,7 +361,8 @@ def train(name, obs, context, residual, hidden, epochs, lr, max_train=None):
         hist.append((ep + 1, total / len(tr), ade, fde))
         if ade < best:
             best, best_state = ade, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-        print(f"  epoch {ep + 1:2d}/{epochs}: train loss {total / len(tr):.4f} | val{' (0.1 m noise)' if pick else ''} "
+        print(f"  epoch {ep + 1:2d}/{epochs}: train loss {total / len(tr):.4f} | val"
+              f"{' (real camera errors)' if pick == 'real' else (' (0.1 m noise)' if pick else '')} "
               f"ADE {ade:.3f} m  FDE {fde:.3f} m "
               f"| {time.time() - t0:.0f} s")
     model.load_state_dict(best_state)
@@ -339,7 +415,11 @@ def latency_ms(model, obs, context, n=30, reps=100):
 
 errors = {"constant velocity": evaluate("constant velocity (predictive brain)", CV_VAL)}
 runs = []
-if args.noisy:
+if args.camera_errors:
+    runs.append(("LSTM v4 (real camera errors)", dict(obs=args.obs, context=True, residual=True,
+                                                     hidden=args.hidden, epochs=args.epochs, lr=args.lr),
+                 f"v3 + {args.real_share:.0%} of examples with the car's real camera errors (training seeds)"))
+elif args.noisy:
     runs.append(("LSTM v3 (noisy, filtered tracks)", dict(obs=args.obs, context=True, residual=True,
                                                          hidden=args.hidden, epochs=args.epochs, lr=args.lr),
                  f"v2 + trained on camera noise 0-{args.noise_max} m smoothed by the car's Kalman filter"))
@@ -371,16 +451,16 @@ if args.noisy and best_model is not None:
         ck = torch.load(args.compare, map_location="cpu", weights_only=False)
         old = Predictor(int(ck["n_in"]), int(ck["hidden"]), True).to(device)
         old.load_state_dict(ck["state_dict"])
-        models[f"LSTM v2 ({args.compare})"] = old
+        models[f"LSTM {'v3' if 'v3' in args.compare else 'v2'} ({args.compare})"] = old
     else:
         print(f"(no {args.compare}: v2 is left out of the noise table)")
-    models["LSTM v3 (noisy, filtered tracks)"] = model3
+    models["LSTM v4 (real camera errors)" if REAL is not None else "LSTM v3 (noisy, filtered tracks)"] = model3
     noise_rows = []
-    for sg in (0.0, 0.1, 0.3):
+    for sg in ((0.0, 0.1, 0.3, "real") if REAL is not None else (0.0, 0.1, 0.3)):
         for name, m in models.items():
             pred, fut = predict(m, S_val, cfg3["obs"], True, sigma=sg, with_future=True)
             err = np.linalg.norm(pred - fut, axis=2)
-            noise_rows.append({"camera noise (m)": sg, "model": name, "ADE_m": round(float(err.mean()), 3),
+            noise_rows.append({"camera noise (m)": "real camera errors (held out)" if sg == "real" else sg, "model": name, "ADE_m": round(float(err.mean()), 3),
                                "FDE_m": round(float(err[:, -1].mean()), 3)})
     nt = pd.DataFrame(noise_rows)
     nt.to_csv(os.path.join(args.out, "noise_results.csv"), index=False)
@@ -423,7 +503,9 @@ if best_model is not None:
     path = os.path.join(args.out, f"lstm_{VERSION}.pt")
     extra = {}
     if args.noisy:
-        extra = {"train_noise": {"max_m": args.noise_max, "clean_share": args.clean_share},
+        extra = {"train_noise": {"max_m": args.noise_max, "clean_share": args.clean_share,
+                                 "camera_errors": args.camera_errors, "real_share": args.real_share if REAL else 0.0,
+                                 "val_seeds_from": args.val_seeds_from},
                  "kalman": {k: getattr(config, k) for k in ("KALMAN_ACCEL", "KALMAN_NOISE_FLOOR",
                                                             "KALMAN_NOISE_CEIL", "CONTROL_DT")}}
     torch.save({"state_dict": model.state_dict(), "config": cfg, "obs": cfg["obs"], "pred": PRED, "dt": DT,

@@ -1,0 +1,9 @@
+Stress test: 20 dev seeds x 3 brains x 1 camera conditions
+tracking filter: kalman
+clean runs identical to run_data/v3/runs.csv: 0/60 (not expected to match: the dataset used tracking filter 'none', this test 'kalman')
+touch CI = exact (Clopper-Pearson) 95 % interval of the share of runs that touched a person; 0 runs touching is NOT a 0 % risk
+
+condition  brain       runs  runs touching  touch a person %  touch CI (exact 95%)  contacts/run  near misses/run  closest gap (m)  goal %  time (s)  hard brakes/run  prediction FDE (m)
+clean      reactive    20    11             55.0              [31.5, 76.9]          0.8           1.1              -0.11            100.0   125.2     2.35             2.745             
+clean      predictive  20    0              0.0               [0.0, 16.8]           0.0           0.15             0.8              100.0   121.7     0.45             1.127             
+clean      lstm        20    1              5.0               [0.1, 24.9]           0.05          0.1              0.77             100.0   123.0     0.55             1.199             

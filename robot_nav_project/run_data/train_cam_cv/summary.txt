@@ -1,0 +1,9 @@
+RECORDED RUNS train_cam_cv - 200 runs
+feet  predictive 200 runs | success  96.5% | touching a person   6 | timeouts   1 | cars hit 0 | 425 s per run
+      seed 5048: timeout, touched 0, stopped 186.1 s, closest 0.571 | -
+      seed 5123: goal, touched 1, stopped 13.2 s, closest -0.832 | P5 stop gap -0.83
+      seed 5124: goal, touched 1, stopped 8.8 s, closest -0.05 | -
+      seed 5129: goal, touched 1, stopped 11.5 s, closest -0.003 | P5 stop gap -0.00
+      seed 5137: goal, touched 1, stopped 26.3 s, closest -0.12 | P5 stop gap -0.12
+      seed 5145: goal, touched 1, stopped 12.8 s, closest -0.801 | P5 stop gap -0.80
+      seed 5147: goal, touched 1, stopped 15.3 s, closest -0.351 | P5 stop gap -0.35

@@ -10,6 +10,8 @@
     python run_sim.py --lighting evening        # noon, morning, evening, overcast, dusk
     python run_sim.py --timing 2                # scripted person arrives 2 s after the robot (near miss)
     python run_sim.py --seed 3                  # a different random draw
+    python run_sim.py --seed 12 --dataset-scene # the exact scene of seed 12 in the run datasets (run_data/v4)
+    python run_sim.py --brain lstm --perception yolo   # the car sees people through its own camera + YOLO
     python run_sim.py --camera                  # also save robot-camera images + YOLO labels
     python run_sim.py --headless                # no window, just the result (fast)
     python run_sim.py --layout room             # the original indoor layouts: room, doorway, road
@@ -62,7 +64,24 @@ def main():
     parser.add_argument("--no-report", action="store_true", help="don't save / open the run report")
     parser.add_argument("--brain", choices=["predictive", "reactive", "lstm", "none"], default=config.BRAIN,
                         help="who drives the car (none = old placeholder that ignores people)")
+    parser.add_argument("--perception", choices=["sim", "yolo"], default=None,
+                        help="how the car sees people: sim = simulator positions (default), yolo = its own camera "
+                             "+ YOLO + tracker (yolo_perception.py)")
+    parser.add_argument("--camera-range", choices=["feet", "depth"], default=None,
+                        help="with --perception yolo: judge distance from the feet (one camera) or a depth camera")
+    parser.add_argument("--dataset-scene", action="store_true",
+                        help="the exact scene the run datasets / stress tests used for this seed (its crowd, "
+                             "traffic, timing and behaviour mix) - to watch a run from run_data/v4")
     args = parser.parse_args()
+    if args.perception:
+        config.PERCEPTION_SOURCE = args.perception
+    if args.camera_range:
+        config.CAMERA_RANGE = args.camera_range
+    if args.dataset_scene:
+        from make_run_dataset import apply_variation, seed_variation
+        if args.layout in ("street", "town"):
+            config.use_street_settings()
+        apply_variation(seed_variation(args.seed), args.layout)
     if args.drive_through:
         config.STOP_ON_COLLISION = False
     if args.no_follow:
@@ -140,6 +159,12 @@ def main():
               f"hit cars {row['vehicle_collisions']}  |  near misses {row['near_misses']}  |  "
               f"hard brakes {row['hard_brakes']}  |  time stopped {row['time_stopped']} s  |  "
               f"ADE {row['ade']} m  FDE {row['fde']} m")
+        if "cam_err_mean" in row:                     # --perception yolo: how well the camera + YOLO saw
+            print(f"Camera + YOLO ({config.CAMERA_RANGE}): {row['cam_frames']} frames | position error median "
+                  f"{row['cam_err_median']} m, mean {row['cam_err_mean']} m, 90% under {row['cam_err_p90']} m | "
+                  f"missed {100 * row['cam_miss_rate']:.1f}% of people it "
+                  f"could see | {row['cam_false_per_frame']} false boxes per frame | "
+                  f"{row['cam_ms_render']} ms render + {row['cam_ms_detect']} ms YOLO per frame")
         for person in people:
             ok = {True: "OK ", False: "NO ", None: "-- "}[person["correct"]]
             print(f"   {ok}{person['name']}: expected {person['expected']:12s} did {action_text(person):12s} "

@@ -1,0 +1,68 @@
+FINAL EVALUATION try5 - 2026-11-17 22:34
+seeds 0-0 (1), brains reactive, predictive, lstm, modes sim, feet, depth
+finished runs: 9 of 9
+
+== simulator positions - 1 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  reactive             0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.35       3/4   119.8       10.0
+  constant velocity    0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.91       4/4   118.8        9.8
+  LSTM v3              0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.93       4/4   118.0       10.4
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+
+== camera + YOLO (feet) - 1 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  reactive             0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.18       3/4   116.0      293.9
+                     camera: position error median 0.23 m, mean 0.86 m, 90% under 1.07 m | missed 9.0% | 0.10 false boxes/frame | 87 ms render + 158 ms YOLO per frame
+  constant velocity    0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.54       3/4   121.0      307.1
+                     camera: position error median 0.24 m, mean 0.53 m, 90% under 0.97 m | missed 8.6% | 0.08 false boxes/frame | 88 ms render + 158 ms YOLO per frame
+  LSTM v3              0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.50       3/4   121.6      310.3
+                     camera: position error median 0.24 m, mean 0.47 m, 90% under 0.99 m | missed 7.7% | 0.08 false boxes/frame | 88 ms render + 158 ms YOLO per frame
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+
+== camera + YOLO (depth) - 1 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  reactive             0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.16       3/4   115.8      710.3
+                     camera: position error median 0.04 m, mean 0.12 m, 90% under 0.15 m | missed 10.1% | 0.09 false boxes/frame | 90 ms render + 162 ms YOLO per frame
+  constant velocity    0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.51       4/4   113.6      702.8
+                     camera: position error median 0.04 m, mean 0.13 m, 90% under 0.12 m | missed 7.8% | 0.10 false boxes/frame | 90 ms render + 161 ms YOLO per frame
+  LSTM v3              0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.49       3/4   112.5      701.1
+                     camera: position error median 0.04 m, mean 0.14 m, 90% under 0.13 m | missed 9.6% | 0.10 false boxes/frame | 90 ms render + 162 ms YOLO per frame
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+
+== what the camera costs (same brain, same seeds: camera mode minus simulator positions)
+  reactive           camera + YOLO (feet)    :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+  constant velocity  camera + YOLO (feet)    :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+  LSTM v3            camera + YOLO (feet)    :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+  reactive           camera + YOLO (depth)   :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+  constant velocity  camera + YOLO (depth)   :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+  LSTM v3            camera + YOLO (depth)   :   0.0% vs   0.0% with simulator positions, +0.0 points [-79.3, +79.3], p 1.000 (1 seeds)
+
+== compute (wall-clock time on this machine)
+  simulator positions      reactive              1 runs,   10.0 s per run (min 10, max 10),  0.00 worker-hours,  0.03 h simulated
+  simulator positions      constant velocity     1 runs,    9.8 s per run (min 10, max 10),  0.00 worker-hours,  0.03 h simulated
+  simulator positions      LSTM v3               1 runs,   10.4 s per run (min 10, max 10),  0.00 worker-hours,  0.03 h simulated
+  camera + YOLO (feet)     reactive              1 runs,  293.9 s per run (min 294, max 294),  0.08 worker-hours,  0.03 h simulated
+  camera + YOLO (feet)     constant velocity     1 runs,  307.1 s per run (min 307, max 307),  0.09 worker-hours,  0.03 h simulated
+  camera + YOLO (feet)     LSTM v3               1 runs,  310.3 s per run (min 310, max 310),  0.09 worker-hours,  0.03 h simulated
+  camera + YOLO (depth)    reactive              1 runs,  710.3 s per run (min 710, max 710),  0.20 worker-hours,  0.03 h simulated
+  camera + YOLO (depth)    constant velocity     1 runs,  702.8 s per run (min 703, max 703),  0.20 worker-hours,  0.03 h simulated
+  camera + YOLO (depth)    LSTM v3               1 runs,  701.1 s per run (min 701, max 701),  0.19 worker-hours,  0.03 h simulated
+  total 0.85 worker-hours; first run finished 2026-11-17T22:17:38, last 2026-11-17T22:34:30

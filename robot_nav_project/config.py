@@ -154,6 +154,10 @@ CAR_HEIGHT = 1.45
 CAR_MAX_SPEED = 2.0        # m/s
 CAR_MAX_ACCEL = 2.0        # m/s^2
 CAR_GOAL_TOLERANCE = 1.0
+GOAL_ZONE_LATERAL = 1.75       # m: the goal also counts as reached when the car is within GOAL_TOLERANCE of it ALONG the
+                               #   route's last stretch and within this distance sideways (its lane, plus half a lane). Before,
+                               #   a car that had swerved round P5 just before the goal stopped 1.05-1.2 m beside it - its speed
+                               #   limit there is the distance left - and waited for ever (0 = off: distance only)
 CAR_CAMERA_HEIGHT = 1.3    # m, robot camera mounted at driver-eye height
 
 
@@ -294,6 +298,10 @@ TRAFFIC_LOOKAHEAD = 45.0       # m along its path a driver looks for things to s
 TRAFFIC_TURN_WEIGHTS = {"straight": 0.5, "right": 0.25, "left": 0.25}
 TRAFFIC_BUS_SHARE = 0.08       # share of vehicles that are buses (main street routes)
 TRAFFIC_YIELD_ZEBRA = True     # cars stop for people waiting at / walking on zebra crossings
+TRAFFIC_ROBOT_CROSS_GAP = 2.5  # m extra room a car leaves when it stops for the robot car ACROSS its path (turning
+                               #   left across it, or out round a person) - without it, an oncoming car crept up
+                               #   to the robot mid-turn and both waited for each other for ever (0 = off)
+TRAFFIC_PASS_LATCH = True      # a car that has decided to drive past the waiting robot car (it fits) keeps going
 
 # ---------------- Lighting (camera images + GUI) ----------------
 # Each YOLO episode picks one of these at random, so the detector sees many conditions.
@@ -367,6 +375,29 @@ PERCEPTION_OCCLUDER_HEIGHT = 1.4 # m: boxes at least this tall hide people (buil
 PERCEPTION_NOISE = 0.0         # m: random error added to seen positions (0 = exact; try 0.1 for realism)
 PERCEPTION_MISS_RATE = 0.0     # share of camera sightings randomly lost, like a detector miss (stress tests)
 PERCEPTION_DELAY = 0.0         # s: the brain gets positions this old (camera + detector latency; stress tests)
+
+# --- seeing people with the car's own camera + YOLO (yolo_perception.py) ---
+PERCEPTION_SOURCE = "sim"      # "sim": positions from the simulator (front-camera view, see above) | "yolo": the car's
+                               #   camera picture -> YOLO -> ground positions -> tracker (no simulator positions)
+CAMERA_DETECTOR = "yolo"       # with "yolo": "yolo" = render + YOLO | "geometry" = perfect boxes from 3-D (a test tool)
+CAMERA_YOLO_MODEL = "results/onnx/yolo11n_sim_960_night.onnx"   # the detector the car runs (.onnx or .pt)
+CAMERA_YOLO_CONF = 0.3         # YOLO confidence needed for a box
+CAMERA_YOLO_IMGSZ = 960        # YOLO input size (as trained)
+CAMERA_YOLO_THREADS = 1        # ONNX Runtime threads per process (many runs side by side); 0 = all cores
+CAMERA_DETECT_EVERY = 1        # run the camera + YOLO every N control steps (1 = 10 times a second)
+CAMERA_CONFIRM_HITS = 2        # a new track is shown to the brains after this many sightings (one false box: no brake)
+CAMERA_GATE = 1.0              # m: a detection joins a track if this close to where the track expects the person ...
+CAMERA_GATE_GROWTH = 1.5       #   + this many m per second the track has gone unseen ...
+CAMERA_GATE_RANGE = 0.04       #   + this share of the distance from the camera (far = less precise)
+CAMERA_RANGE = "feet"          # how far away a detected person is: "feet" = one camera (feet on the ground, town map
+                               #   for sidewalks) | "depth" = a depth camera (the depth image at their pixels)
+CAMERA_FEET_LIFT = 0.01        # m: the lowest visible point of a person (their shoes) is this high (fitted on true boxes)
+CAMERA_FEET_FORWARD = 0.125    # m: ... and this far in front of their centre (fitted; tune_yolo_range.py)
+CAMERA_DEPTH_FORWARD = 0.15    # m: depth option - the depth image sees their front, their centre is this much further
+CAMERA_PERSON_MIN_H = 1.0      # m: a box whose top is not a believable head height at the feet's distance (outside
+CAMERA_PERSON_MAX_H = 2.0      #   these) has hidden feet; then the track's distance (or, new, the head) is used
+CAMERA_BEARING_GATE = 3.0      # deg: hidden feet - a track this close in direction keeps its distance
+CAMERA_COAST = 4.0             # s: someone who walks out of the picture (beside the car) is kept this long
 TRACK_HISTORY = 3.0            # s of past positions kept for each person
 TRACK_FORGET = 1.0             # s: forget a person not seen for this long
 TRACK_FILTER = "kalman"        # "kalman": smooth each track (tracking.py) | "none": raw measurements
@@ -391,6 +422,38 @@ VELOCITY_WINDOW = 0.6          # s of history used to estimate a person's veloci
 VELOCITY_STILL = 0.15          # m/s: slower than this counts as standing still
 STILL_GUARD = True             # planner: someone standing still may STAY there - keep the margin from where they stand
 STILL_GUARD_SPEED = 0.3        # m/s: people slower than this get that extra "stays put" check (planner.py)
+MOTION_GATE = True             # (idea: Anirudh; on since v6) a person counts as MOVING only if their track really moved more than
+                               #   MOTION_GATE_DIST m in the last MOTION_GATE_WINDOW s; otherwise the brain's prediction for
+                               #   them becomes "stays put". Dev analysis: LSTM v3 predicts ~0.7 m of drift in 3.2 s for
+                               #   people standing still, which left the car waiting for ever behind them
+MOTION_GATE_DIST = 0.25        # m
+MOTION_GATE_WINDOW = 0.5       # s
+MOTION_GATE_HOLD = 0.5         # s: once seen moving, a person counts as moving for at least this long (no flicker)
+MOTION_GATE_BRAINS = ("lstm",) # brains the gate applies to (constant velocity already predicts ~no motion for still people)
+WOBBLE_RULE = True             # (idea: Anirudh; on since v6) watch ONLY the person the car is giving way to (in front of the car): if
+                               #   they wobbled in the last WOBBLE_WINDOW s (stop-go, or turned back) and are not yet
+                               #   moving steadily (or standing still) for WOBBLE_STEADY s, the car does not set off (or
+                               #   slows to WOBBLE_SLOW); after that a gentle start. Dev seed 11: a person stood, crossed,
+                               #   then stopped again in front of the car it had just set off -> contact
+WOBBLE_WINDOW = 2.0            # s of the person's track looked at
+WOBBLE_FAST = 0.6              # m/s: stop-go = faster than this AND slower than WOBBLE_SLOW_PED within the window
+WOBBLE_SLOW_PED = 0.2          # m/s
+WOBBLE_STEADY = 1.0            # s of steady walking (or standing still) that ends the wait
+WOBBLE_SLOW = 1.0              # m/s: the most the car may go while the person is unsteady (if already moving)
+WOBBLE_START = 0.5             # m/s: gentle start - the most the car may go for WOBBLE_START_TIME s after the wait
+WOBBLE_START_TIME = 2.0        # s
+WOBBLE_UNTIL_PASSED = False    # the gentle start lasts until the car has passed the person (they are behind its centre, or more
+                               #   than WOBBLE_PASS_DIST m ahead, or more than 3 m to the side), at most WOBBLE_PASS_MAX s.
+                               #   Training seeds 5138 and 5192: after the 2 s gentle start the car sped up while still 1.8 m
+                               #   from a person waiting at the kerb, who then stepped out -> contact
+WOBBLE_PASS_DIST = 6.0         # m
+WOBBLE_PASS_MAX = 10.0         # s
+WOBBLE_MAX_WAIT = 10.0         # s: after waiting this long for one person, the car may creep at WOBBLE_CREEP
+WOBBLE_CREEP = 0.3             # m/s
+STOP_STANDOFF = 2.5            # m (on since v6): stop at least this far (front of the car to the person) behind someone predicted to
+                               #   stand still IN the car's lane, so there is room to steer round them later
+                               #   (seed 11: the car stopped 2.4 m behind and the shortest sideways move needs 3 m). 0 = off
+STOP_STANDOFF_STILL = 0.3      # m: a prediction that moves less than this over the plan counts as "standing still"
 
 # ---------------- Planner (planner.py) ----------------
 PLAN_HORIZON = 4.0             # s: each candidate path is checked this far into the future
@@ -399,6 +462,11 @@ PLAN_OFFSETS = (-6.0, 6.0, 0.5)  # m: sideways targets tried, from, to, step (+ 
 PLAN_SPEEDS = (1.0, 0.8, 0.6, 0.4, 0.2, 0.0)  # fractions of the allowed speed tried
 PLAN_CORRIDOR = 12.0           # m: after the horizon, check this much more of the lane for people blocking it
 PLAN_SHIFT_LENGTH = (3.0, 2.5)  # m: a sideways move takes max(3, 2.5 x shift) metres of road
+PLAN_TIGHT_SHIFT = None        # (tested 20 Nov, REJECTED: dev 40 seeds, LSTM 36/40 and constant velocity 37/40 successful
+                               #   vs 39 and 40 without - sharper moves the car cannot follow) e.g. (1.5, 1.2): when standing
+                               #   still and held up, a sideways move may take max(1.5, 1.2 x shift) m; None = off
+PLAN_TIGHT_SPEED = 0.3         # m/s: "standing still" for PLAN_TIGHT_SHIFT
+PLAN_TIGHT_WAIT = 2.0          # s held up before the tight move is allowed
 PLAN_LOOKAHEAD = (2.5, 1.2)    # m, s: steer at a point max(2.5 m, 1.2 s x speed) ahead
 PED_MARGIN = 0.5               # m: a path closer than this to a (predicted) person is not allowed
 PED_COMFORT = 1.2              # m: closer than this is allowed but costs extra
@@ -416,6 +484,8 @@ PACING_SHADOW = 6.0            # m: a car keeping level with us (the escort) is 
                                #   of its front too - we can't cut in front of a car that moves on when we do. 0 = off
 STILL_CARS_BLOCK = True        # a lane (sideways position) filled further ahead by the escort (a car keeping level with us) counts as
                                #   blocked, like one with a person standing in it (False = only people, as before)
+STANDING_CROSS_BLOCK = True    # a car standing across the way ahead (e.g. an oncoming car stopped in the junction mid-turn)
+                               #   that the full-speed path would hit: wait where we are instead of creeping up to it
 COST_SLOW = 3.5                # for going slower than allowed (full stop = 2.5)
 COST_WAIT = 1.0                # extra per second already spent held up by a person (then it goes round)
 COST_HARD_BRAKE = 1.0          # for braking hard instead of gently

@@ -1,0 +1,3 @@
+mode,measure,first,second,seeds,first_pct,second_pct,diff_points,lo,hi,p_mcnemar,only_first,only_second,verdict
+feet,runs touching a person,predictive,lstm,100,2.0,4.0,2.0,-2.8,7.5,0.625,1,3,no difference detected (not the same as equal)
+feet,runs NOT successful,predictive,lstm,100,3.0,6.0,3.0,-1.9,8.9,0.375,1,4,no difference detected (not the same as equal)

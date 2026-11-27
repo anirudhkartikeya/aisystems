@@ -32,7 +32,8 @@ ANALYSIS_ONLY = {
     "evaluate.py", "explain_lstm.py", "explain_yolo_lime.py", "find_jitter.py", "freeze.py", "health_check.py",
     "make_data.py", "make_yolo_data.py", "reproduce_run.py", "run_report.py", "stats.py",
     "test_near_miss.py", "train_lstm.py", "train_yolo.py", "export_onnx.py", "yolo_onnx.py", "detect.py",
-    "analyze_yolo.py",
+    "analyze_yolo.py", "diag_stuck.py", "capture_frames.py", "tune_yolo_range.py",
+    "record_runs.py", "extract_camera_errors.py",          # dev / training recordings only (run_eval.py does the evaluation)
 }   # (roadmap.py is the town's road map - it DOES drive; freeze_v4.json listed it here by mistake, check() handles that)
 
 
@@ -96,6 +97,35 @@ def freeze(tag, start, count):
     print(f"  fresh eval seeds {rec['eval_seeds']['range']} (none used before)")
     print(f"Next: python make_run_dataset.py --brains reactive predictive lstm --tag {tag} "
           f"--eval-start {start} --eval-count {count}")
+    print(f"  or, with the camera modes: caffeinate -i python run_eval.py --tag {tag} --workers 5")
+
+
+def changes_since(tag):
+    """What differs today from frozen/freeze_<tag>.json: driving code, config, LSTM model (a list of lines)."""
+    rec = json.load(open(os.path.join(HERE, "frozen", f"freeze_{tag}.json")))
+    driving, _ = code_hashes()
+    changed = []
+    frozen_all = {**rec["analysis_code_sha256"], **rec["driving_code_sha256"]}
+    frozen_driving = {f: h for f, h in frozen_all.items() if f not in ANALYSIS_ONLY}
+    for f, h in frozen_driving.items():
+        if f not in driving:
+            changed.append(f"driving file removed: {f}")
+        elif driving[f] != h:
+            changed.append(f"driving file changed: {f}")
+    for f in driving:
+        if f not in frozen_driving:
+            changed.append(f"new driving file: {f}")
+    now_cfg = json.loads(json.dumps(config_snapshot()))
+    for k, v in rec["config"].items():
+        if now_cfg.get(k) != v:
+            changed.append(f"config changed: {k} {v!r} -> {now_cfg.get(k)!r}")
+    for k in now_cfg:
+        if k not in rec["config"]:
+            changed.append(f"new config setting: {k} = {now_cfg[k]!r}")
+    model = os.path.join(HERE, rec["lstm_model"]["path"])
+    if (sha(model) if os.path.exists(model) else "missing") != rec["lstm_model"]["sha256"]:
+        changed.append(f"LSTM model changed: {rec['lstm_model']['path']}")
+    return changed
 
 
 def check(tag):

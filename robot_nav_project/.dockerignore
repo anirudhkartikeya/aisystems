@@ -1,0 +1,8 @@
+# Docker sees ONLY what the prediction service needs (the project folder holds GBs of data)
+*
+!service/
+!yolo_onnx.py
+!results/onnx/lstm_v3.onnx
+!results/onnx/lstm_v3.json
+!results/onnx/yolo11n_sim_960_night.onnx
+service/__pycache__

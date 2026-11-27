@@ -1,0 +1,10 @@
+RECORDED RUNS train_cam - 200 runs
+feet  lstm       200 runs | success  96.0% | touching a person   7 | timeouts   1 | cars hit 0 | 386 s per run
+      seed 5014: goal, touched 1, stopped 15.1 s, closest -0.011 | P5 stop gap -0.01
+      seed 5048: timeout, touched 0, stopped 184.3 s, closest 0.248 | P1 None gap 0.25
+      seed 5102: goal, touched 1, stopped 9.5 s, closest -0.025 | P5 stop gap -0.02
+      seed 5124: goal, touched 1, stopped 10.1 s, closest -0.048 | -
+      seed 5138: goal, touched 1, stopped 9.1 s, closest -0.309 | -
+      seed 5147: goal, touched 1, stopped 11.8 s, closest -0.205 | P5 stop gap -0.20
+      seed 5192: goal, touched 1, stopped 26.1 s, closest -0.179 | -
+      seed 5196: goal, touched 1, stopped 4.8 s, closest -0.206 | P3 stop gap -0.20

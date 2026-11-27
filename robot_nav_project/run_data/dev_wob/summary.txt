@@ -1,0 +1,5 @@
+RECORDED RUNS dev_wob - 240 runs
+feet  lstm       120 runs | success 100.0% | touching a person   0 | timeouts   0 | cars hit 0 | 367 s per run
+feet  predictive 120 runs | success  98.3% | touching a person   1 | timeouts   1 | cars hit 0 | 373 s per run
+      seed 107: goal, touched 1, stopped 11.7 s, closest -0.077 | P5 stop gap -0.08
+      seed 119: timeout, touched 0, stopped 188.1 s, closest 0.65 | -

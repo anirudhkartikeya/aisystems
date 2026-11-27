@@ -1,0 +1,7 @@
+mode,measure,first,second,seeds,first_pct,second_pct,diff_points,lo,hi,p_mcnemar,only_first,only_second,verdict
+depth,runs touching a person,predictive,lstm,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)
+depth,runs NOT successful,predictive,lstm,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)
+depth,runs touching a person,reactive,lstm,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)
+depth,runs NOT successful,reactive,lstm,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)
+depth,runs touching a person,reactive,predictive,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)
+depth,runs NOT successful,reactive,predictive,1,0.0,0.0,0.0,-79.3,79.3,1.0,0,0,no difference detected (not the same as equal)

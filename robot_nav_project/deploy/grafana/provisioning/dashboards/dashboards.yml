@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: see-you-coming
+    folder: ""
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

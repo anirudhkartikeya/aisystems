@@ -11,3 +11,8 @@ dataset_night*/
 health_check_tmp/
 reports/
 .vscode/
+hf_space/
+.pytest_cache/
+*.tar
+yolo_frames*/
+hf_model/

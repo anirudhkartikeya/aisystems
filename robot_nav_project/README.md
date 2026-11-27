@@ -1,79 +1,127 @@
 # SEE YOU COMING: predictive pedestrian avoidance for an autonomous car
 
 A simulated self-driving car that **predicts where people are going** instead of only reacting to where they are now.
-I built the whole stack: a PyBullet town simulator, perception, three swappable prediction "brains", one shared
-motion planner, a trained LSTM trajectory predictor and a fine-tuned YOLO11 person detector. The evaluation is
-reproducible and includes trustworthiness checks (LIME, input importance, stress tests).
+
+The project covers the whole stack:
+- a PyBullet town simulator;
+- perception from the car's own camera (YOLO11n, ground-plane ranging, Kalman tracking);
+- three swappable prediction "brains";
+- one shared motion planner;
+- a trained LSTM trajectory predictor;
+- a frozen, paired, fresh-seed evaluation;
+- a deployed prediction service (FastAPI, Docker, Prometheus, Grafana).
 
 University of Florida, M.S. AI Systems, course project (Fall 2026), by Pisipati Kartikeya Anirudh.
 
+**Models on Hugging Face:** [anirudh98492/see-you-coming](https://huggingface.co/anirudh98492/see-you-coming) (LSTM v3 and YOLO11n as ONNX, with a model card).
+
 ![Architecture](docs/architecture.png)
 
-## Results at a glance
+## Results: final evaluation v6
 
-Held-out evaluation seeds (2000-2019, reserved before any tuning). Each brain drives the **same 20 scenes**. In
-these runs the brains get people's positions from the simulator (perfect sensing); the stress test below adds sensor faults.
+The v6 evaluation:
+- uses **100 fresh seeds (3300–3399)**, never run before;
+- was run **once, after a freeze** (hash of every driving file, config and model);
+- drove **500 runs**;
+- gives every brain the **same seeds**, so all comparisons are paired.
 
-| Brain | Runs touching a person | Reached the goal | Success (goal, no contact) |
+Intervals are exact (Clopper-Pearson). Paired tests are exact McNemar.
+
+**Simulator positions** (the brains see people perfectly within the camera's view):
+
+| Brain | Successful runs | Runs touching a person (95% interval) |
+|---|---|---|
+| Reactive (people stay where they are now) | 48 | 52% [41.8, 62.1] |
+| Constant velocity | 99 | 1% [0.0, 5.4] |
+| LSTM v3 | 98 | 2% [0.2, 7.0] |
+
+**Camera only** (camera, YOLO, feet-on-ground ranging and Kalman tracking):
+
+| Brain | Successful runs | Runs touching a person | Timeouts |
 |---|---|---|---|
-| Reactive (sees people where they are now) | 70% | 100% | 30% |
-| Predictive, constant velocity | 5% | 90% | 85% |
-| Predictive, LSTM v2 | 0% | 95% | 95% |
+| Constant velocity | 97 | 2 | 0 (1 run hit a car) |
+| LSTM v3 | 94 | 4 | 2 |
 
-- **Prediction is what makes the car safe.** Both predictive brains cut contacts from 70% of runs to 0-5%.
-- **LSTM vs. constant velocity:** the per-seed paired comparison finds **no significant difference** on clean
-  data, so constant velocity is the selected brain for now and the LSTM stays optional.
-- **LSTM v2 accuracy** (500 simulated runs, 56,021 validation examples): ADE **0.45 m** vs. 0.58 m for constant
-  velocity (22% lower), FDE 0.96 m vs. 1.24 m, about 3 ms for 30 people on a laptop CPU.
-- **YOLO11n at 960 px** (2,717 auto-labeled sim images): precision 0.90, recall 0.84, mAP50 0.91
-  (up from 0.87 at 640 px). Most of the remaining misses are people under 3% of the image height (recall 0.44).
+- **Prediction is what makes the car safe.** Runs touching a person drop from 52% to 1–2% (−50 points, p < 0.001). The same result held in v4 and v5.
+- **LSTM vs constant velocity: no difference detected,** with simulator positions or with the camera:
+  - touching: +2.0 points [−2.8, +7.5], p = 0.625;
+  - not successful: +3.0 [−1.9, +8.9], p = 0.375.
 
-![Main results with 95% bootstrap confidence intervals](run_data/v3/analysis/main_ci.png)
+  200 untuned training seeds agree: 192 vs 193 successful. "No difference detected" is not the same as "equal".
+- **Offline the LSTM is better, in the car it is not.**
+  - On clean tracks its 3.2 s error is 19% lower than constant velocity's (1.01 vs 1.25 m).
+  - With camera tracks, while driving, its error is the same (2.42 vs 2.40 m). Perception error, not the predictor, limits safety with a camera.
+- **The LSTM's camera driving improved over v5:** 91% → 94% successful, timeouts 5 → 2. In v5 it was clearly worse than constant velocity (p = 0.008); in v6 no difference is detected.
+- **The LSTM's 2 timeouts are a planner limit, not prediction.** Both are the same deadlock: the car stopped right beside a person standing at its front corner, and the planner cannot reverse. Replays of the two seeds confirmed this.
 
 ## How it works
 
 Every 0.1 s:
 
-1. **Perception** (`perception.py`): the car sees people only through a front camera (30 m, 90°, with occlusion)
-   plus 3 m close-range sensors, and other cars all around. A **Kalman filter** (`tracking.py`) smooths every
-   person's track and learns how noisy the camera is.
-2. **Brain** (`brains.py`): predicts where each visible person will be over the next 3 s.
+1. **Perception** (`perception.py`, `yolo_perception.py`):
+   - The camera feeds YOLO11n, whose boxes are ranged from where the feet touch the ground. Near-range sensors cover the first 3 m.
+   - A Kalman filter (`tracking.py`) tracks each person.
+2. **Brain** (`brains.py`) predicts where each person will be over the next 3.2 s:
    - **Reactive:** where they are now.
    - **Constant velocity:** where they will be at their current speed.
-   - **LSTM v3:** 2.8 s of history plus 33 context features (curb, nearest crossing and its light, nearby cars and
-     people), predicted as a correction to constant velocity; trained on noisy, Kalman-filtered tracks.
-3. **Planner** (`planner.py`, the same for all brains): scores candidate lane offsets and speed profiles 4 s ahead
-   against the predicted people and other cars. It keeps a 0.5 m surface gap and rate-limits steering, then drives
-   the cheapest safe path. A **still-person guard** keeps the gap from where a standing person is, whatever the
-   brain predicts.
-4. **Metrics** (`metrics.py`): contacts and near misses use one definition everywhere: the surface gap between
-   the car's footprint and the person (contact below 0 m, near miss below 0.5 m).
+   - **LSTM v3:** 2.8 s of history plus 33 context features (kerb, crossing and its light, nearby cars and people). It predicts a correction to constant velocity and was trained on noisy, Kalman-filtered tracks.
+3. **Planner** (`planner.py`, the same for every brain): scores lane offsets and speed profiles 4 s ahead against the predicted people and the cars. It keeps a 0.5 m surface gap and drives the cheapest safe path.
+4. **Safety rules found by failure analysis** (all are switches in `config.py`, on since v6):
+   - **Motion gate** (idea: Anirudh): a person who moved no more than 0.25 m in 0.5 s is predicted to stay put. LSTM v3 otherwise predicts a 0.7 m drift for people standing still, and the car waits for ever.
+   - **Wobble rule** (idea: Anirudh): if the person the car gives way to stopped and started, or turned back, in the last 2 s, the car waits. It sets off only after 1 s of steady walking or standing still, then starts gently.
+   - **Stop further back:** the car stops 2.5 m from someone standing in its lane, so it has room to steer round.
+   - **Goal zone:** a car that stopped beside the goal after a last swerve counts as arrived.
+5. **Metrics** (`metrics.py`): contacts and near misses use one surface-gap definition everywhere. `contacts_moving` also separates contacts where the car was moving from people walking into a standing car.
 
-The town has 4-lane roads, junctions, traffic lights, zebra crossings, traffic cars and pedestrians with varied
-behavior (groups, waiting at the curb, jaywalkers, people who turn back). It also has five scripted crossers who
-test swerving left, swerving right and stopping.
+## Deployment
+
+The models run as a web service outside the simulator. It uses ONNX Runtime only (no PyTorch, no GPU).
+
+| Part | Result |
+|---|---|
+| API (`service/`): `/predict`, `/detect`, `/health`, `/info`, `/metrics` | same predictions as the car's LSTM within 0.5 mm; 11/11 tests |
+| Docker image (`service/Dockerfile`) | 172 MB compressed (658 MB unpacked), non-root, health check |
+| Load test (120 s, 1–8 people per request) | 2,247 requests at 18.7/s; p50 4.9 ms, p95 6.5 ms, p99 8.1 ms; 0 errors |
+| Inside the service (Prometheus) | p95 4.2 ms per request; the LSTM itself 0.48 ms |
+| Monitoring (`deploy/`) | Prometheus with 4 alert rules, Grafana dashboard with 14 panels |
+
+The car plans every 100 ms, and even the slowest 1% of requests use under a tenth of that.
+
+```bash
+cd deploy && docker compose up --build        # API :8000, Prometheus :9090, Grafana :3000 (admin/admin)
+python service/load_test.py --seconds 120     # traffic for the dashboard
+```
+
+![Grafana dashboard under load](docs/grafana_dashboard_v6.png)
+
+## What did not work (also in the paper)
+
+- **LSTM v4.** It was trained on 34,527 windows of the car's *real* camera error. Offline it was 27% better than v3 on held-out real errors (1.36 vs 1.87 m). In the car it was worse: 116 vs 120/120 on dev seeds, with 3 contacts.
+  - Recorded errors added to clean tracks miss how real error depends on the motion: the tracker lags exactly when people start, stop or turn.
+  - Lesson: only closed-loop tests decide.
+- **Tighter steering when stuck:** fixed one seed and broke others.
+- **An "unstick" rule for the deadlock:** 4 versions, and none freed the car without reversing.
+- **Tuning on dev seeds is optimistic:** 120/120 on dev, 96% on untuned seeds with the same code.
 
 ## Reproducible evaluation
 
-- **Saved run datasets** (`run_data/v3/`): per-step logs for 120 runs (3 brains × 40 seeds) and a `split.csv`
-  written *before* any run. A `manifest.json` records the exact command, a code version (hash of all source
-  files), the config snapshot, library versions and a SHA-256 for every file.
-- **Scenario variation** per seed: crossing timing, walking speed, crowd size, traffic and behavior mix.
-- **19 automated checks** (`check_run_dataset.py`) and a replay script (`reproduce_run.py`) that re-runs one
-  saved scene and recomputes its near-miss count from the logs.
-- **Statistics** (`analyze_runs.py`): bootstrap 95% CIs, paired per-seed comparisons and group results (by
-  scripted person, crowd size, traffic and timing).
+- **Seed blocks:**
+  - dev 0–19 and 100–199 (tuning, diagnosis);
+  - training 5000–5199;
+  - evaluation 3000–3199 (v4), 3200–3299 (v5) and 3300–3399 (v6). Each evaluation block is run once, after a freeze.
+- **`freeze.py`** stores the SHA-256 of every driving file, the full config and the model. **`run_eval.py`** refuses to run if anything changed.
+- **`health_check.py`** runs 43 checks, including that the same scene twice gives the same result, and that the old v3 results come back exactly with the new parts switched off.
+- **`record_runs.py`** saves a 0.1 s step log of every run: the car, every track, every true person, and every prediction. With `--diagnose-after v6`, it replays seeds of a finished, frozen evaluation; the replays matched v6 exactly.
+- **Statistics** (`stats.py`): exact Clopper-Pearson intervals, Newcombe paired intervals, exact McNemar tests.
 
 ## Trustworthiness
 
 | Check | What it showed |
 |---|---|
-| **LIME on YOLO** (`explain_yolo_lime.py`) | Hiding the 3 most important image regions drops confidence 0.70 → 0.14, versus 0.68 for 3 random regions, so the detector relies on the person, not the background. It also flagged 36 confident detections with no matching label, which point to gaps in the auto-labels. |
-| **LSTM input importance** (`explain_lstm.py`) | Movement history matters most (0.83 m error increase when shuffled), then road context (0.48 m) and crossings (0.34 m). Nearby cars barely matter (0.02 m) because cars are rare in the training data. The last 0.4-0.8 s of history dominate. |
-| **Perception stress test** (`stress_test.py`) | The LSTM is the most sensitive brain to position noise: at 0.1 m noise, 55% of its runs touch a person, against 20% for constant velocity. Missed detections barely matter. |
-
-![LIME on YOLO](docs/lime_examples.png)
-![Stress test](run_data/stress/stress.png)
+| LIME on YOLO (`explain_yolo_lime.py`) | Hiding the 3 most important regions drops confidence 0.70 → 0.14, against 0.68 for 3 random ones. The detector looks at the person. |
+| LSTM input importance (`explain_lstm.py`) | Movement history matters most, then road and crossing context. |
+| Stress test (`stress_test.py`) | Position noise, missed detections and delay, per brain. |
+| Real camera error (`extract_camera_errors.py`) | Median 0.25 m but mean 0.93 m, 28% of moments over 1 m off. Worst at 5–10 m. |
 
 ## Run it
 
@@ -82,41 +130,22 @@ conda env create -f environment.yml      # or: pip install -r requirements.txt
 conda activate aml
 
 python run_sim.py                        # watch the car drive the town (default brain: predictive)
-python run_sim.py --brain lstm           # or: reactive, none
-python run_sim.py --headless             # no window
-# after each run, a report (report.html / .txt / .png) is saved in run_reports/
+python run_sim.py --brain lstm           # or: reactive
+python run_sim.py --headless             # no window; a report is saved in run_reports/
 ```
 
-The [full guide](HOW_TO_RUN.md) covers the dataset, training and analysis commands. Large data (`trajectories/`,
-`dataset/`, `dataset_night/`, `*.csv.gz`) is not in the repository. It can be regenerated with `make_data.py`, `make_yolo_data.py`
-and `make_run_dataset.py`, and the manifests' SHA-256 values verify the result.
+[HOW_TO_RUN.md](HOW_TO_RUN.md) has every command: datasets, training, recordings, the evaluation, the service and Docker.
 
-## Since then: robustness work (dev seeds)
+Large data is not in the repository: `trajectories/`, `dataset*/`, step logs (`*.csv.gz`), camera frames. It can be regenerated with the `make_*` scripts and `record_runs.py`, and the manifests' SHA-256 values verify the result.
 
-The results above are from the first version. Two weaknesses found by the stress test and the group analysis
-have been worked on since, measured on the **dev** seeds (the eval seeds stay untouched until the final re-test):
+## Limitations
 
-| Change | Before | After |
-|---|---|---|
-| Kalman filter + LSTM v3 (noisy training) + still-person guard: LSTM runs touching a person at 0.1 m camera noise | 55% | 5% |
-| Same, at 0.3 m camera noise (constant-velocity brain) | 70% | 25% |
-| YOLO fine-tuned on night / shadow / dark-clothes pictures: recall at night | 0.71 | 0.80 |
-| ... and in daytime (nothing forgotten) | 0.86 | 0.88 |
-| + slicing (SAHI-style, off by default): very far people found | 50% | 69% |
-
-How it was found and fixed: the stress test showed the LSTM broke under position noise; a contact diagnosis
-(`diagnose_contacts.py`) showed the remaining contacts were the car driving off next to a person standing still,
-which the still-person guard fixes. A first noisy-trained LSTM looked great offline but not in the car: its
-training context still held the person's exact velocity (a data leak), fixed in `train_lstm.py --noisy`.
-
-## What's next
-
-1. **Re-test on fresh seeds** (3000+) with all the changes, and update the results above.
-2. **Deploy:** ONNX export, a FastAPI service (`/predict`, `/detect`), a Docker image and a public Hugging Face
-   Spaces demo.
-3. **Publish the datasets** on Hugging Face (YOLO day + night images, LSTM tracks, run logs).
+- **Simulation only.** The people, traffic and camera images are simulated, and YOLO is trained and tested on the same renderer.
+- **One town, one route.** Five scripted crossers plus random pedestrians and traffic.
+- **The planner cannot reverse.** It can deadlock beside a person standing at its front corner (3 runs seen).
+- **The simulated pedestrians do not avoid a standing car.**
+- **Small differences can't be detected.** With 100–200 seeds, differences of a few percentage points are below what the tests can see.
 
 ## Tech
 
-Python · PyTorch · Ultralytics YOLO11 · PyBullet · NumPy · pandas · scikit-learn · scikit-image (LIME superpixels) ·
-Matplotlib · Blender (Python-scripted 3D models)
+Python · PyTorch · ONNX Runtime · Ultralytics YOLO11 · PyBullet · NumPy · pandas · FastAPI · Docker · Prometheus · Grafana · LIME · Blender (scripted 3D models)

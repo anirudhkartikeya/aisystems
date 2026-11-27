@@ -1,0 +1,19 @@
+groups:
+  - name: see-you-coming
+    rules:
+      - alert: ServiceDown
+        expr: up{job="see-you-coming"} == 0
+        for: 1m
+        annotations: {summary: "prediction service is not answering"}
+      - alert: SlowPredictions
+        expr: histogram_quantile(0.95, sum(rate(syc_request_seconds_bucket{endpoint="/predict"}[5m])) by (le)) > 0.1
+        for: 5m
+        annotations: {summary: "/predict p95 latency above 100 ms (the car plans every 100 ms)"}
+      - alert: HighErrorRate
+        expr: sum(rate(syc_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(syc_requests_total[5m])), 1e-9) > 0.01
+        for: 5m
+        annotations: {summary: "more than 1% of requests fail"}
+      - alert: FallbackShare
+        expr: sum(rate(syc_predictions_total{source="cv_fallback"}[15m])) / clamp_min(sum(rate(syc_predictions_total[15m])), 1e-9) > 0.5
+        for: 15m
+        annotations: {summary: "over half the people have too little history for the LSTM (tracks breaking up?)"}

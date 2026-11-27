@@ -1,0 +1,25 @@
+FINAL EVALUATION try5b - 2026-11-17 22:45
+seeds 0-0 (1), brains reactive, predictive, lstm, modes depth
+finished runs: 3 of 3
+
+== camera + YOLO (depth) - 1 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  reactive             0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.16       3/4   115.8      288.2
+                     camera: position error median 0.04 m, mean 0.12 m, 90% under 0.15 m | missed 10.1% | 0.09 false boxes/frame | 86 ms render + 154 ms YOLO per frame
+  constant velocity    0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.51       4/4   113.6      283.4
+                     camera: position error median 0.04 m, mean 0.13 m, 90% under 0.12 m | missed 7.8% | 0.10 false boxes/frame | 86 ms render + 154 ms YOLO per frame
+  LSTM v3              0/1      0.0% [0.0, 97.5]           100.0% 100.0%        0   0.49       3/4   112.5      281.7
+                     camera: position error median 0.04 m, mean 0.14 m, 90% under 0.13 m | missed 9.6% | 0.10 false boxes/frame | 86 ms render + 155 ms YOLO per frame
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs touching a person: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+    constant velocity vs reactive, runs NOT successful: 0.0% vs 0.0%, +0.0 points [-79.3, +79.3], p 1.000 - no difference detected (not the same as equal)
+
+== compute (wall-clock time on this machine)
+  camera + YOLO (depth)    reactive              1 runs,  288.2 s per run (min 288, max 288),  0.08 worker-hours,  0.03 h simulated
+  camera + YOLO (depth)    constant velocity     1 runs,  283.4 s per run (min 283, max 283),  0.08 worker-hours,  0.03 h simulated
+  camera + YOLO (depth)    LSTM v3               1 runs,  281.7 s per run (min 282, max 282),  0.08 worker-hours,  0.03 h simulated
+  total 0.24 worker-hours; first run finished 2026-11-17T22:45:33, last 2026-11-17T22:45:39

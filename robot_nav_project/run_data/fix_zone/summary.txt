@@ -1,0 +1,6 @@
+RECORDED RUNS fix_zone - 10 runs
+feet  lstm         5 runs | success  40.0% | touching a person   0 | timeouts   3 | cars hit 0 | 465 s per run
+      seed 8: timeout, touched 0, stopped 188.5 s, closest 0.131 | P1 None gap 0.13
+      seed 156: timeout, touched 0, stopped 76.0 s, closest 0.309 | -
+      seed 189: timeout, touched 0, stopped 95.1 s, closest 0.561 | -
+feet  predictive   5 runs | success 100.0% | touching a person   0 | timeouts   0 | cars hit 0 | 359 s per run

@@ -1,0 +1,753 @@
+Freeze v6: driving code, settings and LSTM model are exactly as frozen.
+300 runs in total, 0 already finished, 300 to go on 5 workers. Safe to stop (Ctrl+C) and run the same command again.
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[1/300] 16:42 sim   predictive seed 3300: goal, people touched 0, cars 0, 127.1 s driven, 11 s wall | about 0.2 h left
+[2/300] 16:42 sim   reactive   seed 3301: goal, people touched 1, cars 0, 125.1 s driven, 11 s wall | about 0.2 h left
+[3/300] 16:42 sim   predictive seed 3301: goal, people touched 0, cars 0, 125.5 s driven, 11 s wall | about 0.2 h left
+[4/300] 16:42 sim   reactive   seed 3300: goal, people touched 1, cars 0, 127.6 s driven, 12 s wall | about 0.2 h left
+[5/300] 16:42 sim   lstm       seed 3300: goal, people touched 0, cars 0, 127.3 s driven, 12 s wall | about 0.2 h left
+[6/300] 16:42 sim   reactive   seed 3302: goal, people touched 1, cars 0, 123.2 s driven, 11 s wall | about 0.2 h left
+[7/300] 16:42 sim   reactive   seed 3303: goal, people touched 1, cars 0, 125.0 s driven, 10 s wall | about 0.2 h left
+[8/300] 16:42 sim   predictive seed 3302: goal, people touched 0, cars 0, 131.4 s driven, 11 s wall | about 0.2 h left
+[9/300] 16:42 sim   lstm       seed 3301: goal, people touched 0, cars 0, 127.4 s driven, 12 s wall | about 0.2 h left
+[10/300] 16:43 sim   lstm       seed 3302: goal, people touched 0, cars 0, 129.5 s driven, 12 s wall | about 0.2 h left
+[11/300] 16:43 sim   predictive seed 3303: goal, people touched 0, cars 0, 122.7 s driven, 10 s wall | about 0.2 h left
+[12/300] 16:43 sim   predictive seed 3304: goal, people touched 0, cars 0, 126.9 s driven, 9 s wall | about 0.2 h left
+[13/300] 16:43 sim   reactive   seed 3304: goal, people touched 0, cars 0, 133.1 s driven, 10 s wall | about 0.2 h left
+[14/300] 16:43 sim   lstm       seed 3303: goal, people touched 0, cars 0, 129.0 s driven, 11 s wall | about 0.2 h left
+[15/300] 16:43 sim   lstm       seed 3304: goal, people touched 0, cars 0, 122.0 s driven, 10 s wall | about 0.2 h left
+[16/300] 16:43 sim   predictive seed 3305: goal, people touched 0, cars 0, 129.7 s driven, 11 s wall | about 0.2 h left
+[17/300] 16:43 sim   reactive   seed 3305: goal, people touched 1, cars 0, 133.0 s driven, 12 s wall | about 0.2 h left
+[18/300] 16:43 sim   predictive seed 3306: goal, people touched 0, cars 0, 132.9 s driven, 10 s wall | about 0.2 h left
+[19/300] 16:43 sim   reactive   seed 3306: goal, people touched 1, cars 0, 140.5 s driven, 12 s wall | about 0.2 h left
+[20/300] 16:43 sim   lstm       seed 3305: goal, people touched 0, cars 0, 128.8 s driven, 13 s wall | about 0.2 h left
+[21/300] 16:43 sim   lstm       seed 3306: goal, people touched 0, cars 0, 132.8 s driven, 13 s wall | about 0.2 h left
+[22/300] 16:43 sim   reactive   seed 3307: goal, people touched 0, cars 0, 140.7 s driven, 13 s wall | about 0.2 h left
+[23/300] 16:43 sim   predictive seed 3307: goal, people touched 0, cars 0, 131.6 s driven, 12 s wall | about 0.2 h left
+[24/300] 16:43 sim   reactive   seed 3308: goal, people touched 1, cars 0, 128.9 s driven, 12 s wall | about 0.2 h left
+[25/300] 16:43 sim   lstm       seed 3307: goal, people touched 0, cars 0, 130.0 s driven, 14 s wall | about 0.2 h left
+[26/300] 16:43 sim   predictive seed 3308: goal, people touched 0, cars 0, 128.6 s driven, 12 s wall | about 0.2 h left
+[27/300] 16:43 sim   reactive   seed 3309: goal, people touched 1, cars 0, 133.1 s driven, 12 s wall | about 0.2 h left
+[28/300] 16:43 sim   predictive seed 3309: goal, people touched 0, cars 0, 137.5 s driven, 12 s wall | about 0.2 h left
+[29/300] 16:43 sim   lstm       seed 3308: goal, people touched 0, cars 0, 132.1 s driven, 13 s wall | about 0.2 h left
+[30/300] 16:43 sim   lstm       seed 3309: goal, people touched 0, cars 0, 136.8 s driven, 14 s wall | about 0.2 h left
+[31/300] 16:43 sim   predictive seed 3310: goal, people touched 0, cars 0, 128.5 s driven, 10 s wall | about 0.2 h left
+[32/300] 16:43 sim   reactive   seed 3310: goal, people touched 2, cars 0, 128.7 s driven, 10 s wall | about 0.2 h left
+[33/300] 16:43 sim   lstm       seed 3310: goal, people touched 0, cars 0, 128.8 s driven, 11 s wall | about 0.2 h left
+[34/300] 16:43 sim   reactive   seed 3311: goal, people touched 0, cars 0, 128.1 s driven, 12 s wall | about 0.2 h left
+[35/300] 16:44 sim   predictive seed 3311: goal, people touched 0, cars 0, 134.4 s driven, 12 s wall | about 0.2 h left
+[36/300] 16:44 sim   reactive   seed 3312: goal, people touched 0, cars 0, 124.1 s driven, 12 s wall | about 0.2 h left
+[37/300] 16:44 sim   lstm       seed 3311: goal, people touched 0, cars 0, 133.7 s driven, 14 s wall | about 0.2 h left
+[38/300] 16:44 sim   predictive seed 3312: goal, people touched 0, cars 0, 135.5 s driven, 13 s wall | about 0.2 h left
+[39/300] 16:44 sim   lstm       seed 3312: goal, people touched 0, cars 0, 131.6 s driven, 14 s wall | about 0.2 h left
+[40/300] 16:44 sim   reactive   seed 3313: goal, people touched 1, cars 0, 122.1 s driven, 12 s wall | about 0.2 h left
+[41/300] 16:44 sim   predictive seed 3313: goal, people touched 1, cars 0, 147.0 s driven, 14 s wall | about 0.2 h left
+[42/300] 16:44 sim   reactive   seed 3314: goal, people touched 1, cars 0, 128.7 s driven, 11 s wall | about 0.2 h left
+[43/300] 16:44 sim   lstm       seed 3313: goal, people touched 1, cars 0, 143.0 s driven, 14 s wall | about 0.2 h left
+[44/300] 16:44 sim   predictive seed 3314: goal, people touched 0, cars 0, 132.1 s driven, 11 s wall | about 0.2 h left
+[45/300] 16:44 sim   lstm       seed 3314: goal, people touched 0, cars 0, 132.0 s driven, 12 s wall | about 0.2 h left
+[46/300] 16:44 sim   predictive seed 3315: goal, people touched 0, cars 0, 126.5 s driven, 9 s wall | about 0.2 h left
+[47/300] 16:44 sim   reactive   seed 3315: goal, people touched 1, cars 0, 125.5 s driven, 9 s wall | about 0.2 h left
+[48/300] 16:44 sim   lstm       seed 3315: goal, people touched 0, cars 0, 126.5 s driven, 10 s wall | about 0.2 h left
+[49/300] 16:44 sim   reactive   seed 3316: goal, people touched 1, cars 0, 123.4 s driven, 8 s wall | about 0.2 h left
+[50/300] 16:44 sim   predictive seed 3316: goal, people touched 0, cars 0, 129.8 s driven, 9 s wall | about 0.2 h left
+[51/300] 16:44 sim   reactive   seed 3317: goal, people touched 0, cars 0, 126.7 s driven, 9 s wall | about 0.2 h left
+[52/300] 16:44 sim   lstm       seed 3316: goal, people touched 0, cars 0, 130.0 s driven, 10 s wall | about 0.2 h left
+[53/300] 16:44 sim   predictive seed 3317: goal, people touched 0, cars 0, 124.5 s driven, 9 s wall | about 0.2 h left
+[54/300] 16:44 sim   lstm       seed 3317: goal, people touched 0, cars 0, 124.3 s driven, 10 s wall | about 0.2 h left
+[55/300] 16:44 sim   reactive   seed 3318: goal, people touched 1, cars 0, 125.1 s driven, 12 s wall | about 0.2 h left
+[56/300] 16:44 sim   predictive seed 3318: goal, people touched 0, cars 0, 141.3 s driven, 13 s wall | about 0.2 h left
+[57/300] 16:44 sim   reactive   seed 3319: goal, people touched 1, cars 0, 133.7 s driven, 12 s wall | about 0.2 h left
+[58/300] 16:44 sim   lstm       seed 3318: goal, people touched 0, cars 0, 133.6 s driven, 14 s wall | about 0.2 h left
+[59/300] 16:44 sim   predictive seed 3319: goal, people touched 0, cars 0, 127.0 s driven, 12 s wall | about 0.2 h left
+[60/300] 16:45 sim   lstm       seed 3319: goal, people touched 0, cars 0, 128.9 s driven, 14 s wall | about 0.2 h left
+[61/300] 16:45 sim   reactive   seed 3321: goal, people touched 2, cars 0, 124.7 s driven, 11 s wall | about 0.2 h left
+[62/300] 16:45 sim   reactive   seed 3320: goal, people touched 1, cars 0, 128.1 s driven, 13 s wall | about 0.2 h left
+[63/300] 16:45 sim   predictive seed 3320: goal, people touched 0, cars 0, 137.8 s driven, 14 s wall | about 0.2 h left
+[64/300] 16:45 sim   lstm       seed 3320: goal, people touched 0, cars 0, 130.7 s driven, 15 s wall | about 0.2 h left
+[65/300] 16:45 sim   predictive seed 3321: goal, people touched 0, cars 0, 142.5 s driven, 11 s wall | about 0.2 h left
+[66/300] 16:45 sim   lstm       seed 3321: goal, people touched 0, cars 0, 142.2 s driven, 12 s wall | about 0.2 h left
+[67/300] 16:45 sim   reactive   seed 3322: goal, people touched 1, cars 0, 130.8 s driven, 12 s wall | about 0.1 h left
+[68/300] 16:45 sim   predictive seed 3322: goal, people touched 0, cars 0, 130.3 s driven, 11 s wall | about 0.1 h left
+[69/300] 16:45 sim   lstm       seed 3322: goal, people touched 0, cars 0, 131.2 s driven, 12 s wall | about 0.1 h left
+[70/300] 16:45 sim   reactive   seed 3323: goal, people touched 1, cars 0, 130.4 s driven, 10 s wall | about 0.1 h left
+[71/300] 16:45 sim   predictive seed 3323: goal, people touched 0, cars 0, 128.7 s driven, 10 s wall | about 0.1 h left
+[72/300] 16:45 sim   lstm       seed 3323: goal, people touched 0, cars 0, 128.6 s driven, 11 s wall | about 0.1 h left
+[73/300] 16:45 sim   reactive   seed 3324: goal, people touched 0, cars 0, 129.9 s driven, 15 s wall | about 0.1 h left
+[74/300] 16:45 sim   predictive seed 3324: goal, people touched 0, cars 0, 132.7 s driven, 14 s wall | about 0.1 h left
+[75/300] 16:45 sim   lstm       seed 3324: goal, people touched 0, cars 0, 128.7 s driven, 15 s wall | about 0.1 h left
+[76/300] 16:45 sim   reactive   seed 3325: goal, people touched 0, cars 0, 131.3 s driven, 14 s wall | about 0.1 h left
+[77/300] 16:45 sim   predictive seed 3325: goal, people touched 0, cars 0, 130.9 s driven, 14 s wall | about 0.1 h left
+[78/300] 16:45 sim   reactive   seed 3326: goal, people touched 0, cars 0, 133.7 s driven, 12 s wall | about 0.1 h left
+[79/300] 16:45 sim   lstm       seed 3325: goal, people touched 0, cars 0, 131.1 s driven, 16 s wall | about 0.1 h left
+[80/300] 16:45 sim   predictive seed 3326: goal, people touched 0, cars 0, 133.7 s driven, 12 s wall | about 0.1 h left
+[81/300] 16:45 sim   lstm       seed 3326: goal, people touched 0, cars 0, 134.8 s driven, 13 s wall | about 0.1 h left
+[82/300] 16:45 sim   reactive   seed 3327: goal, people touched 2, cars 0, 131.1 s driven, 12 s wall | about 0.1 h left
+[83/300] 16:45 sim   predictive seed 3327: goal, people touched 0, cars 0, 130.5 s driven, 12 s wall | about 0.1 h left
+[84/300] 16:46 sim   reactive   seed 3328: goal, people touched 2, cars 0, 123.4 s driven, 12 s wall | about 0.1 h left
+[85/300] 16:46 sim   lstm       seed 3327: goal, people touched 0, cars 0, 130.7 s driven, 14 s wall | about 0.1 h left
+[86/300] 16:46 sim   predictive seed 3328: goal, people touched 0, cars 0, 139.1 s driven, 13 s wall | about 0.1 h left
+[87/300] 16:46 sim   lstm       seed 3328: goal, people touched 0, cars 0, 135.7 s driven, 14 s wall | about 0.1 h left
+[88/300] 16:46 sim   reactive   seed 3329: goal, people touched 0, cars 0, 124.1 s driven, 12 s wall | about 0.1 h left
+[89/300] 16:46 sim   predictive seed 3329: goal, people touched 0, cars 0, 124.2 s driven, 11 s wall | about 0.1 h left
+[90/300] 16:46 sim   lstm       seed 3329: goal, people touched 0, cars 0, 125.0 s driven, 12 s wall | about 0.1 h left
+[91/300] 16:46 sim   reactive   seed 3330: goal, people touched 0, cars 0, 133.1 s driven, 12 s wall | about 0.1 h left
+[92/300] 16:46 sim   predictive seed 3330: goal, people touched 0, cars 0, 128.6 s driven, 11 s wall | about 0.1 h left
+[93/300] 16:46 sim   lstm       seed 3330: goal, people touched 0, cars 0, 129.2 s driven, 13 s wall | about 0.1 h left
+[94/300] 16:46 sim   reactive   seed 3331: goal, people touched 0, cars 0, 134.5 s driven, 12 s wall | about 0.1 h left
+[95/300] 16:46 sim   predictive seed 3331: goal, people touched 0, cars 0, 125.7 s driven, 11 s wall | about 0.1 h left
+[96/300] 16:46 sim   reactive   seed 3332: goal, people touched 0, cars 0, 127.6 s driven, 10 s wall | about 0.1 h left
+[97/300] 16:46 sim   lstm       seed 3331: goal, people touched 0, cars 0, 123.2 s driven, 13 s wall | about 0.1 h left
+[98/300] 16:46 sim   predictive seed 3332: goal, people touched 0, cars 0, 124.2 s driven, 10 s wall | about 0.1 h left
+[99/300] 16:46 sim   lstm       seed 3332: goal, people touched 0, cars 0, 125.5 s driven, 12 s wall | about 0.1 h left
+[100/300] 16:46 sim   reactive   seed 3333: goal, people touched 0, cars 0, 127.8 s driven, 11 s wall | about 0.1 h left
+[101/300] 16:46 sim   predictive seed 3333: goal, people touched 0, cars 0, 153.2 s driven, 14 s wall | about 0.1 h left
+[102/300] 16:46 sim   reactive   seed 3334: goal, people touched 1, cars 0, 131.1 s driven, 12 s wall | about 0.1 h left
+[103/300] 16:46 sim   lstm       seed 3333: goal, people touched 0, cars 0, 152.8 s driven, 15 s wall | about 0.1 h left
+[104/300] 16:46 sim   predictive seed 3334: goal, people touched 0, cars 0, 131.4 s driven, 12 s wall | about 0.1 h left
+[105/300] 16:46 sim   lstm       seed 3334: goal, people touched 0, cars 0, 129.7 s driven, 14 s wall | about 0.1 h left
+[106/300] 16:46 sim   reactive   seed 3335: goal, people touched 1, cars 0, 130.3 s driven, 10 s wall | about 0.1 h left
+[107/300] 16:46 sim   predictive seed 3335: goal, people touched 0, cars 0, 133.3 s driven, 9 s wall | about 0.1 h left
+[108/300] 16:46 sim   lstm       seed 3335: goal, people touched 0, cars 0, 136.8 s driven, 10 s wall | about 0.1 h left
+[109/300] 16:46 sim   reactive   seed 3336: goal, people touched 1, cars 0, 123.7 s driven, 11 s wall | about 0.1 h left
+[110/300] 16:47 sim   predictive seed 3336: goal, people touched 0, cars 0, 130.6 s driven, 10 s wall | about 0.1 h left
+[111/300] 16:47 sim   lstm       seed 3336: goal, people touched 0, cars 0, 134.5 s driven, 11 s wall | about 0.1 h left
+[112/300] 16:47 sim   reactive   seed 3337: goal, people touched 1, cars 0, 138.8 s driven, 12 s wall | about 0.1 h left
+[113/300] 16:47 sim   predictive seed 3337: goal, people touched 0, cars 0, 148.6 s driven, 12 s wall | about 0.1 h left
+[114/300] 16:47 sim   lstm       seed 3337: goal, people touched 0, cars 0, 148.4 s driven, 13 s wall | about 0.1 h left
+[115/300] 16:47 sim   reactive   seed 3338: goal, people touched 1, cars 0, 136.8 s driven, 13 s wall | about 0.1 h left
+[116/300] 16:47 sim   predictive seed 3338: goal, people touched 0, cars 0, 138.9 s driven, 12 s wall | about 0.1 h left
+[117/300] 16:47 sim   lstm       seed 3338: goal, people touched 0, cars 0, 127.6 s driven, 13 s wall | about 0.1 h left
+[118/300] 16:47 sim   reactive   seed 3339: goal, people touched 1, cars 0, 128.2 s driven, 12 s wall | about 0.1 h left
+[119/300] 16:47 sim   predictive seed 3339: goal, people touched 0, cars 0, 126.9 s driven, 12 s wall | about 0.1 h left
+[120/300] 16:47 sim   lstm       seed 3339: goal, people touched 0, cars 0, 126.1 s driven, 12 s wall | about 0.1 h left
+[121/300] 16:47 sim   reactive   seed 3340: goal, people touched 0, cars 0, 133.3 s driven, 11 s wall | about 0.1 h left
+[122/300] 16:47 sim   predictive seed 3340: goal, people touched 0, cars 0, 129.0 s driven, 11 s wall | about 0.1 h left
+[123/300] 16:47 sim   lstm       seed 3340: goal, people touched 0, cars 0, 129.0 s driven, 12 s wall | about 0.1 h left
+[124/300] 16:47 sim   reactive   seed 3341: goal, people touched 0, cars 0, 126.8 s driven, 13 s wall | about 0.1 h left
+[125/300] 16:47 sim   predictive seed 3341: goal, people touched 0, cars 0, 126.2 s driven, 13 s wall | about 0.1 h left
+[126/300] 16:47 sim   lstm       seed 3341: goal, people touched 0, cars 0, 126.1 s driven, 14 s wall | about 0.1 h left
+[127/300] 16:47 sim   reactive   seed 3342: goal, people touched 0, cars 0, 131.8 s driven, 14 s wall | about 0.1 h left
+[128/300] 16:47 sim   predictive seed 3342: goal, people touched 0, cars 0, 127.5 s driven, 13 s wall | about 0.1 h left
+[129/300] 16:47 sim   reactive   seed 3343: goal, people touched 1, cars 0, 127.3 s driven, 10 s wall | about 0.1 h left
+[130/300] 16:47 sim   lstm       seed 3342: goal, people touched 0, cars 0, 132.4 s driven, 15 s wall | about 0.1 h left
+[131/300] 16:47 sim   predictive seed 3343: goal, people touched 0, cars 0, 126.7 s driven, 10 s wall | about 0.1 h left
+[132/300] 16:47 sim   lstm       seed 3343: goal, people touched 0, cars 0, 126.9 s driven, 11 s wall | about 0.1 h left
+[133/300] 16:47 sim   reactive   seed 3344: goal, people touched 0, cars 0, 123.6 s driven, 9 s wall | about 0.1 h left
+[134/300] 16:47 sim   predictive seed 3344: goal, people touched 0, cars 0, 123.3 s driven, 9 s wall | about 0.1 h left
+[135/300] 16:48 sim   lstm       seed 3344: goal, people touched 0, cars 0, 124.3 s driven, 10 s wall | about 0.1 h left
+[136/300] 16:48 sim   predictive seed 3345: goal, people touched 0, cars 0, 129.3 s driven, 13 s wall | about 0.1 h left
+[137/300] 16:48 sim   reactive   seed 3345: goal, people touched 0, cars 0, 136.6 s driven, 15 s wall | about 0.1 h left
+[138/300] 16:48 sim   reactive   seed 3346: goal, people touched 2, cars 0, 130.0 s driven, 13 s wall | about 0.1 h left
+[139/300] 16:48 sim   lstm       seed 3345: goal, people touched 0, cars 0, 130.2 s driven, 15 s wall | about 0.1 h left
+[140/300] 16:48 sim   predictive seed 3346: goal, people touched 0, cars 0, 132.3 s driven, 14 s wall | about 0.1 h left
+[141/300] 16:48 sim   reactive   seed 3347: goal, people touched 0, cars 0, 126.8 s driven, 13 s wall | about 0.1 h left
+[142/300] 16:48 sim   lstm       seed 3346: goal, people touched 0, cars 0, 130.6 s driven, 15 s wall | about 0.1 h left
+[143/300] 16:48 sim   predictive seed 3347: goal, people touched 0, cars 0, 128.8 s driven, 13 s wall | about 0.1 h left
+[144/300] 16:48 sim   lstm       seed 3347: goal, people touched 0, cars 0, 128.5 s driven, 14 s wall | about 0.1 h left
+[145/300] 16:48 sim   reactive   seed 3348: goal, people touched 0, cars 0, 129.6 s driven, 12 s wall | about 0.1 h left
+[146/300] 16:48 sim   predictive seed 3348: goal, people touched 0, cars 0, 129.5 s driven, 11 s wall | about 0.1 h left
+[147/300] 16:48 sim   lstm       seed 3348: goal, people touched 0, cars 0, 129.4 s driven, 12 s wall | about 0.1 h left
+[148/300] 16:48 sim   reactive   seed 3349: goal, people touched 1, cars 0, 128.6 s driven, 14 s wall | about 0.1 h left
+[149/300] 16:48 sim   predictive seed 3349: goal, people touched 0, cars 0, 129.1 s driven, 14 s wall | about 0.1 h left
+[150/300] 16:48 sim   lstm       seed 3349: goal, people touched 0, cars 0, 122.1 s driven, 16 s wall | about 0.1 h left
+[151/300] 16:48 sim   reactive   seed 3350: goal, people touched 1, cars 0, 125.8 s driven, 12 s wall | about 0.1 h left
+[152/300] 16:48 sim   predictive seed 3350: goal, people touched 0, cars 0, 126.4 s driven, 12 s wall | about 0.1 h left
+[153/300] 16:48 sim   reactive   seed 3351: goal, people touched 0, cars 0, 123.4 s driven, 9 s wall | about 0.1 h left
+[154/300] 16:48 sim   lstm       seed 3350: goal, people touched 0, cars 0, 127.4 s driven, 12 s wall | about 0.1 h left
+[155/300] 16:48 sim   predictive seed 3351: goal, people touched 0, cars 0, 124.4 s driven, 9 s wall | about 0.1 h left
+[156/300] 16:48 sim   lstm       seed 3351: goal, people touched 0, cars 0, 124.4 s driven, 10 s wall | about 0.1 h left
+[157/300] 16:48 sim   reactive   seed 3352: goal, people touched 1, cars 0, 123.6 s driven, 13 s wall | about 0.1 h left
+[158/300] 16:49 sim   predictive seed 3352: goal, people touched 0, cars 0, 124.9 s driven, 13 s wall | about 0.1 h left
+[159/300] 16:49 sim   reactive   seed 3353: goal, people touched 0, cars 0, 122.2 s driven, 12 s wall | about 0.1 h left
+[160/300] 16:49 sim   lstm       seed 3352: goal, people touched 0, cars 0, 124.0 s driven, 14 s wall | about 0.1 h left
+[161/300] 16:49 sim   predictive seed 3353: goal, people touched 0, cars 0, 122.0 s driven, 11 s wall | about 0.1 h left
+[162/300] 16:49 sim   lstm       seed 3353: goal, people touched 0, cars 0, 123.7 s driven, 13 s wall | about 0.1 h left
+[163/300] 16:49 sim   reactive   seed 3354: goal, people touched 0, cars 0, 124.5 s driven, 11 s wall | about 0.1 h left
+[164/300] 16:49 sim   predictive seed 3354: goal, people touched 0, cars 0, 142.1 s driven, 11 s wall | about 0.1 h left
+[165/300] 16:49 sim   lstm       seed 3354: goal, people touched 0, cars 0, 148.4 s driven, 14 s wall | about 0.1 h left
+[166/300] 16:49 sim   reactive   seed 3355: goal, people touched 0, cars 0, 136.5 s driven, 15 s wall | about 0.1 h left
+[167/300] 16:49 sim   predictive seed 3355: goal, people touched 0, cars 0, 137.7 s driven, 14 s wall | about 0.1 h left
+[168/300] 16:49 sim   reactive   seed 3356: goal, people touched 0, cars 0, 124.9 s driven, 12 s wall | about 0.1 h left
+[169/300] 16:49 sim   lstm       seed 3355: goal, people touched 0, cars 0, 137.9 s driven, 15 s wall | about 0.1 h left
+[170/300] 16:49 sim   predictive seed 3356: goal, people touched 0, cars 0, 129.5 s driven, 12 s wall | about 0.1 h left
+[171/300] 16:49 sim   lstm       seed 3356: goal, people touched 0, cars 0, 128.9 s driven, 13 s wall | about 0.1 h left
+[172/300] 16:49 sim   reactive   seed 3357: goal, people touched 0, cars 0, 128.7 s driven, 12 s wall | about 0.1 h left
+[173/300] 16:49 sim   predictive seed 3357: goal, people touched 0, cars 0, 140.1 s driven, 12 s wall | about 0.1 h left
+[174/300] 16:49 sim   lstm       seed 3357: goal, people touched 0, cars 0, 139.7 s driven, 14 s wall | about 0.1 h left
+[175/300] 16:49 sim   reactive   seed 3358: goal, people touched 0, cars 0, 135.4 s driven, 13 s wall | about 0.1 h left
+[176/300] 16:49 sim   predictive seed 3358: goal, people touched 0, cars 0, 130.4 s driven, 12 s wall | about 0.1 h left
+[177/300] 16:49 sim   reactive   seed 3359: goal, people touched 0, cars 0, 129.7 s driven, 11 s wall | about 0.1 h left
+[178/300] 16:49 sim   predictive seed 3359: goal, people touched 0, cars 0, 130.9 s driven, 10 s wall | about 0.1 h left
+[179/300] 16:49 sim   lstm       seed 3358: goal, people touched 0, cars 0, 130.1 s driven, 13 s wall | about 0.1 h left
+[180/300] 16:49 sim   lstm       seed 3359: goal, people touched 0, cars 0, 129.5 s driven, 11 s wall | about 0.1 h left
+[181/300] 16:49 sim   reactive   seed 3360: goal, people touched 1, cars 0, 139.3 s driven, 11 s wall | about 0.1 h left
+[182/300] 16:50 sim   predictive seed 3360: goal, people touched 0, cars 0, 139.8 s driven, 11 s wall | about 0.1 h left
+[183/300] 16:50 sim   reactive   seed 3361: goal, people touched 1, cars 0, 129.9 s driven, 10 s wall | about 0.1 h left
+[184/300] 16:50 sim   lstm       seed 3360: goal, people touched 1, cars 0, 139.9 s driven, 13 s wall | about 0.1 h left
+[185/300] 16:50 sim   predictive seed 3361: goal, people touched 0, cars 0, 126.5 s driven, 9 s wall | about 0.1 h left
+[186/300] 16:50 sim   lstm       seed 3361: goal, people touched 0, cars 0, 126.9 s driven, 10 s wall | about 0.1 h left
+[187/300] 16:50 sim   reactive   seed 3362: goal, people touched 2, cars 0, 125.8 s driven, 12 s wall | about 0.1 h left
+[188/300] 16:50 sim   reactive   seed 3363: goal, people touched 1, cars 0, 133.9 s driven, 9 s wall | about 0.1 h left
+[189/300] 16:50 sim   predictive seed 3362: goal, people touched 0, cars 0, 132.5 s driven, 13 s wall | about 0.1 h left
+[190/300] 16:50 sim   lstm       seed 3362: goal, people touched 0, cars 0, 132.9 s driven, 14 s wall | about 0.1 h left
+[191/300] 16:50 sim   predictive seed 3363: goal, people touched 0, cars 0, 127.8 s driven, 9 s wall | about 0.1 h left
+[192/300] 16:50 sim   lstm       seed 3363: goal, people touched 0, cars 0, 129.2 s driven, 10 s wall | about 0.1 h left
+[193/300] 16:50 sim   reactive   seed 3364: goal, people touched 1, cars 0, 124.0 s driven, 10 s wall | about 0.1 h left
+[194/300] 16:50 sim   predictive seed 3364: goal, people touched 0, cars 0, 124.4 s driven, 10 s wall | about 0.1 h left
+[195/300] 16:50 sim   lstm       seed 3364: goal, people touched 0, cars 0, 125.8 s driven, 11 s wall | about 0.1 h left
+[196/300] 16:50 sim   reactive   seed 3365: goal, people touched 1, cars 0, 134.8 s driven, 12 s wall | about 0.1 h left
+[197/300] 16:50 sim   predictive seed 3365: goal, people touched 0, cars 0, 131.2 s driven, 11 s wall | about 0.1 h left
+[198/300] 16:50 sim   lstm       seed 3365: goal, people touched 0, cars 0, 131.0 s driven, 12 s wall | about 0.1 h left
+[199/300] 16:50 sim   reactive   seed 3366: goal, people touched 0, cars 0, 165.1 s driven, 16 s wall | about 0.1 h left
+[200/300] 16:50 sim   predictive seed 3366: goal, people touched 0, cars 0, 164.5 s driven, 15 s wall | about 0.1 h left
+[201/300] 16:50 sim   reactive   seed 3367: goal, people touched 0, cars 0, 129.8 s driven, 13 s wall | about 0.1 h left
+[202/300] 16:50 sim   lstm       seed 3366: goal, people touched 0, cars 0, 164.5 s driven, 17 s wall | about 0.1 h left
+[203/300] 16:50 sim   predictive seed 3367: goal, people touched 0, cars 0, 132.6 s driven, 13 s wall | about 0.1 h left
+[204/300] 16:50 sim   lstm       seed 3367: goal, people touched 0, cars 0, 132.9 s driven, 15 s wall | about 0.1 h left
+[205/300] 16:50 sim   reactive   seed 3368: goal, people touched 1, cars 0, 122.0 s driven, 11 s wall | about 0.1 h left
+[206/300] 16:50 sim   predictive seed 3368: goal, people touched 0, cars 0, 129.6 s driven, 11 s wall | about 0.1 h left
+[207/300] 16:51 sim   lstm       seed 3368: goal, people touched 0, cars 0, 129.0 s driven, 13 s wall | about 0.1 h left
+[208/300] 16:51 sim   reactive   seed 3369: goal, people touched 0, cars 0, 124.0 s driven, 12 s wall | about 0.1 h left
+[209/300] 16:51 sim   predictive seed 3369: goal, people touched 0, cars 0, 139.1 s driven, 12 s wall | about 0.1 h left
+[210/300] 16:51 sim   lstm       seed 3369: goal, people touched 0, cars 0, 138.5 s driven, 13 s wall | about 0.1 h left
+[211/300] 16:51 sim   reactive   seed 3370: goal, people touched 1, cars 0, 127.7 s driven, 14 s wall | about 0.1 h left
+[212/300] 16:51 sim   predictive seed 3370: goal, people touched 0, cars 0, 128.9 s driven, 13 s wall | about 0.1 h left
+[213/300] 16:51 sim   lstm       seed 3370: goal, people touched 0, cars 0, 138.2 s driven, 15 s wall | about 0.1 h left
+[214/300] 16:51 sim   reactive   seed 3371: goal, people touched 0, cars 0, 130.3 s driven, 13 s wall | about 0.1 h left
+[215/300] 16:51 sim   predictive seed 3371: goal, people touched 0, cars 0, 128.3 s driven, 12 s wall | about 0.1 h left
+[216/300] 16:51 sim   reactive   seed 3372: goal, people touched 0, cars 0, 127.1 s driven, 11 s wall | about 0.1 h left
+[217/300] 16:51 sim   lstm       seed 3371: goal, people touched 0, cars 0, 128.1 s driven, 13 s wall | about 0.1 h left
+[218/300] 16:51 sim   predictive seed 3372: goal, people touched 0, cars 0, 124.5 s driven, 10 s wall | about 0.1 h left
+[219/300] 16:51 sim   lstm       seed 3372: goal, people touched 0, cars 0, 124.0 s driven, 11 s wall | about 0.1 h left
+[220/300] 16:51 sim   reactive   seed 3373: goal, people touched 0, cars 0, 124.3 s driven, 11 s wall | about 0.1 h left
+[221/300] 16:51 sim   predictive seed 3373: goal, people touched 0, cars 0, 141.7 s driven, 11 s wall | about 0.1 h left
+[222/300] 16:51 sim   lstm       seed 3373: goal, people touched 0, cars 0, 133.8 s driven, 12 s wall | about 0.1 h left
+[223/300] 16:51 sim   reactive   seed 3374: goal, people touched 2, cars 0, 129.6 s driven, 12 s wall | about 0.1 h left
+[224/300] 16:51 sim   predictive seed 3374: goal, people touched 0, cars 0, 127.4 s driven, 12 s wall | about 0.1 h left
+[225/300] 16:51 sim   lstm       seed 3374: goal, people touched 0, cars 0, 127.2 s driven, 13 s wall | about 0.1 h left
+[226/300] 16:51 sim   reactive   seed 3375: goal, people touched 2, cars 0, 132.4 s driven, 13 s wall | about 0.0 h left
+[227/300] 16:51 sim   predictive seed 3375: goal, people touched 0, cars 0, 141.2 s driven, 13 s wall | about 0.0 h left
+[228/300] 16:51 sim   lstm       seed 3375: goal, people touched 0, cars 0, 139.5 s driven, 14 s wall | about 0.0 h left
+[229/300] 16:51 sim   reactive   seed 3376: goal, people touched 2, cars 0, 148.3 s driven, 14 s wall | about 0.0 h left
+[230/300] 16:51 sim   predictive seed 3376: goal, people touched 0, cars 0, 128.6 s driven, 13 s wall | about 0.0 h left
+[231/300] 16:52 sim   reactive   seed 3377: goal, people touched 0, cars 0, 132.1 s driven, 12 s wall | about 0.0 h left
+[232/300] 16:52 sim   predictive seed 3377: goal, people touched 0, cars 0, 127.7 s driven, 11 s wall | about 0.0 h left
+[233/300] 16:52 sim   lstm       seed 3376: goal, people touched 0, cars 0, 128.5 s driven, 14 s wall | about 0.0 h left
+[234/300] 16:52 sim   reactive   seed 3378: goal, people touched 1, cars 0, 127.7 s driven, 10 s wall | about 0.0 h left
+[235/300] 16:52 sim   lstm       seed 3377: goal, people touched 0, cars 0, 128.5 s driven, 12 s wall | about 0.0 h left
+[236/300] 16:52 sim   predictive seed 3378: goal, people touched 0, cars 0, 127.4 s driven, 9 s wall | about 0.0 h left
+[237/300] 16:52 sim   lstm       seed 3378: goal, people touched 0, cars 0, 126.9 s driven, 10 s wall | about 0.0 h left
+[238/300] 16:52 sim   reactive   seed 3379: goal, people touched 0, cars 0, 124.3 s driven, 10 s wall | about 0.0 h left
+[239/300] 16:52 sim   predictive seed 3379: goal, people touched 0, cars 0, 125.4 s driven, 10 s wall | about 0.0 h left
+[240/300] 16:52 sim   lstm       seed 3379: goal, people touched 0, cars 0, 123.8 s driven, 11 s wall | about 0.0 h left
+[241/300] 16:52 sim   reactive   seed 3380: goal, people touched 0, cars 0, 132.6 s driven, 11 s wall | about 0.0 h left
+[242/300] 16:52 sim   predictive seed 3380: goal, people touched 0, cars 0, 130.7 s driven, 10 s wall | about 0.0 h left
+[243/300] 16:52 sim   lstm       seed 3380: goal, people touched 0, cars 0, 130.5 s driven, 12 s wall | about 0.0 h left
+[244/300] 16:52 sim   reactive   seed 3381: goal, people touched 0, cars 0, 126.3 s driven, 11 s wall | about 0.0 h left
+[245/300] 16:52 sim   predictive seed 3381: goal, people touched 0, cars 0, 129.4 s driven, 11 s wall | about 0.0 h left
+[246/300] 16:52 sim   lstm       seed 3381: goal, people touched 0, cars 0, 131.7 s driven, 12 s wall | about 0.0 h left
+[247/300] 16:52 sim   reactive   seed 3382: goal, people touched 1, cars 0, 140.6 s driven, 15 s wall | about 0.0 h left
+[248/300] 16:52 sim   predictive seed 3382: goal, people touched 0, cars 0, 140.7 s driven, 16 s wall | about 0.0 h left
+[249/300] 16:52 sim   reactive   seed 3383: goal, people touched 1, cars 0, 130.7 s driven, 12 s wall | about 0.0 h left
+[250/300] 16:52 sim   lstm       seed 3382: goal, people touched 0, cars 0, 140.2 s driven, 17 s wall | about 0.0 h left
+[251/300] 16:52 sim   predictive seed 3383: goal, people touched 0, cars 0, 136.6 s driven, 12 s wall | about 0.0 h left
+[252/300] 16:52 sim   lstm       seed 3383: goal, people touched 0, cars 0, 131.0 s driven, 12 s wall | about 0.0 h left
+[253/300] 16:52 sim   reactive   seed 3384: goal, people touched 0, cars 0, 125.0 s driven, 13 s wall | about 0.0 h left
+[254/300] 16:52 sim   predictive seed 3384: goal, people touched 0, cars 0, 128.5 s driven, 13 s wall | about 0.0 h left
+[255/300] 16:52 sim   reactive   seed 3385: goal, people touched 0, cars 0, 127.5 s driven, 12 s wall | about 0.0 h left
+[256/300] 16:52 sim   lstm       seed 3384: goal, people touched 0, cars 0, 128.7 s driven, 14 s wall | about 0.0 h left
+[257/300] 16:53 sim   predictive seed 3385: goal, people touched 0, cars 0, 129.1 s driven, 11 s wall | about 0.0 h left
+[258/300] 16:53 sim   lstm       seed 3385: goal, people touched 0, cars 0, 127.8 s driven, 13 s wall | about 0.0 h left
+[259/300] 16:53 sim   reactive   seed 3386: goal, people touched 0, cars 0, 128.1 s driven, 12 s wall | about 0.0 h left
+[260/300] 16:53 sim   predictive seed 3386: goal, people touched 0, cars 0, 139.7 s driven, 12 s wall | about 0.0 h left
+[261/300] 16:53 sim   lstm       seed 3386: goal, people touched 0, cars 0, 136.3 s driven, 14 s wall | about 0.0 h left
+[262/300] 16:53 sim   reactive   seed 3387: goal, people touched 0, cars 0, 124.3 s driven, 13 s wall | about 0.0 h left
+[263/300] 16:53 sim   lstm       seed 3387: goal, people touched 0, cars 0, 126.7 s driven, 15 s wall | about 0.0 h left
+[264/300] 16:53 sim   predictive seed 3387: goal, people touched 0, cars 0, 138.1 s driven, 16 s wall | about 0.0 h left
+[265/300] 16:53 sim   reactive   seed 3388: goal, people touched 0, cars 0, 127.8 s driven, 14 s wall | about 0.0 h left
+[266/300] 16:53 sim   predictive seed 3388: goal, people touched 0, cars 0, 130.2 s driven, 13 s wall | about 0.0 h left
+[267/300] 16:53 sim   lstm       seed 3388: goal, people touched 0, cars 0, 127.4 s driven, 14 s wall | about 0.0 h left
+[268/300] 16:53 sim   reactive   seed 3389: goal, people touched 1, cars 0, 121.2 s driven, 10 s wall | about 0.0 h left
+[269/300] 16:53 sim   predictive seed 3389: goal, people touched 0, cars 0, 141.7 s driven, 12 s wall | about 0.0 h left
+[270/300] 16:53 sim   lstm       seed 3389: goal, people touched 0, cars 0, 137.8 s driven, 13 s wall | about 0.0 h left
+[271/300] 16:53 sim   reactive   seed 3390: goal, people touched 1, cars 0, 128.1 s driven, 15 s wall | about 0.0 h left
+[272/300] 16:53 sim   predictive seed 3390: goal, people touched 0, cars 0, 127.2 s driven, 14 s wall | about 0.0 h left
+[273/300] 16:53 sim   reactive   seed 3391: goal, people touched 0, cars 0, 129.0 s driven, 10 s wall | about 0.0 h left
+[274/300] 16:53 sim   predictive seed 3391: goal, people touched 0, cars 0, 128.3 s driven, 9 s wall | about 0.0 h left
+[275/300] 16:53 sim   lstm       seed 3390: goal, people touched 0, cars 0, 128.5 s driven, 16 s wall | about 0.0 h left
+[276/300] 16:53 sim   reactive   seed 3392: goal, people touched 2, cars 0, 127.9 s driven, 9 s wall | about 0.0 h left
+[277/300] 16:53 sim   lstm       seed 3391: goal, people touched 0, cars 0, 129.9 s driven, 11 s wall | about 0.0 h left
+[278/300] 16:53 sim   predictive seed 3392: goal, people touched 0, cars 0, 130.3 s driven, 10 s wall | about 0.0 h left
+[279/300] 16:53 sim   lstm       seed 3392: goal, people touched 0, cars 0, 126.6 s driven, 10 s wall | about 0.0 h left
+[280/300] 16:54 sim   reactive   seed 3393: goal, people touched 1, cars 0, 135.4 s driven, 13 s wall | about 0.0 h left
+[281/300] 16:54 sim   predictive seed 3393: goal, people touched 0, cars 0, 128.4 s driven, 12 s wall | about 0.0 h left
+[282/300] 16:54 sim   reactive   seed 3394: goal, people touched 0, cars 0, 137.5 s driven, 12 s wall | about 0.0 h left
+[283/300] 16:54 sim   lstm       seed 3393: goal, people touched 0, cars 0, 130.5 s driven, 14 s wall | about 0.0 h left
+[284/300] 16:54 sim   predictive seed 3394: goal, people touched 0, cars 0, 133.2 s driven, 12 s wall | about 0.0 h left
+[285/300] 16:54 sim   lstm       seed 3394: goal, people touched 0, cars 0, 133.1 s driven, 13 s wall | about 0.0 h left
+[286/300] 16:54 sim   reactive   seed 3395: goal, people touched 2, cars 0, 126.4 s driven, 11 s wall | about 0.0 h left
+[287/300] 16:54 sim   predictive seed 3395: goal, people touched 0, cars 0, 141.5 s driven, 12 s wall | about 0.0 h left
+[288/300] 16:54 sim   lstm       seed 3395: goal, people touched 0, cars 0, 136.6 s driven, 13 s wall | about 0.0 h left
+[289/300] 16:54 sim   reactive   seed 3396: goal, people touched 0, cars 0, 146.5 s driven, 14 s wall | about 0.0 h left
+[290/300] 16:54 sim   predictive seed 3396: goal, people touched 0, cars 0, 140.0 s driven, 13 s wall | about 0.0 h left
+[291/300] 16:54 sim   lstm       seed 3396: goal, people touched 0, cars 0, 131.1 s driven, 13 s wall | about 0.0 h left
+[292/300] 16:54 sim   reactive   seed 3397: goal, people touched 0, cars 0, 144.2 s driven, 16 s wall | about 0.0 h left
+[293/300] 16:54 sim   predictive seed 3397: goal, people touched 0, cars 0, 141.5 s driven, 14 s wall | about 0.0 h left
+[294/300] 16:54 sim   lstm       seed 3397: goal, people touched 0, cars 0, 130.1 s driven, 14 s wall | about 0.0 h left
+[295/300] 16:54 sim   reactive   seed 3398: goal, people touched 2, cars 0, 132.3 s driven, 15 s wall | about 0.0 h left
+[296/300] 16:54 sim   predictive seed 3398: goal, people touched 0, cars 0, 132.2 s driven, 14 s wall | about 0.0 h left
+[297/300] 16:54 sim   reactive   seed 3399: goal, people touched 0, cars 0, 125.2 s driven, 13 s wall | about 0.0 h left
+[298/300] 16:54 sim   lstm       seed 3398: goal, people touched 0, cars 0, 132.0 s driven, 15 s wall | about 0.0 h left
+[299/300] 16:54 sim   predictive seed 3399: goal, people touched 0, cars 0, 129.0 s driven, 13 s wall | about 0.0 h left
+[300/300] 16:54 sim   lstm       seed 3399: goal, people touched 0, cars 0, 124.3 s driven, 12 s wall | about 0.0 h left
+FINAL EVALUATION v6 - 2026-11-25 16:54
+seeds 3300-3399 (100), brains reactive, predictive, lstm, modes sim
+finished runs: 300 of 300
+
+== simulator positions - 100 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  reactive            52/100   52.0% [41.8, 62.1]            48.0% 100.0%        0  -0.12   309/400   129.9       11.9
+  constant velocity    1/100    1.0% [0.0, 5.4]            99.0% 100.0%        0   0.84   368/400   132.1       11.7
+  LSTM v3              2/100    2.0% [0.2, 7.0]            98.0% 100.0%        0   0.79   369/400   131.2       12.9
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 2.0% vs 1.0%, +1.0 points [-2.6, +5.5], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 2.0% vs 1.0%, +1.0 points [-2.6, +5.5], p 1.000 - no difference detected (not the same as equal)
+    LSTM v3 vs reactive, runs touching a person: 2.0% vs 52.0%, -50.0 points [-59.4, -39.7], p <0.001 - difference detected
+    LSTM v3 vs reactive, runs NOT successful: 2.0% vs 52.0%, -50.0 points [-59.4, -39.7], p <0.001 - difference detected
+    constant velocity vs reactive, runs touching a person: 1.0% vs 52.0%, -51.0 points [-60.5, -40.7], p <0.001 - difference detected
+    constant velocity vs reactive, runs NOT successful: 1.0% vs 52.0%, -51.0 points [-60.5, -40.7], p <0.001 - difference detected
+
+== compute (wall-clock time on this machine)
+  simulator positions      reactive            100 runs,   11.9 s per run (min 8, max 16),  0.33 worker-hours,  3.61 h simulated
+  simulator positions      constant velocity   100 runs,   11.7 s per run (min 9, max 16),  0.33 worker-hours,  3.67 h simulated
+  simulator positions      LSTM v3             100 runs,   12.9 s per run (min 10, max 17),  0.36 worker-hours,  3.65 h simulated
+  total 1.01 worker-hours; first run finished 2026-11-25T16:42:47, last 2026-11-25T16:54:53
+
+Saved run_data/v6/report.txt, summary.csv, paired.csv, timing.csv
+Freeze v6: driving code, settings and LSTM model are exactly as frozen.
+200 runs in total, 0 already finished, 200 to go on 5 workers. Safe to stop (Ctrl+C) and run the same command again.
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[1/200] 17:00 feet  predictive seed 3301: goal, people touched 0, cars 0, 129.6 s driven, 353 s wall | about 3.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[2/200] 17:00 feet  predictive seed 3302: goal, people touched 0, cars 0, 129.6 s driven, 357 s wall | about 3.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[3/200] 17:01 feet  predictive seed 3300: goal, people touched 0, cars 0, 135.5 s driven, 372 s wall | about 3.9 h left
+[4/200] 17:01 feet  lstm       seed 3301: goal, people touched 0, cars 0, 135.9 s driven, 372 s wall | about 4.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[5/200] 17:01 feet  lstm       seed 3300: goal, people touched 0, cars 0, 135.9 s driven, 375 s wall | about 4.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[6/200] 17:06 feet  lstm       seed 3302: goal, people touched 0, cars 0, 124.7 s driven, 346 s wall | about 3.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[7/200] 17:06 feet  predictive seed 3303: goal, people touched 0, cars 0, 133.3 s driven, 360 s wall | about 3.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[8/200] 17:07 feet  lstm       seed 3303: goal, people touched 0, cars 0, 133.7 s driven, 362 s wall | about 3.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[9/200] 17:07 feet  predictive seed 3304: goal, people touched 0, cars 0, 134.9 s driven, 367 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[10/200] 17:07 feet  lstm       seed 3304: goal, people touched 0, cars 0, 136.7 s driven, 373 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[11/200] 17:12 feet  predictive seed 3305: goal, people touched 0, cars 0, 136.7 s driven, 375 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[12/200] 17:13 feet  predictive seed 3306: goal, people touched 0, cars 0, 134.2 s driven, 365 s wall | about 3.8 h left
+[13/200] 17:13 feet  lstm       seed 3305: goal, people touched 0, cars 0, 139.4 s driven, 384 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[14/200] 17:13 feet  lstm       seed 3306: goal, people touched 0, cars 0, 134.7 s driven, 367 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[15/200] 17:13 feet  predictive seed 3307: goal, people touched 0, cars 0, 132.9 s driven, 366 s wall | about 3.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[16/200] 17:18 feet  lstm       seed 3307: goal, people touched 0, cars 0, 131.2 s driven, 365 s wall | about 3.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[17/200] 17:19 feet  predictive seed 3308: goal, people touched 0, cars 0, 130.8 s driven, 359 s wall | about 3.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[18/200] 17:19 feet  lstm       seed 3308: goal, people touched 0, cars 0, 130.9 s driven, 361 s wall | about 3.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[19/200] 17:19 feet  predictive seed 3309: goal, people touched 0, cars 0, 138.4 s driven, 382 s wall | about 3.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[20/200] 17:19 feet  lstm       seed 3309: goal, people touched 0, cars 0, 137.4 s driven, 382 s wall | about 3.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[21/200] 17:24 feet  predictive seed 3310: goal, people touched 0, cars 0, 131.8 s driven, 358 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[22/200] 17:25 feet  predictive seed 3311: goal, people touched 0, cars 0, 129.5 s driven, 356 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[23/200] 17:25 feet  lstm       seed 3310: goal, people touched 0, cars 0, 132.4 s driven, 361 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[24/200] 17:25 feet  lstm       seed 3311: goal, people touched 0, cars 0, 131.2 s driven, 361 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[25/200] 17:27 feet  predictive seed 3312: goal, people touched 0, cars 2, 171.6 s driven, 476 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[26/200] 17:31 feet  lstm       seed 3312: goal, people touched 1, cars 0, 143.9 s driven, 399 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[27/200] 17:31 feet  predictive seed 3313: goal, people touched 0, cars 0, 142.1 s driven, 387 s wall | about 3.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[28/200] 17:31 feet  predictive seed 3314: goal, people touched 0, cars 0, 130.6 s driven, 356 s wall | about 3.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[29/200] 17:31 feet  lstm       seed 3313: goal, people touched 0, cars 0, 145.8 s driven, 399 s wall | about 3.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[30/200] 17:33 feet  lstm       seed 3314: goal, people touched 0, cars 0, 128.7 s driven, 352 s wall | about 3.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[31/200] 17:37 feet  predictive seed 3315: goal, people touched 0, cars 0, 128.8 s driven, 348 s wall | about 3.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[32/200] 17:37 feet  lstm       seed 3315: goal, people touched 0, cars 0, 131.6 s driven, 359 s wall | about 3.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[33/200] 17:37 feet  predictive seed 3316: goal, people touched 0, cars 0, 133.8 s driven, 362 s wall | about 3.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[34/200] 17:37 feet  lstm       seed 3316: goal, people touched 0, cars 0, 131.5 s driven, 357 s wall | about 3.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[35/200] 17:39 feet  predictive seed 3317: goal, people touched 0, cars 0, 125.3 s driven, 338 s wall | about 3.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[36/200] 17:43 feet  lstm       seed 3317: goal, people touched 0, cars 0, 140.3 s driven, 381 s wall | about 3.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[37/200] 17:43 feet  predictive seed 3319: goal, people touched 0, cars 0, 132.0 s driven, 364 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[38/200] 17:44 feet  predictive seed 3318: goal, people touched 0, cars 0, 145.9 s driven, 407 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[39/200] 17:44 feet  lstm       seed 3318: goal, people touched 0, cars 0, 147.3 s driven, 412 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[40/200] 17:45 feet  lstm       seed 3319: goal, people touched 0, cars 0, 132.8 s driven, 368 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[41/200] 17:49 feet  predictive seed 3320: goal, people touched 0, cars 0, 133.7 s driven, 376 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[42/200] 17:50 feet  lstm       seed 3320: goal, people touched 0, cars 0, 129.9 s driven, 368 s wall | about 3.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[43/200] 17:51 feet  predictive seed 3321: goal, people touched 1, cars 0, 144.2 s driven, 395 s wall | about 3.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[44/200] 17:51 feet  predictive seed 3322: goal, people touched 0, cars 0, 123.1 s driven, 342 s wall | about 3.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[45/200] 17:51 feet  lstm       seed 3321: goal, people touched 0, cars 0, 149.4 s driven, 410 s wall | about 3.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[46/200] 17:56 feet  predictive seed 3323: goal, people touched 0, cars 0, 131.3 s driven, 357 s wall | about 3.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[47/200] 17:56 feet  lstm       seed 3322: goal, people touched 1, cars 0, 133.2 s driven, 372 s wall | about 3.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[48/200] 17:57 feet  lstm       seed 3323: goal, people touched 0, cars 0, 134.0 s driven, 367 s wall | about 3.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[49/200] 17:58 feet  predictive seed 3324: goal, people touched 0, cars 0, 150.6 s driven, 422 s wall | about 3.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[50/200] 17:58 feet  lstm       seed 3324: goal, people touched 0, cars 0, 150.8 s driven, 425 s wall | about 3.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[51/200] 18:01 feet  predictive seed 3325: goal, people touched 0, cars 0, 125.5 s driven, 351 s wall | about 3.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[52/200] 18:02 feet  lstm       seed 3325: goal, people touched 0, cars 0, 124.5 s driven, 350 s wall | about 3.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[53/200] 18:03 feet  predictive seed 3326: goal, people touched 0, cars 0, 135.6 s driven, 371 s wall | about 3.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[54/200] 18:04 feet  lstm       seed 3326: goal, people touched 0, cars 0, 134.8 s driven, 371 s wall | about 3.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[55/200] 18:04 feet  predictive seed 3327: goal, people touched 0, cars 0, 136.9 s driven, 379 s wall | about 3.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[56/200] 18:08 feet  lstm       seed 3327: goal, people touched 0, cars 0, 131.6 s driven, 369 s wall | about 3.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[57/200] 18:08 feet  predictive seed 3328: goal, people touched 0, cars 0, 145.2 s driven, 406 s wall | about 3.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[58/200] 18:09 feet  lstm       seed 3328: goal, people touched 0, cars 0, 138.3 s driven, 392 s wall | about 2.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[59/200] 18:10 feet  predictive seed 3329: goal, people touched 0, cars 0, 125.3 s driven, 351 s wall | about 2.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[60/200] 18:10 feet  lstm       seed 3329: goal, people touched 0, cars 0, 126.7 s driven, 356 s wall | about 2.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[61/200] 18:14 feet  lstm       seed 3330: goal, people touched 0, cars 0, 117.5 s driven, 327 s wall | about 2.9 h left
+[62/200] 18:14 feet  predictive seed 3330: goal, people touched 0, cars 0, 133.6 s driven, 371 s wall | about 2.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+pybullet build time: Oct 21 2025 17:40:50
+[63/200] 18:15 feet  predictive seed 3331: goal, people touched 0, cars 0, 127.2 s driven, 354 s wall | about 2.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[64/200] 18:16 feet  lstm       seed 3331: goal, people touched 0, cars 0, 137.7 s driven, 387 s wall | about 2.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[65/200] 18:17 feet  predictive seed 3332: goal, people touched 0, cars 0, 138.2 s driven, 384 s wall | about 2.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[66/200] 18:20 feet  lstm       seed 3332: goal, people touched 0, cars 0, 134.8 s driven, 377 s wall | about 2.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[67/200] 18:21 feet  predictive seed 3333: goal, people touched 0, cars 0, 158.9 s driven, 438 s wall | about 2.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[68/200] 18:22 feet  lstm       seed 3333: goal, people touched 0, cars 0, 140.8 s driven, 390 s wall | about 2.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[69/200] 18:23 feet  lstm       seed 3334: goal, people touched 0, cars 0, 134.0 s driven, 378 s wall | about 2.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[70/200] 18:23 feet  predictive seed 3334: goal, people touched 0, cars 0, 146.8 s driven, 411 s wall | about 2.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[71/200] 18:26 feet  predictive seed 3335: goal, people touched 0, cars 0, 140.0 s driven, 379 s wall | about 2.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[72/200] 18:27 feet  lstm       seed 3335: goal, people touched 0, cars 0, 133.1 s driven, 362 s wall | about 2.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[73/200] 18:28 feet  predictive seed 3336: goal, people touched 0, cars 0, 135.3 s driven, 368 s wall | about 2.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[74/200] 18:29 feet  lstm       seed 3336: goal, people touched 0, cars 0, 133.9 s driven, 365 s wall | about 2.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[75/200] 18:30 feet  predictive seed 3337: goal, people touched 0, cars 0, 150.5 s driven, 414 s wall | about 2.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[76/200] 18:33 feet  predictive seed 3338: goal, people touched 0, cars 0, 132.1 s driven, 364 s wall | about 2.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[77/200] 18:33 feet  lstm       seed 3337: goal, people touched 0, cars 0, 150.1 s driven, 415 s wall | about 2.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[78/200] 18:34 feet  lstm       seed 3338: goal, people touched 0, cars 0, 132.9 s driven, 370 s wall | about 2.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[79/200] 18:35 feet  predictive seed 3339: goal, people touched 0, cars 0, 130.3 s driven, 360 s wall | about 2.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[80/200] 18:36 feet  lstm       seed 3339: goal, people touched 0, cars 0, 136.4 s driven, 378 s wall | about 2.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[81/200] 18:39 feet  lstm       seed 3340: goal, people touched 0, cars 0, 119.6 s driven, 333 s wall | about 2.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[82/200] 18:39 feet  predictive seed 3340: goal, people touched 0, cars 0, 131.7 s driven, 364 s wall | about 2.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[83/200] 18:41 feet  predictive seed 3341: goal, people touched 0, cars 0, 142.5 s driven, 403 s wall | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[84/200] 18:42 feet  lstm       seed 3341: goal, people touched 0, cars 0, 144.0 s driven, 408 s wall | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[85/200] 18:42 feet  predictive seed 3342: goal, people touched 0, cars 0, 132.6 s driven, 372 s wall | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[86/200] 18:45 feet  predictive seed 3343: goal, people touched 0, cars 0, 127.4 s driven, 349 s wall | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[87/200] 18:45 feet  lstm       seed 3342: goal, people touched 0, cars 0, 132.7 s driven, 375 s wall | about 2.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[88/200] 18:47 feet  lstm       seed 3343: goal, people touched 0, cars 0, 130.1 s driven, 358 s wall | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[89/200] 18:48 feet  predictive seed 3344: goal, people touched 0, cars 0, 131.0 s driven, 358 s wall | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[90/200] 18:49 feet  lstm       seed 3344: goal, people touched 0, cars 0, 132.4 s driven, 365 s wall | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[91/200] 18:51 feet  predictive seed 3345: goal, people touched 0, cars 0, 132.2 s driven, 375 s wall | about 2.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[92/200] 18:51 feet  lstm       seed 3345: goal, people touched 0, cars 0, 131.5 s driven, 373 s wall | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[93/200] 18:53 feet  predictive seed 3346: goal, people touched 0, cars 0, 125.5 s driven, 349 s wall | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[94/200] 18:54 feet  lstm       seed 3346: goal, people touched 0, cars 0, 125.2 s driven, 350 s wall | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[95/200] 18:55 feet  predictive seed 3347: goal, people touched 0, cars 0, 132.1 s driven, 367 s wall | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[96/200] 18:57 feet  predictive seed 3348: goal, people touched 0, cars 0, 124.1 s driven, 340 s wall | about 2.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[97/200] 18:58 feet  lstm       seed 3347: goal, people touched 0, cars 0, 135.2 s driven, 379 s wall | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[98/200] 18:59 feet  lstm       seed 3348: goal, people touched 0, cars 0, 131.9 s driven, 363 s wall | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[99/200] 19:00 feet  predictive seed 3349: goal, people touched 0, cars 0, 139.0 s driven, 393 s wall | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[100/200] 19:02 feet  lstm       seed 3349: goal, people touched 0, cars 0, 165.1 s driven, 465 s wall | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[101/200] 19:04 feet  predictive seed 3350: goal, people touched 0, cars 0, 139.4 s driven, 386 s wall | about 2.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[102/200] 19:04 feet  lstm       seed 3350: goal, people touched 0, cars 0, 128.7 s driven, 358 s wall | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[103/200] 19:05 feet  predictive seed 3351: goal, people touched 0, cars 0, 131.8 s driven, 360 s wall | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[104/200] 19:06 feet  lstm       seed 3351: goal, people touched 0, cars 0, 129.9 s driven, 357 s wall | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[105/200] 19:09 feet  predictive seed 3352: goal, people touched 0, cars 0, 129.0 s driven, 363 s wall | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[106/200] 19:10 feet  lstm       seed 3352: goal, people touched 0, cars 0, 127.8 s driven, 362 s wall | about 2.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[107/200] 19:10 feet  predictive seed 3353: goal, people touched 0, cars 0, 132.6 s driven, 371 s wall | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[108/200] 19:11 feet  lstm       seed 3353: goal, people touched 0, cars 0, 132.0 s driven, 370 s wall | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[109/200] 19:13 feet  predictive seed 3354: goal, people touched 0, cars 0, 142.5 s driven, 393 s wall | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[110/200] 19:15 feet  lstm       seed 3354: goal, people touched 0, cars 0, 149.1 s driven, 412 s wall | about 1.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[111/200] 19:16 feet  predictive seed 3355: goal, people touched 0, cars 0, 137.1 s driven, 380 s wall | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[112/200] 19:16 feet  lstm       seed 3355: goal, people touched 0, cars 0, 136.4 s driven, 378 s wall | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[113/200] 19:17 feet  predictive seed 3356: goal, people touched 0, cars 0, 129.3 s driven, 360 s wall | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[114/200] 19:19 feet  lstm       seed 3356: goal, people touched 0, cars 0, 129.0 s driven, 362 s wall | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[115/200] 19:22 feet  predictive seed 3357: goal, people touched 0, cars 0, 135.4 s driven, 379 s wall | about 1.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[116/200] 19:22 feet  predictive seed 3358: goal, people touched 0, cars 0, 128.5 s driven, 358 s wall | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[117/200] 19:22 feet  lstm       seed 3357: goal, people touched 0, cars 0, 140.3 s driven, 394 s wall | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[118/200] 19:23 feet  lstm       seed 3358: goal, people touched 0, cars 0, 125.6 s driven, 353 s wall | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[119/200] 19:25 feet  predictive seed 3359: goal, people touched 0, cars 0, 127.3 s driven, 353 s wall | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[120/200] 19:28 feet  lstm       seed 3359: goal, people touched 0, cars 0, 126.3 s driven, 350 s wall | about 1.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[121/200] 19:28 feet  predictive seed 3360: goal, people touched 1, cars 0, 135.1 s driven, 370 s wall | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[122/200] 19:29 feet  lstm       seed 3360: goal, people touched 1, cars 0, 138.1 s driven, 381 s wall | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[123/200] 19:31 feet  predictive seed 3361: goal, people touched 0, cars 0, 168.1 s driven, 461 s wall | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[124/200] 19:31 feet  lstm       seed 3361: goal, people touched 0, cars 0, 128.7 s driven, 354 s wall | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[125/200] 19:34 feet  predictive seed 3362: goal, people touched 0, cars 0, 137.7 s driven, 382 s wall | about 1.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[126/200] 19:35 feet  lstm       seed 3362: goal, people touched 0, cars 0, 137.0 s driven, 381 s wall | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[127/200] 19:35 feet  predictive seed 3363: goal, people touched 0, cars 0, 141.2 s driven, 384 s wall | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[128/200] 19:37 feet  predictive seed 3364: goal, people touched 0, cars 0, 128.8 s driven, 353 s wall | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[129/200] 19:37 feet  lstm       seed 3363: goal, people touched 0, cars 0, 135.2 s driven, 369 s wall | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[130/200] 19:40 feet  lstm       seed 3364: goal, people touched 0, cars 0, 141.2 s driven, 389 s wall | about 1.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[131/200] 19:41 feet  predictive seed 3365: goal, people touched 0, cars 0, 132.5 s driven, 367 s wall | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[132/200] 19:41 feet  lstm       seed 3365: goal, people touched 0, cars 0, 132.1 s driven, 369 s wall | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[133/200] 19:43 feet  predictive seed 3366: goal, people touched 0, cars 0, 137.8 s driven, 385 s wall | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[134/200] 19:43 feet  lstm       seed 3366: goal, people touched 0, cars 0, 133.2 s driven, 374 s wall | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[135/200] 19:46 feet  predictive seed 3367: goal, people touched 0, cars 0, 125.7 s driven, 354 s wall | about 1.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[136/200] 19:47 feet  lstm       seed 3367: goal, people touched 0, cars 0, 130.8 s driven, 372 s wall | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[137/200] 19:48 feet  predictive seed 3368: goal, people touched 0, cars 0, 134.6 s driven, 377 s wall | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[138/200] 19:49 feet  lstm       seed 3368: goal, people touched 0, cars 0, 128.1 s driven, 362 s wall | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[139/200] 19:50 feet  predictive seed 3369: goal, people touched 0, cars 0, 149.0 s driven, 415 s wall | about 1.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[140/200] 19:53 feet  lstm       seed 3369: goal, people touched 0, cars 0, 141.0 s driven, 393 s wall | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[141/200] 19:54 feet  predictive seed 3370: goal, people touched 0, cars 0, 136.9 s driven, 388 s wall | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[142/200] 19:54 feet  lstm       seed 3370: goal, people touched 0, cars 0, 134.0 s driven, 381 s wall | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[143/200] 19:55 feet  predictive seed 3371: goal, people touched 0, cars 0, 130.5 s driven, 368 s wall | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[144/200] 19:56 feet  lstm       seed 3371: goal, people touched 0, cars 0, 129.6 s driven, 362 s wall | about 1.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[145/200] 19:59 feet  predictive seed 3372: goal, people touched 0, cars 0, 129.9 s driven, 360 s wall | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[146/200] 19:59 feet  lstm       seed 3372: goal, people touched 0, cars 0, 127.0 s driven, 353 s wall | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[147/200] 20:01 feet  predictive seed 3373: goal, people touched 0, cars 0, 144.8 s driven, 397 s wall | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[148/200] 20:02 feet  lstm       seed 3373: goal, people touched 0, cars 0, 140.8 s driven, 389 s wall | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[149/200] 20:02 feet  predictive seed 3374: goal, people touched 0, cars 0, 129.5 s driven, 364 s wall | about 1.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[150/200] 20:05 feet  lstm       seed 3374: goal, people touched 0, cars 0, 128.1 s driven, 364 s wall | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[151/200] 20:06 feet  predictive seed 3375: goal, people touched 0, cars 0, 149.4 s driven, 424 s wall | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[152/200] 20:08 feet  lstm       seed 3375: goal, people touched 0, cars 0, 143.5 s driven, 412 s wall | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[153/200] 20:08 feet  predictive seed 3376: goal, people touched 0, cars 0, 140.5 s driven, 391 s wall | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[154/200] 20:09 feet  lstm       seed 3376: goal, people touched 0, cars 0, 140.3 s driven, 392 s wall | about 1.0 h left
+pybullet build time: Oct 21 2025 17:40:50
+[155/200] 20:11 feet  predictive seed 3377: goal, people touched 0, cars 0, 128.9 s driven, 358 s wall | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[156/200] 20:12 feet  lstm       seed 3377: goal, people touched 0, cars 0, 122.8 s driven, 343 s wall | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[157/200] 20:14 feet  predictive seed 3378: goal, people touched 0, cars 0, 131.4 s driven, 359 s wall | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[158/200] 20:14 feet  lstm       seed 3378: goal, people touched 0, cars 0, 131.4 s driven, 362 s wall | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[159/200] 20:14 feet  predictive seed 3379: goal, people touched 0, cars 0, 124.5 s driven, 343 s wall | about 0.9 h left
+pybullet build time: Oct 21 2025 17:40:50
+[160/200] 20:17 feet  lstm       seed 3379: goal, people touched 0, cars 0, 123.8 s driven, 343 s wall | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[161/200] 20:19 feet  predictive seed 3380: goal, people touched 0, cars 0, 138.2 s driven, 383 s wall | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[162/200] 20:20 feet  lstm       seed 3380: goal, people touched 0, cars 0, 133.0 s driven, 370 s wall | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[163/200] 20:20 feet  predictive seed 3381: goal, people touched 0, cars 0, 131.2 s driven, 365 s wall | about 0.8 h left
+pybullet build time: Oct 21 2025 17:40:50
+[164/200] 20:20 feet  lstm       seed 3381: goal, people touched 0, cars 0, 131.3 s driven, 366 s wall | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[165/200] 20:23 feet  predictive seed 3382: goal, people touched 0, cars 0, 134.1 s driven, 382 s wall | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[166/200] 20:25 feet  lstm       seed 3382: goal, people touched 0, cars 0, 130.5 s driven, 374 s wall | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[167/200] 20:26 feet  predictive seed 3383: goal, people touched 0, cars 0, 141.4 s driven, 392 s wall | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[168/200] 20:27 feet  predictive seed 3384: goal, people touched 0, cars 0, 130.6 s driven, 365 s wall | about 0.7 h left
+pybullet build time: Oct 21 2025 17:40:50
+[169/200] 20:27 feet  lstm       seed 3383: goal, people touched 0, cars 0, 139.9 s driven, 390 s wall | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[170/200] 20:29 feet  lstm       seed 3384: goal, people touched 0, cars 0, 127.9 s driven, 357 s wall | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[171/200] 20:32 feet  predictive seed 3385: goal, people touched 0, cars 0, 155.4 s driven, 435 s wall | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[172/200] 20:33 feet  predictive seed 3386: goal, people touched 0, cars 0, 143.4 s driven, 405 s wall | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[173/200] 20:34 feet  lstm       seed 3386: goal, people touched 0, cars 0, 141.4 s driven, 400 s wall | about 0.6 h left
+pybullet build time: Oct 21 2025 17:40:50
+[174/200] 20:36 feet  predictive seed 3387: goal, people touched 0, cars 0, 137.9 s driven, 392 s wall | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[175/200] 20:36 feet  lstm       seed 3385: timeout, people touched 0, cars 0, 200.0 s driven, 569 s wall | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[176/200] 20:39 feet  lstm       seed 3387: goal, people touched 1, cars 0, 135.8 s driven, 389 s wall | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[177/200] 20:39 feet  predictive seed 3388: goal, people touched 0, cars 0, 125.7 s driven, 357 s wall | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[178/200] 20:42 feet  lstm       seed 3389: goal, people touched 0, cars 0, 133.8 s driven, 371 s wall | about 0.5 h left
+pybullet build time: Oct 21 2025 17:40:50
+[179/200] 20:42 feet  predictive seed 3389: goal, people touched 0, cars 0, 143.8 s driven, 397 s wall | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[180/200] 20:43 feet  lstm       seed 3388: timeout, people touched 0, cars 0, 200.0 s driven, 582 s wall | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[181/200] 20:45 feet  predictive seed 3390: goal, people touched 0, cars 0, 138.7 s driven, 403 s wall | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[182/200] 20:46 feet  lstm       seed 3390: goal, people touched 0, cars 0, 130.2 s driven, 383 s wall | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[183/200] 20:48 feet  predictive seed 3391: goal, people touched 0, cars 0, 132.5 s driven, 375 s wall | about 0.4 h left
+pybullet build time: Oct 21 2025 17:40:50
+[184/200] 20:48 feet  lstm       seed 3391: goal, people touched 0, cars 0, 132.3 s driven, 375 s wall | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[185/200] 20:50 feet  predictive seed 3392: goal, people touched 0, cars 0, 136.3 s driven, 380 s wall | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[186/200] 20:51 feet  lstm       seed 3392: goal, people touched 0, cars 0, 130.4 s driven, 363 s wall | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[187/200] 20:52 feet  predictive seed 3393: goal, people touched 0, cars 0, 142.3 s driven, 405 s wall | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[188/200] 20:55 feet  lstm       seed 3393: goal, people touched 0, cars 0, 142.0 s driven, 404 s wall | about 0.3 h left
+pybullet build time: Oct 21 2025 17:40:50
+[189/200] 20:55 feet  predictive seed 3394: goal, people touched 0, cars 0, 146.0 s driven, 407 s wall | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[190/200] 20:56 feet  lstm       seed 3394: goal, people touched 0, cars 0, 136.0 s driven, 382 s wall | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[191/200] 20:57 feet  predictive seed 3395: goal, people touched 0, cars 0, 118.8 s driven, 332 s wall | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[192/200] 20:58 feet  lstm       seed 3395: goal, people touched 0, cars 0, 124.1 s driven, 349 s wall | about 0.2 h left
+pybullet build time: Oct 21 2025 17:40:50
+[193/200] 21:01 feet  predictive seed 3396: goal, people touched 0, cars 0, 135.6 s driven, 381 s wall | about 0.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[194/200] 21:02 feet  lstm       seed 3396: goal, people touched 0, cars 0, 138.3 s driven, 390 s wall | about 0.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[195/200] 21:03 feet  predictive seed 3397: goal, people touched 0, cars 0, 145.0 s driven, 412 s wall | about 0.1 h left
+pybullet build time: Oct 21 2025 17:40:50
+[196/200] 21:04 feet  lstm       seed 3397: goal, people touched 0, cars 0, 150.1 s driven, 431 s wall | about 0.1 h left
+[197/200] 21:05 feet  predictive seed 3398: goal, people touched 0, cars 0, 150.3 s driven, 428 s wall | about 0.1 h left
+[198/200] 21:07 feet  lstm       seed 3398: goal, people touched 0, cars 0, 135.4 s driven, 368 s wall | about 0.0 h left
+[199/200] 21:08 feet  predictive seed 3399: goal, people touched 0, cars 0, 143.7 s driven, 380 s wall | about 0.0 h left
+[200/200] 21:08 feet  lstm       seed 3399: goal, people touched 0, cars 0, 131.1 s driven, 340 s wall | about 0.0 h left
+FINAL EVALUATION v6 - 2026-11-25 21:08
+seeds 3300-3399 (100), brains predictive, lstm, modes feet
+finished runs: 500 of 200
+
+== camera + YOLO (feet) - 100 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  constant velocity    2/100    2.0% [0.2, 7.0]            97.0% 100.0%        1   0.69   332/400   136.1      377.5
+                     camera: position error median 0.28 m, mean 1.16 m, 90% under 2.05 m | missed 5.0% | 0.13 false boxes/frame | 97 ms render + 171 ms YOLO per frame
+  LSTM v3              4/100    4.0% [1.1, 9.9]            94.0%  98.0%        0   0.62   326/400   135.7      378.3
+                     camera: position error median 0.28 m, mean 1.16 m, 90% under 1.78 m | missed 5.4% | 0.12 false boxes/frame | 97 ms render + 171 ms YOLO per frame
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 4.0% vs 2.0%, +2.0 points [-2.8, +7.5], p 0.625 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 6.0% vs 3.0%, +3.0 points [-1.9, +8.9], p 0.375 - no difference detected (not the same as equal)
+
+== compute (wall-clock time on this machine)
+  camera + YOLO (feet)     constant velocity   100 runs,  377.5 s per run (min 332, max 476), 10.49 worker-hours,  3.78 h simulated
+  camera + YOLO (feet)     LSTM v3             100 runs,  378.3 s per run (min 327, max 582), 10.51 worker-hours,  3.77 h simulated
+  total 20.99 worker-hours; first run finished 2026-11-25T16:42:47, last 2026-11-25T21:08:58
+
+Saved run_data/v6/report.txt, summary.csv, paired.csv, timing.csv

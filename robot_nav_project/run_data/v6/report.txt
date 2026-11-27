@@ -1,0 +1,18 @@
+FINAL EVALUATION v6 - 2026-11-25 21:08
+seeds 3300-3399 (100), brains predictive, lstm, modes feet
+finished runs: 500 of 200
+
+== camera + YOLO (feet) - 100 seeds with every brain finished
+  brain              touch a person (exact 95%)        success   goal cars hit  gap m   correct  time s wall s/run
+  constant velocity    2/100    2.0% [0.2, 7.0]            97.0% 100.0%        1   0.69   332/400   136.1      377.5
+                     camera: position error median 0.28 m, mean 1.16 m, 90% under 2.05 m | missed 5.0% | 0.13 false boxes/frame | 97 ms render + 171 ms YOLO per frame
+  LSTM v3              4/100    4.0% [1.1, 9.9]            94.0%  98.0%        0   0.62   326/400   135.7      378.3
+                     camera: position error median 0.28 m, mean 1.16 m, 90% under 1.78 m | missed 5.4% | 0.12 false boxes/frame | 97 ms render + 171 ms YOLO per frame
+  paired (second minus first, same seeds; Newcombe interval, exact McNemar p):
+    LSTM v3 vs constant velocity, runs touching a person: 4.0% vs 2.0%, +2.0 points [-2.8, +7.5], p 0.625 - no difference detected (not the same as equal)
+    LSTM v3 vs constant velocity, runs NOT successful: 6.0% vs 3.0%, +3.0 points [-1.9, +8.9], p 0.375 - no difference detected (not the same as equal)
+
+== compute (wall-clock time on this machine)
+  camera + YOLO (feet)     constant velocity   100 runs,  377.5 s per run (min 332, max 476), 10.49 worker-hours,  3.78 h simulated
+  camera + YOLO (feet)     LSTM v3             100 runs,  378.3 s per run (min 327, max 582), 10.51 worker-hours,  3.77 h simulated
+  total 20.99 worker-hours; first run finished 2026-11-25T16:42:47, last 2026-11-25T21:08:58
