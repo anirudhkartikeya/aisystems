@@ -27,7 +27,7 @@ colorTo: green
 sdk: docker
 app_port: 7860
 pinned: false
-short_description: Pedestrian trajectory prediction (LSTM) and person detection (YOLO) for a simulated car
+short_description: Pedestrian path prediction and detection for a sim car
 ---
 
 # SEE YOU COMING: pedestrian prediction service

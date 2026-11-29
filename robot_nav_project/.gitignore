@@ -16,3 +16,4 @@ hf_space/
 *.tar
 yolo_frames*/
 hf_model/
+hf_demo/

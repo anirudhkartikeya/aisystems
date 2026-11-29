@@ -42,6 +42,8 @@ pipeline_tag: object-detection
 These are the two neural networks of **SEE YOU COMING**, a simulated self-driving car that predicts where pedestrians will walk.
 They are exported to ONNX, so they run with ONNX Runtime alone (no PyTorch, no GPU).
 
+**Try it in your browser:** [anirudh98492/see-you-coming-demo](https://huggingface.co/spaces/anirudh98492/see-you-coming-demo)
+
 **Code, simulator, evaluation and a Docker service with Prometheus and Grafana:**
 [github.com/anirudhkartikeya/aisystems](https://github.com/anirudhkartikeya/aisystems) (folder `robot_nav_project/`)
 
@@ -72,7 +74,10 @@ SHA-256:
   - `cv`: shape (people, 8, 2). This is the constant-velocity guess.
 - **Output:** `offsets`, shape (people, 8, 2), in metres: the future positions relative to the last seen point.
 - **The model predicts a correction to constant velocity.** It was trained on noisy, Kalman-filtered tracks, with camera noise of 0–0.3 m.
-- **Context:** without context, use 0 for the normalised context (the training average). `code/predictor.py` does this.
+- **Context matters.** Give the model the 33 context numbers (formulas in the project's `lstm_features.py`).
+  - With 0 for the normalised context (the training average, what `code/predictor.py` uses when no context is given), the predictions get noticeably worse and depend on the walking direction.
+  - Example, a person walking at 1.3 m/s: the error 3.2 s ahead is 0.55–2.88 m depending on the direction. With a real street context it is 0.13–0.65 m for people crossing the road.
+  - The in-browser demo computes the context for its street.
 
 **Offline accuracy** (56,021 validation examples, error 3.2 s ahead):
 

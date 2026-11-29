@@ -67,6 +67,7 @@ Each person comes back with these fields:
   - In the car, the LSTM also sees the kerb, the nearest crossing and its light, the nearest car, the robot car and the 3 nearest people.
   - A client can send these as `context`: 7 rows of 33 raw numbers, in the order of `lstm_features.NAMES`.
   - Without them, the service uses the training average, and the answer says `"context": "training average"`.
+  - Measured: without context the LSTM is noticeably weaker and depends on the walking direction. A walker at 1.3 m/s has a 3.2 s error of 0.55–2.88 m depending on the direction; with a real street context it is 0.13–0.65 m for people crossing. Send context when you can, or use `"brain": "cv"`.
 - **Motion gate (Anirudh's idea).** A person who moved no more than 0.25 m in the last 0.5 s is predicted to stay put. The service is stateless, so it cannot keep the car's 0.5 s hold after someone is seen moving.
 - **Wobble flag (Anirudh's idea).** A person is flagged when, in the last 2 s, they both walked (faster than 0.6 m/s) and stood (slower than 0.2 m/s), or turned back, and in the last 1 s they have neither walked steadily nor stood still. In the car, the planner waits for such a person if it is giving way to them.
 - **Simulation only.** The models were trained and tested in the project's PyBullet town. They are not validated on real streets.
