@@ -22,6 +22,15 @@ Metrics (all names start with syc_)
     syc_detections_per_image                      people found per picture
     syc_detection_confidence                      YOLO confidence of each box (a drift monitor for the camera)
     syc_model_info{...}                           model file names and hashes
+    syc_guardrail_total{kind}                     guardrail actions: rejected_input, out_of_range_input,
+                                                  lstm_output_fallback, rate_limited, picture_too_large
+
+Guardrails (thresholds in predictor.py)
+    refused (422): positions over 10 km from the origin, histories over 30 s or with a gap over 5 s, malformed input
+    answered with constant velocity + a warning: faster than a running pedestrian (3 m/s), a track jump over 2 m,
+        or an LSTM answer that is non-finite, faster than 4 m/s or over 6 m from constant velocity
+    429: more than RATE_LIMIT requests per second from one client (default 60, bursts up to twice that)
+    413: more than 64 people, a picture over 8 MB or larger than 4096 px on a side
 """
 import math
 import os
@@ -30,18 +39,21 @@ from typing import List, Optional
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, Info, generate_latest
 from pydantic import BaseModel, Field
 
 try:
-    from .predictor import PersonDetector, TrajectoryPredictor
+    from .predictor import PersonDetector, PictureTooLarge, TrajectoryPredictor
 except ImportError:                                   # run as a plain script from inside service/
-    from predictor import PersonDetector, TrajectoryPredictor
+    from predictor import PersonDetector, PictureTooLarge, TrajectoryPredictor
 
 VERSION = "1.0.0"
 MAX_PEOPLE = int(os.environ.get("MAX_PEOPLE", "64"))
 MAX_IMAGE_MB = float(os.environ.get("MAX_IMAGE_MB", "8"))
+RATE_LIMIT = float(os.environ.get("RATE_LIMIT", "60"))        # requests per second per client (0 = off)
 
 REQUESTS = Counter("syc_requests_total", "Requests by endpoint and HTTP status", ["endpoint", "status"])
 LATENCY = Histogram("syc_request_seconds", "Whole-request latency", ["endpoint"],
@@ -58,6 +70,7 @@ DET_CONF = Histogram("syc_detection_confidence", "YOLO confidence per box",
                      buckets=(0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0))
 UP_SINCE = Gauge("syc_start_time_seconds", "Unix time the service started")
 MODEL_INFO = Info("syc_model", "Model files and hashes")
+GUARD = Counter("syc_guardrail_total", "Guardrail actions", ["kind"])
 
 app = FastAPI(title="SEE YOU COMING - pedestrian prediction service", version=VERSION,
               description="Predicts where pedestrians will walk (LSTM v3 or constant velocity, with the motion "
@@ -82,10 +95,40 @@ def load_models():
                      "yolo_sha256": d.sha256[:16] if d else "-", "version": VERSION})
 
 
+@app.exception_handler(RequestValidationError)
+async def _count_rejected(request: Request, exc: RequestValidationError):
+    """Malformed requests (wrong types, missing fields, too few points): counted, then FastAPI's usual 422."""
+    GUARD.labels("rejected_input").inc()
+    return await request_validation_exception_handler(request, exc)
+
+
+_BUCKETS = {}                                         # client -> (tokens, last time): a token bucket each
+
+
+def _allowed(client):
+    """Token bucket: RATE_LIMIT requests per second, bursts up to twice that."""
+    if RATE_LIMIT <= 0:
+        return True
+    now = time.monotonic()
+    tokens, last = _BUCKETS.get(client, (2 * RATE_LIMIT, now))
+    tokens = min(2 * RATE_LIMIT, tokens + (now - last) * RATE_LIMIT)
+    ok = tokens >= 1.0
+    _BUCKETS[client] = (tokens - 1.0 if ok else tokens, now)
+    if len(_BUCKETS) > 10_000:                        # forget idle clients
+        for k in [k for k, (_, t) in _BUCKETS.items() if now - t > 60]:
+            _BUCKETS.pop(k, None)
+    return ok
+
+
 @app.middleware("http")
 async def measure(request: Request, call_next):
     path = request.url.path
     endpoint = path if path in ("/predict", "/detect", "/health", "/info", "/metrics") else "other"
+    if endpoint in ("/predict", "/detect") and not _allowed(request.client.host if request.client else "?"):
+        GUARD.labels("rate_limited").inc()
+        REQUESTS.labels(endpoint, "429").inc()
+        return JSONResponse({"detail": f"too many requests: at most {RATE_LIMIT:g} per second per client"},
+                            status_code=429, headers={"Retry-After": "1"})
     t0 = time.perf_counter()
     try:
         response = await call_next(request)
@@ -122,6 +165,7 @@ class PersonPrediction(BaseModel):
     source: str
     context: str
     wobbling: bool
+    warnings: List[str] = []
     times: List[float]
     xy: List[List[float]]
 
@@ -148,15 +192,17 @@ def health():
 def info():
     p, d = STATE["predictor"], STATE.get("detector")
     return {"predictor": p.info(), "detector": d.info() if d else None,
-            "limits": {"max_people": MAX_PEOPLE, "max_image_mb": MAX_IMAGE_MB},
+            "limits": {"max_people": MAX_PEOPLE, "max_image_mb": MAX_IMAGE_MB, "rate_limit_per_s": RATE_LIMIT},
             "note": "Trained and evaluated in a PyBullet town simulation; not validated on real streets."}
 
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
     if len(req.people) > MAX_PEOPLE:
+        GUARD.labels("rejected_input").inc()
         raise HTTPException(413, f"at most {MAX_PEOPLE} people per request")
     if req.brain not in ("lstm", "cv"):
+        GUARD.labels("rejected_input").inc()
         raise HTTPException(422, "brain must be 'lstm' or 'cv'")
     t0 = time.perf_counter()
     p = STATE["predictor"]
@@ -164,6 +210,7 @@ def predict(req: PredictRequest):
         res, calls, model_s = p.predict([x.model_dump() for x in req.people], brain=req.brain,
                                         motion_gate=req.motion_gate)
     except ValueError as e:
+        GUARD.labels("rejected_input").inc()
         raise HTTPException(422, str(e))
     if calls:
         MODEL_TIME.labels("lstm").observe(model_s)
@@ -171,6 +218,8 @@ def predict(req: PredictRequest):
     horizon = p.times[-1]
     for r in res:
         SOURCES.labels(r["source"]).inc()
+        if r["source"] == "cv_guardrail":
+            GUARD.labels("lstm_output_fallback" if any(w.startswith("the LSTM") for w in r["warnings"]) else "out_of_range_input").inc()
         if r["wobbling"]:
             WOBBLE.inc()
         a, b = r["xy"][0], r["xy"][-1]
@@ -187,11 +236,16 @@ async def detect(image: UploadFile = File(..., description="a JPEG or PNG camera
         raise HTTPException(503, f"detector not loaded: {STATE.get('detector_error')}")
     data = await image.read()
     if len(data) > MAX_IMAGE_MB * 1e6:
+        GUARD.labels("picture_too_large").inc()
         raise HTTPException(413, f"picture larger than {MAX_IMAGE_MB} MB")
     t0 = time.perf_counter()
     try:
         out = d.detect(data, conf=conf)
+    except PictureTooLarge as e:
+        GUARD.labels("picture_too_large").inc()
+        raise HTTPException(413, str(e))
     except ValueError as e:
+        GUARD.labels("rejected_input").inc()
         raise HTTPException(422, str(e))
     MODEL_TIME.labels("yolo").observe(time.perf_counter() - t0)
     DETECTIONS.observe(len(out["people"]))

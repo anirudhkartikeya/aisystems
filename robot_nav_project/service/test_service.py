@@ -107,3 +107,51 @@ def test_metrics(client):
     for name in ("syc_requests_total", "syc_request_seconds_bucket", "syc_model_seconds_bucket",
                  "syc_predictions_total", "syc_model_info"):
         assert name in m
+
+
+# ---------------------------------------------------------------- guardrails
+def test_guardrail_refuses_impossible_input(client):
+    far = [[0.0, 20000.0, 0.0], [0.1, 20000.1, 0.0]]
+    r = client.post("/predict", json={"people": [{"history": far}]})
+    assert r.status_code == 422 and "10 km" in r.json()["detail"]
+    gap = [[0.0, 0.0, 0.0], [0.1, 0.1, 0.0], [9.0, 1.0, 0.0]]
+    r = client.post("/predict", json={"people": [{"history": gap}]})
+    assert r.status_code == 422 and "stale" in r.json()["detail"]
+
+
+def test_guardrail_out_of_range_uses_constant_velocity(client):
+    car_speed = walker(vx=10.0)                       # 10 m/s: not a pedestrian
+    p = client.post("/predict", json={"people": [{"history": car_speed}]}).json()["predictions"][0]
+    assert p["source"] == "cv_guardrail" and "faster than a running pedestrian" in p["warnings"][0]
+    jump = walker()[:20] + [[2.0 + 0.1 * k, 5.0 + 0.12 * k, 3.0] for k in range(10)]
+    p = client.post("/predict", json={"people": [{"history": jump}]}).json()["predictions"][0]
+    assert p["source"] == "cv_guardrail" and any("jumps" in w for w in p["warnings"])
+    ok = client.post("/predict", json={"people": [{"history": walker()}]}).json()["predictions"][0]
+    assert ok["source"] == "lstm" and ok["warnings"] == []
+
+
+def test_guardrail_broken_model_output(client):
+    from service.app import STATE
+    pred = STATE["predictor"]
+    real = pred.session.run
+    pred.session.run = lambda names, feeds: [np.full((len(feeds["x"]), 8, 2), np.nan, np.float32)]
+    try:
+        p = client.post("/predict", json={"people": [{"history": walker()}]}).json()["predictions"][0]
+    finally:
+        pred.session.run = real
+    assert p["source"] == "cv_guardrail" and "non-finite" in p["warnings"][0]
+    assert all(math.isfinite(v) for pt in p["xy"] for v in pt)
+
+
+def test_guardrail_rate_limit(client):
+    import service.app as svc
+    old = svc.RATE_LIMIT
+    svc.RATE_LIMIT = 2.0
+    svc._BUCKETS.clear()
+    try:
+        codes = [client.post("/predict", json={"people": [{"history": walker()}]}).status_code for _ in range(10)]
+    finally:
+        svc.RATE_LIMIT = old
+        svc._BUCKETS.clear()
+    assert 429 in codes and codes[0] == 200
+    assert "syc_guardrail_total" in client.get("/metrics").text

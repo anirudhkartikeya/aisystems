@@ -72,6 +72,23 @@ Each person comes back with these fields:
 - **Wobble flag (Anirudh's idea).** A person is flagged when, in the last 2 s, they both walked (faster than 0.6 m/s) and stood (slower than 0.2 m/s), or turned back, and in the last 1 s they have neither walked steadily nor stood still. In the car, the planner waits for such a person if it is giving way to them.
 - **Simulation only.** The models were trained and tested in the project's PyBullet town. They are not validated on real streets.
 
+## Guardrails
+
+The service checks what comes in and what the model gives back. Every guardrail action is counted in `syc_guardrail_total{kind}`.
+
+| Layer | Check | What the client gets | `kind` |
+|---|---|---|---|
+| 1. Refuse impossible input | Not finite numbers, times not increasing, fewer than 2 points, a position over 10 km from the origin, a history longer than 30 s, a gap over 5 s | **422** with a message saying what is wrong (**413** for more than `MAX_PEOPLE`, 64, people) | `rejected_input` |
+| 2. Out-of-range input | Speed over the last 1 s above 3 m/s (training pedestrians walk about 0–2.5 m/s), or a jump over 2 m within 0.5 s (often two tracks swapped) | **200**, answered by constant velocity: `source: "cv_guardrail"` plus a `warnings` list | `out_of_range_input` |
+| 3. Check the model's output | LSTM output not finite, faster than 4 m/s between two points, or more than 6 m from constant velocity at 3.2 s | **200**, constant velocity instead: `source: "cv_guardrail"`, warning starts with "the LSTM" | `lstm_output_fallback` |
+| 4. Rate limit | More than `RATE_LIMIT` (60) requests per second from one client on `/predict` or `/detect` (bursts up to twice that) | **429** with `Retry-After` | `rate_limited` |
+| – Picture size | `/detect` picture over `MAX_IMAGE_MB` (8 MB) or a side over 4096 px | **413** | `picture_too_large` |
+
+Why layer 2 answers instead of refusing: the car still needs a prediction for a fast or jumping track, and constant velocity is the safe, honest answer there (on the v6 evaluation it was as safe as the LSTM). The LSTM is only trusted inside the range it was trained on.
+How often layer 2 would fire on the car's own camera tracks (60 runs, 15,325 person-moments): 1.3% for speed, 4.0% for jumps.
+The thresholds are constants at the top of `service/predictor.py`; `RATE_LIMIT=0` turns the rate limit off.
+A rising `out_of_range_input` or `lstm_output_fallback` share raises the `GuardrailSpike` alert (over 20% of people for 10 minutes).
+
 ## Metrics, and why each one is there
 
 | Metric | Type | Why |
@@ -84,6 +101,7 @@ Each person comes back with these fields:
 | `syc_wobbling_total` | counter | How often people hesitate. |
 | `syc_prediction_speed_mps` | histogram | Drift monitor: the predicted walking speed shifts when the input data changes. |
 | `syc_detections_per_image`, `syc_detection_confidence` | histogram | Camera drift monitor: falling YOLO confidence means the pictures no longer look like the training pictures. |
+| `syc_guardrail_total{kind}` | counter | Guardrail actions (see Guardrails). |
 | `syc_model_info` | info | Model file names and hashes, so every number can be traced to an exact model. |
 | `process_*` (built in) | gauge | Memory and CPU of the service. |
 

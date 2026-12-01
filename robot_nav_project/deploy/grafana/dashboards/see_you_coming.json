@@ -649,6 +649,40 @@
     "overrides": []
    },
    "options": {}
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Guardrail actions / s",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "description": "Refused inputs, out-of-range inputs answered with constant velocity, broken LSTM outputs replaced, rate-limited clients, pictures too large",
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 24,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "sum(rate(syc_guardrail_total[1m])) by (kind)",
+     "legendFormat": "{{kind}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {}
   }
  ]
 }

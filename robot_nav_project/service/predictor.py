@@ -35,6 +35,66 @@ GATE_DIST, GATE_WINDOW = 0.25, 0.5           # m, s (config.MOTION_GATE_DIST / _
 VEL_WINDOW, VEL_STILL = 0.6, 0.15            # s, m/s (config.VELOCITY_WINDOW / VELOCITY_STILL)
 WOB_WINDOW, WOB_FAST, WOB_SLOW, WOB_STEADY = 2.0, 0.6, 0.2, 1.0   # (config.WOBBLE_*)
 
+# ---- guardrails -------------------------------------------------------------------------------------------
+# Hard limits: the request is refused (HTTP 422) with a message saying what is wrong.
+MAX_COORD = 10_000.0          # m: a position farther than 10 km from the origin is not a street scene
+MAX_SPAN, MAX_GAP = 30.0, 5.0  # s: history longer than 30 s, or a gap over 5 s = a stale or broken track
+MAX_PIXELS = 4096             # px: largest picture side for /detect
+# Soft limits: the request is answered, but with constant velocity instead of the LSTM, and a warning.
+PED_MAX_SPEED = 3.0           # m/s over the last second: faster than a running pedestrian (training: about 0-2.5 m/s)
+JUMP_M, JUMP_DT = 2.0, 0.5    # m within 0.5 s: the track jumped (often two people swapped)
+# Output checks on the LSTM's own answer: rejected -> constant velocity, with a warning.
+OUT_MAX_SPEED = 4.0           # m/s between two predicted points
+OUT_MAX_DEV = 6.0             # m from the constant-velocity point at 3.2 s
+
+
+class PictureTooLarge(ValueError):
+    pass
+
+
+def hard_checks(h):
+    """Raise ValueError (-> HTTP 422) for inputs no model should answer."""
+    if np.abs(h[:, 1:]).max() > MAX_COORD:
+        raise ValueError(f"position more than {MAX_COORD / 1000:.0f} km from the origin - send metres in a local frame")
+    if h[-1, 0] - h[0, 0] > MAX_SPAN:
+        raise ValueError(f"history spans {h[-1, 0] - h[0, 0]:.1f} s; send at most the last {MAX_SPAN:.0f} s")
+    gaps = np.diff(h[:, 0])
+    if gaps.max() > MAX_GAP:
+        raise ValueError(f"gap of {gaps.max():.1f} s inside the history (max {MAX_GAP:.0f} s): the track is stale or broken")
+
+
+def soft_checks(h):
+    """Warnings for inputs outside what the LSTM was trained on (answered with constant velocity)."""
+    warn = []
+    t_end = h[-1, 0]
+    old = h[h[:, 0] <= t_end - 1.0 + 1e-9]
+    ref = old[-1] if len(old) else h[0]
+    dt = max(t_end - ref[0], 1e-6)
+    speed = math.hypot(h[-1, 1] - ref[1], h[-1, 2] - ref[2]) / dt
+    if speed > PED_MAX_SPEED:
+        warn.append(f"moving at {speed:.1f} m/s over the last second, faster than a running pedestrian "
+                    f"(the LSTM was trained on 0-2.5 m/s): constant velocity used")
+    steps = np.hypot(np.diff(h[:, 1]), np.diff(h[:, 2]))
+    dts = np.diff(h[:, 0])
+    jumps = steps[(dts <= JUMP_DT) & (steps > JUMP_M)]
+    if len(jumps):
+        warn.append(f"the track jumps {jumps.max():.1f} m between two samples (a tracking error?): constant velocity used")
+    return warn
+
+
+def output_problem(xy, cv_xy, dt):
+    """Why an LSTM prediction cannot be trusted, or None."""
+    xy = np.asarray(xy, dtype=float)
+    if not np.all(np.isfinite(xy)):
+        return "the LSTM returned a non-finite value"
+    v = np.hypot(*np.diff(xy, axis=0).T) / dt
+    if v.max() > OUT_MAX_SPEED:
+        return f"the LSTM predicted {v.max():.1f} m/s (max {OUT_MAX_SPEED:.0f})"
+    dev = float(np.hypot(*(xy[-1] - np.asarray(cv_xy)[-1])))
+    if dev > OUT_MAX_DEV:
+        return f"the LSTM's 3.2 s point is {dev:.1f} m from constant velocity (max {OUT_MAX_DEV:.0f})"
+    return None
+
 
 def sha256(path):
     h = hashlib.sha256()
@@ -143,12 +203,16 @@ class TrajectoryPredictor:
         out, ready = [], []
         for p in people:
             h = _clean_history(p["history"])
-            res = {"id": p.get("id"), "times": self.times, "wobbling": wobbling(h)}
+            hard_checks(h)
+            warn = soft_checks(h)
+            res = {"id": p.get("id"), "times": self.times, "wobbling": wobbling(h), "warnings": list(warn)}
             still = gated_still(h) if motion_gate else None
             if still:
                 res.update(xy=np.repeat(h[-1:, 1:], len(self.times), axis=0), source="motion_gate", context="-")
             elif brain == "cv":
                 res.update(xy=self._cv(h), source="cv", context="-")
+            elif warn:                                   # outside the LSTM's training range
+                res.update(xy=self._cv(h), source="cv_guardrail", context="-")
             elif h[-1, 0] - h[0, 0] < self.span - 1e-6:
                 res.update(xy=self._cv(h), source="cv_fallback", context="-")
             else:
@@ -177,8 +241,14 @@ class TrajectoryPredictor:
             model_s, calls = time.perf_counter() - t0, 1
             for (i, h, ctx), o in zip(ready, off):
                 p0 = h[-1, 1:]
-                out[i].update(xy=np.vstack([p0[None], p0[None] + o]), source="lstm",
-                              context="given" if ctx is not None else "training average")
+                xy = np.vstack([p0[None], p0[None] + o])
+                cv_xy = self._cv(h)
+                problem = output_problem(xy, cv_xy, self.dt)
+                if problem:                              # never pass on a broken prediction
+                    out[i].update(xy=cv_xy, source="cv_guardrail", context="-")
+                    out[i]["warnings"].append(problem + ": constant velocity used")
+                else:
+                    out[i].update(xy=xy, source="lstm", context="given" if ctx is not None else "training average")
         for r in out:
             r["xy"] = np.round(np.asarray(r["xy"], dtype=float), 3).tolist()
         return out, calls, model_s
@@ -202,6 +272,8 @@ class PersonDetector:
         img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
         if img is None:
             raise ValueError("could not read the picture (send a JPEG or PNG)")
+        if max(img.shape[:2]) > MAX_PIXELS:
+            raise PictureTooLarge(f"picture is {img.shape[1]} x {img.shape[0]} px; the largest side may be {MAX_PIXELS} px")
         r = self.model.predict(img, conf=conf, imgsz=imgsz)[0]
         boxes = r.boxes.xyxy.cpu().numpy() if hasattr(r.boxes.xyxy, "cpu") else np.asarray(r.boxes.xyxy)
         confs = r.boxes.conf.cpu().numpy() if hasattr(r.boxes.conf, "cpu") else np.asarray(r.boxes.conf)

@@ -17,3 +17,7 @@ groups:
         expr: sum(rate(syc_predictions_total{source="cv_fallback"}[15m])) / clamp_min(sum(rate(syc_predictions_total[15m])), 1e-9) > 0.5
         for: 15m
         annotations: {summary: "over half the people have too little history for the LSTM (tracks breaking up?)"}
+      - alert: GuardrailSpike
+        expr: sum(rate(syc_guardrail_total{kind=~"lstm_output_fallback|out_of_range_input"}[10m])) / clamp_min(sum(rate(syc_predictions_total[10m])), 1e-9) > 0.2
+        for: 10m
+        annotations: {summary: "over 20% of people answered by a guardrail fallback (inputs outside the training range?)"}
