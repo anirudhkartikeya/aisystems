@@ -13,6 +13,8 @@ The project covers the whole stack:
 
 University of Florida, M.S. AI Systems, course project (Fall 2026), by Pisipati Kartikeya Anirudh.
 
+**Final report (PDF):** [docs/SeeYouComing_Final_Report.pdf](docs/SeeYouComing_Final_Report.pdf)
+
 **Models on Hugging Face:** [anirudh98492/see-you-coming](https://huggingface.co/anirudh98492/see-you-coming) (LSTM v3 and YOLO11n as ONNX, with a model card).
 
 ![Architecture](docs/architecture.png)
@@ -103,6 +105,51 @@ python service/load_test.py --seconds 120     # traffic for the dashboard
 - **An "unstick" rule for the deadlock:** 4 versions, and none freed the car without reversing.
 - **Tuning on dev seeds is optimistic:** 120/120 on dev, 96% on untuned seeds with the same code.
 
+## Further experiments (December 2026, Nelms IoT Conference)
+
+Run after v6, on training and fresh seeds, with the frozen v6 car unless stated. New settings are all off by default, so v6 is unchanged.
+
+**Speed study** (`stress_test.py --set CAR_MAX_SPEED=... ROBOT_MAX_SPEED=...`, eval seeds 3000–3199, 200 paired scenes per speed). Runs touching a person:
+
+| Car speed | Reactive | Constant velocity | LSTM |
+|---|---|---|---|
+| 2 m/s | 49.5% | 0.5% | 0.5% |
+| 3 m/s | 60.0% | 0.5% | 1.0% |
+| 4 m/s | 71.5% | 1.0% | 0.5% |
+
+**Edge: 8-bit models** (`quantize_models.py`, `edge_benchmark.py`; ONNX Runtime, laptop CPU; files in `results/onnx_int8/`, numbers in `results/edge/`):
+
+| Model | Size | 1 thread | Accuracy |
+|---|---|---|---|
+| YOLO11n float → INT8 | 10.9 → 3.5 MB | 126 → 48 ms | recall 86.1 → 87.1% day, 80.5 → 80.7% night; precision −3–4 points |
+| LSTM v3 float → INT8 (30 people) | 415 → 113 KB | 0.37 → 0.18 ms | within 0.064 m at 3.2 s |
+
+**Where camera error comes from** (`camera_error_sources.py`, 200 drives, 627,684 track-moments). A person in view and detected is placed within a median 0.20 m. About 70% of errors over 1 m are people outside the picture, beside or behind the car; ghost tracks cause 29%.
+
+**Seeing more of the street** (`overnight_camera.sh`, training seeds 5000–5099, LSTM, camera, paired):
+
+| Same 100 camera drives | Successful | Contacts | Near misses / drive | Prediction error at 3.2 s |
+|---|---|---|---|---|
+| Front camera (v6 car) | 98 | 1 | 0.16 | 2.48 m |
+| + better tracker (`TRACK_SECOND_PASS`, `TRACK_MERGE_DUPLICATES`) | 97 | 2 | 0.24 | 2.35 m |
+| + wide-angle lens (`CAMERA_FOV=80`, ~96° across) | 99 | 0 | 0.05 (p = 0.013) | 2.47 m |
+| + roadside sensors at crossings (`INFRA_SENSORS`) | 86 | 0 | 0.07 | 1.39 m |
+| + roadside sensors + crossing rule (`ZEBRA_STILL_CLEAR`) | 99 | 0 | 0.09 | 1.49 m (−40%) |
+
+The first roadside-sensor version caused 14 stand-offs (the car stopped for a person waiting on the far side of a zebra, who waited for the car); `ZEBRA_STILL_CLEAR` brought them to 1.
+
+**360° lidar and blind-spot watch, early test** (`quick_lidar.sh`, 3 seeds where the v6 car had close calls; the 100-drive version is `overnight_lidar.sh`, not yet run). `LIDAR_360` sees every person within 30 m unless a building, car, bus stop or tree blocks the line of sight. `BLIND_SPOT_WATCH` trusts the first sighting of anyone appearing close to the car or next to a parked car, bus stop or tree.
+
+| 3 seeds | Near misses | Mean closest gap | Prediction error |
+|---|---|---|---|
+| Front camera | 4 | 0.38 m | 2.45 m |
+| + 360° lidar | 0 | 0.78 m | 1.17 m |
+| + lidar + blind-spot watch | 0 | 0.86 m | 1.19 m |
+
+3 seeds only, chosen for their close calls: an early result, not a test.
+
+**Demo and tooling:** `record_demo.py` (headless demo videos with overlays, `--set`, `--tag`), `demo_replay.py` (records a drive, then replays it smoothly in the GUI), `demo_gui.py`, `demo_requests/` (example API requests), `ci/see-you-coming.yml` (GitHub Actions: tests, Docker build, publish; copy it to `.github/workflows/` to enable). Conference material in `docs/`: research findings, one-pagers, runbook, pitch and Q&A.
+
 ## Reproducible evaluation
 
 - **Seed blocks:**
@@ -144,6 +191,7 @@ Large data is not in the repository: `trajectories/`, `dataset*/`, step logs (`*
 - **One town, one route.** Five scripted crossers plus random pedestrians and traffic.
 - **The planner cannot reverse.** It can deadlock beside a person standing at its front corner (3 runs seen).
 - **The simulated pedestrians do not avoid a standing car.**
+- **Roadside sensors and lidar are idealised:** no network delay or packet loss, and the lidar finds people perfectly when in line of sight.
 - **Small differences can't be detected.** With 100–200 seeds, differences of a few percentage points are below what the tests can see.
 
 ## Tech

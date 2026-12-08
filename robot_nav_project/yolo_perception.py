@@ -258,6 +258,10 @@ class YoloPerception(Perception):
         self.frames, self.samples, self.seen = [], [], []
         self._next_id, self._k = 100000, 0
         self._lamps = None
+        self._infra_pts = None
+        self._occ = None
+        self._lidar_rng = None
+        self.blind_spot_confirms = 0
 
     # ---------- the camera pose (the same as camera.RobotCamera.capture, no jitter) ----------
     def _eye_target(self):
@@ -396,9 +400,18 @@ class YoloPerception(Perception):
         near = [(p.x, p.y, "near") for p in sim.peds
                 if abs(p.x - sim.robot.x) < 8 and abs(p.y - sim.robot.y) < 8
                 and min(math.hypot(p.x - fx, p.y - fy) - fr for fx, fy, fr in foot) < config.PERCEPTION_NEAR]
+        sensors = []
+        if config.LIDAR_360:                        # 360-degree lidar on the roof: everyone in line of sight, any direction
+            sensors += self._lidar()
+        if config.INFRA_SENSORS:                    # connected crossings: roadside sensors report people near them
+            sensors += [i for i in self._infra() if all(math.hypot(i[0] - q[0], i[1] - q[1]) > 1.0 for q in sensors)]
+        if sensors:                                 # a camera detection of someone a sensor also reports: keep the sensor's
+            meas = [m for m in meas if all(math.hypot(m[0] - q[0], m[1] - q[1]) > 1.0 for q in sensors)] + sensors
         # a camera detection of someone the close sensors also report: keep the sensor's (more exact)
         meas = [m for m in meas if all(math.hypot(m[0] - n[0], m[1] - n[1]) > 1.0 for n in near)] + near
         self._associate(meas, t, cx, cy)
+        if config.TRACK_MERGE_DUPLICATES:
+            self._merge_duplicates(t)
         # forget a track not seen for TRACK_FORGET s - unless the camera CANNOT see where the person
         # should be now (beside the car, outside the picture): then keep them up to CAMERA_COAST s
         for tid in list(self.all_tracks):
@@ -458,6 +471,24 @@ class YoloPerception(Perception):
             used_m.add(j)
             used_t.add(tid)
             self._update(self.all_tracks[tid], t, meas[j])
+        if config.TRACK_SECOND_PASS:                # ByteTrack-style second chance: a lost track before a new one
+            for j, (mx, my, src) in enumerate(meas):
+                if j in used_m:
+                    continue
+                best = None
+                for tid, tr in self.all_tracks.items():
+                    if tid in used_t or not getattr(tr, "confirmed", False) or tr.last_seen >= t:
+                        continue
+                    px, py = self._predicted(tr, t)
+                    d = math.hypot(mx - px, my - py)
+                    gate = config.CAMERA_GATE + config.CAMERA_GATE_GROWTH * (t - tr.last_seen) + \
+                        config.CAMERA_GATE_RANGE * math.hypot(mx - cx, my - cy) + config.TRACK_SECOND_GATE
+                    if d < gate and (best is None or d < best[0]):
+                        best = (d, tid)
+                if best is not None:
+                    used_m.add(j)
+                    used_t.add(best[1])
+                    self._update(self.all_tracks[best[1]], t, meas[j])
         for j, m in enumerate(meas):
             if j in used_m:
                 continue
@@ -466,6 +497,136 @@ class YoloPerception(Perception):
             self.all_tracks[self._next_id] = tr
             self._next_id += 1
             self._update(tr, t, m)
+            if config.BLIND_SPOT_WATCH and not tr.confirmed and self._from_blind_spot(m[0], m[1]):
+                tr.confirmed = True                 # someone stepping out of a blind spot: trust the first sighting
+                self.blind_spot_confirms += 1
+
+    def _merge_duplicates(self, t):
+        """(TRACK_MERGE_DUPLICATES) a track NOT seen this step whose expected position is within TRACK_MERGE_DIST m
+        of a track that WAS seen this step is a ghost of the same person (the tracker lost them and started a
+        new track): drop the ghost."""
+        now = [tr for tr in self.all_tracks.values() if tr.last_seen == t]
+        for tid in list(self.all_tracks):
+            tr = self.all_tracks[tid]
+            if tr.last_seen >= t:
+                continue
+            px, py = self._predicted(tr, t)
+            if any(math.hypot(px - o.position[0], py - o.position[1]) < config.TRACK_MERGE_DIST for o in now):
+                del self.all_tracks[tid]
+                self.truth.pop(tid, None)
+
+    def _infra(self):
+        """(INFRA_SENSORS) roadside sensors at the crossings: every person within INFRA_RANGE m of a signal or zebra
+        crossing, with INFRA_NOISE m of error - including people the car's own camera cannot see."""
+        sim = self.sim
+        if getattr(self, "_infra_pts", None) is None:
+            rm = sim.world.roadmap
+            self._infra_pts = [c.center for c in (rm.crossings if rm is not None else []) if c.kind in config.INFRA_KINDS]
+            self._infra_rng = np.random.default_rng([int(getattr(sim, "seed", 0) or 0), 777])
+        out = []
+        r2 = config.INFRA_RANGE ** 2
+        for p in sim.peds:
+            if any((p.x - cx) ** 2 + (p.y - cy) ** 2 < r2 for cx, cy in self._infra_pts):
+                n = self._infra_rng.normal(0.0, config.INFRA_NOISE, 2)
+                out.append((p.x + n[0], p.y + n[1], "infra"))
+        return out
+
+    # ---------- what blocks a line of sight (for the lidar) and where the blind spots are ----------
+    def _sight_blockers(self):
+        """static things a person can hide behind, as 2D shapes: boxes (x0, y0, x1, y1) and circles (x, y, r).
+        Buildings, parked cars, bus stops (anything at least LIDAR_OCCLUDER_HEIGHT tall) and tree trunks.
+        Low things (benches, planters, bins) and thin poles do not hide a person."""
+        if self._occ is None:
+            rm = self.sim.world.roadmap
+            boxes, edge_boxes, circles = [], [], []
+            for o in (rm.obstacles if rm is not None else []):
+                if o.get("type") == "box":
+                    if o.get("height", 3.0) < config.LIDAR_OCCLUDER_HEIGHT:
+                        continue
+                    (cx, cy), (hx, hy) = o["center"], o["half_extents"]
+                    b = (cx - hx, cy - hy, cx + hx, cy + hy)
+                    boxes.append(b)
+                    if o.get("look") != "building":     # blind spots next to the road: parked cars, bus stops...
+                        edge_boxes.append(b)
+                elif o.get("type") == "cylinder" and o.get("look") == "tree":
+                    circles.append((o["center"][0], o["center"][1], o.get("radius", 0.3)))
+            self._occ = (np.array(boxes, float).reshape(-1, 4), np.array(edge_boxes, float).reshape(-1, 4),
+                         np.array(circles, float).reshape(-1, 3))
+        return self._occ
+
+    def _vehicle_circles(self):
+        c = [q for v in self.vehicles for q in v.circles()]
+        return np.array(c, float).reshape(-1, 3)
+
+    @staticmethod
+    def _blocked(ax, ay, bx, by, boxes, circles):
+        """does the straight line from (ax, ay) to just before (bx, by) pass through a box or a circle?"""
+        dx, dy = bx - ax, by - ay
+        if len(boxes):
+            ddx = dx if abs(dx) > 1e-9 else 1e-9
+            ddy = dy if abs(dy) > 1e-9 else 1e-9
+            tx1, tx2 = (boxes[:, 0] - ax) / ddx, (boxes[:, 2] - ax) / ddx
+            ty1, ty2 = (boxes[:, 1] - ay) / ddy, (boxes[:, 3] - ay) / ddy
+            tmin = np.maximum(np.minimum(tx1, tx2), np.minimum(ty1, ty2))
+            tmax = np.minimum(np.maximum(tx1, tx2), np.maximum(ty1, ty2))
+            if np.any((tmax >= np.maximum(tmin, 0.0)) & (tmin < 0.97)):
+                return True
+        if len(circles):
+            L2 = dx * dx + dy * dy
+            if L2 > 1e-9:
+                u = np.clip(((circles[:, 0] - ax) * dx + (circles[:, 1] - ay) * dy) / L2, 0.0, 0.97)
+                px, py = ax + u * dx, ay + u * dy
+                d = np.hypot(circles[:, 0] - px, circles[:, 1] - py)
+                if np.any((d < circles[:, 2]) & (u > 0.0)):
+                    return True
+        return False
+
+    def _lidar(self):
+        """(LIDAR_360) a 360-degree lidar on the car's roof: every person within LIDAR_RANGE m in a clear line of
+        sight (not behind a building, a parked or moving car, a bus stop or a tree), with LIDAR_NOISE m of error.
+        It sees beside and behind the car, where the camera cannot; it cannot see through things."""
+        sim, r = self.sim, self.sim.robot
+        if self._lidar_rng is None:
+            self._lidar_rng = np.random.default_rng([int(getattr(sim, "seed", 0) or 0), 555])
+        boxes, _, circles = self._sight_blockers()
+        R = config.LIDAR_RANGE
+        near = lambda a: a[(a[:, 0] - R - 6 < r.x) & (a[:, 2] + R + 6 > r.x) & (a[:, 1] - R - 6 < r.y) & (a[:, 3] + R + 6 > r.y)]
+        boxes = near(boxes) if len(boxes) else boxes
+        circ = np.vstack([circles, self._vehicle_circles()]) if len(circles) else self._vehicle_circles()
+        if len(circ):
+            circ = circ[np.hypot(circ[:, 0] - r.x, circ[:, 1] - r.y) < R + 6]
+        out = []
+        for p in sim.peds:
+            if abs(p.x - r.x) > R or abs(p.y - r.y) > R or math.hypot(p.x - r.x, p.y - r.y) > R:
+                continue
+            if self._blocked(r.x, r.y, p.x, p.y, boxes, circ):
+                continue
+            n = self._lidar_rng.normal(0.0, config.LIDAR_NOISE, 2)
+            out.append((p.x + n[0], p.y + n[1], "lidar"))
+        self.last_lidar = out                       # for drawing only
+        return out
+
+    def _from_blind_spot(self, x, y):
+        """(BLIND_SPOT_WATCH) did this new person just come out of a blind spot? Yes if they appear close to the car
+        (under BLIND_SPOT_CLOSE m: people are normally first seen far away) or right next to something that hides
+        people near the road (a parked or stopped car, a bus stop, a tree)."""
+        r = self.sim.robot
+        d = math.hypot(x - r.x, y - r.y)
+        if d > config.BLIND_SPOT_RANGE:
+            return False
+        if d < config.BLIND_SPOT_CLOSE:
+            return True
+        e = config.BLIND_SPOT_EDGE
+        _, edge_boxes, circles = self._sight_blockers()
+        if len(edge_boxes):
+            gx = np.maximum(np.maximum(edge_boxes[:, 0] - x, 0.0), x - edge_boxes[:, 2])
+            gy = np.maximum(np.maximum(edge_boxes[:, 1] - y, 0.0), y - edge_boxes[:, 3])
+            if np.any(np.hypot(gx, gy) < e):
+                return True
+        circ = np.vstack([circles, self._vehicle_circles()]) if len(circles) else self._vehicle_circles()
+        if len(circ) and np.any(np.hypot(circ[:, 0] - x, circ[:, 1] - y) - circ[:, 2] < e):
+            return True
+        return False
 
     def _update(self, tr, t, m):
         x, y, src = m
@@ -474,7 +635,7 @@ class YoloPerception(Perception):
         tr.add(t, x, y, self.noise)
         tr.last_seen = t
         tr.hits = getattr(tr, "hits", 0) + 1
-        if src == "near" or tr.hits >= config.CAMERA_CONFIRM_HITS:
+        if src in ("near", "infra", "lidar") or tr.hits >= config.CAMERA_CONFIRM_HITS:
             tr.confirmed = True
 
     # ---------- the run's numbers (evaluation) ----------

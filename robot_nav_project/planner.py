@@ -423,7 +423,12 @@ class Planner:
         lat = (x - float(xy[0])) * nx + (y - float(xy[1])) * ny - self.d      # metres left of the car's path
         vx, vy = estimate_velocity(track)
         v_lat = vx * nx + vy * ny
-        return abs(lat) > config.CAR_WIDTH / 2 + config.LANE_WIDTH + 0.5 and lat * v_lat > 0.05
+        if abs(lat) <= config.CAR_WIDTH / 2 + config.LANE_WIDTH + 0.5:
+            return False
+        if lat * v_lat > 0.05:
+            return True
+        # (ZEBRA_STILL_CLEAR) someone standing still beyond the next lane is not coming into our path either
+        return config.ZEBRA_STILL_CLEAR and math.hypot(vx, vy) < config.STILL_GUARD_SPEED
 
     def _left_turn_wait(self):
         """Turning left: route position (s of the car's centre) where the car must

@@ -6,3 +6,5 @@ venv/
 robot_nav_project/trajectories/
 robot_nav_project/dataset/
 __pycache__/
+.DS_Store
+/HOW_TO_RUN.md

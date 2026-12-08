@@ -1,0 +1,22 @@
+EDGE BENCHMARK  2026-12-01 18:11  |  Darwin arm64 (15 CPUs) arm  |  onnxruntime 1.23.2
+
+Model sizes:
+  results/onnx/yolo11n_sim_960_night.onnx: 10.907 MB
+  results/onnx_int8/yolo_int8.onnx: 3.547 MB
+  results/onnx/lstm_v3.onnx: 0.415 MB
+  results/onnx_int8/lstm_v3_int8.onnx: 0.113 MB
+
+YOLO yolo11n_sim_960_night.onnx | day   | 1 thread(s) | network 125.79 ms (p95 132.9) | whole detect 126.85 ms | recall 86.1% precision 89.9% (1029 people)
+YOLO yolo11n_sim_960_night.onnx | night | 1 thread(s) | network 126.14 ms (p95 126.53) | whole detect 127.57 ms | recall 80.5% precision 87.1% (610 people)
+YOLO yolo11n_sim_960_night.onnx | day   | 4 thread(s) | network 38.84 ms (p95 44.95) | whole detect 39.9 ms
+YOLO yolo11n_sim_960_night.onnx | night | 4 thread(s) | network 39.1 ms (p95 44.12) | whole detect 40.82 ms
+YOLO yolo_int8.onnx | day   | 1 thread(s) | network 48.48 ms (p95 50.74) | whole detect 50.19 ms | recall 87.1% precision 86.7% (1029 people)
+YOLO yolo_int8.onnx | night | 1 thread(s) | network 48.84 ms (p95 51.43) | whole detect 50.51 ms | recall 80.7% precision 83.0% (610 people)
+YOLO yolo_int8.onnx | day   | 4 thread(s) | network 18.72 ms (p95 21.36) | whole detect 20.36 ms
+YOLO yolo_int8.onnx | night | 4 thread(s) | network 18.78 ms (p95 21.47) | whole detect 20.45 ms
+
+LSTM lstm_v3.onnx | 1 thread(s) | 1 person 0.032 ms | 8 people 0.101 ms | 30 people 0.365 ms (medians)
+LSTM lstm_v3.onnx | 4 thread(s) | 1 person 0.03 ms | 8 people 0.049 ms | 30 people 0.115 ms (medians)
+LSTM lstm_v3_int8.onnx | 1 thread(s) | 1 person 0.02 ms | 8 people 0.055 ms | 30 people 0.179 ms (medians)
+LSTM lstm_v3_int8.onnx | 4 thread(s) | 1 person 0.027 ms | 8 people 0.034 ms | 30 people 0.072 ms (medians)
+LSTM lstm_v3_int8.onnx vs lstm_v3.onnx: mean 0.0348 m, p95 0.0919 m, at 3.2 s 0.0636 m

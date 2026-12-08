@@ -398,6 +398,27 @@ CAMERA_PERSON_MIN_H = 1.0      # m: a box whose top is not a believable head hei
 CAMERA_PERSON_MAX_H = 2.0      #   these) has hidden feet; then the track's distance (or, new, the head) is used
 CAMERA_BEARING_GATE = 3.0      # deg: hidden feet - a track this close in direction keeps its distance
 CAMERA_COAST = 4.0             # s: someone who walks out of the picture (beside the car) is kept this long
+# --- tracker and connected-crossing options (Dec 2026 experiments, camera mode). All off = the evaluated v6 car ---
+TRACK_SECOND_PASS = False      # an unmatched detection first tries a LOST confirmed track with a wider gate (ByteTrack-style)
+TRACK_SECOND_GATE = 2.0        #   m added to the normal gate for that second chance
+TRACK_MERGE_DUPLICATES = False # a track not seen this step within TRACK_MERGE_DIST m of one that was = a ghost: dropped
+TRACK_MERGE_DIST = 1.0         # m
+INFRA_SENSORS = False          # connected crossings: a roadside sensor at every signal / zebra crossing tells the car where
+INFRA_RANGE = 12.0             #   the people within this many m are (including those its own camera cannot see)
+INFRA_NOISE = 0.1              #   m: the roadside sensor's position error (normal, per axis)
+INFRA_KINDS = ("signal", "zebra")
+ZEBRA_STILL_CLEAR = False      # crossing rule: a person STANDING STILL on a crossing more than one lane beyond the car's path
+LIDAR_360 = False              # a 360-degree lidar on the roof: everyone within LIDAR_RANGE in a clear line of sight
+LIDAR_RANGE = 30.0             # m
+LIDAR_NOISE = 0.05             # m, position error of a lidar measurement
+LIDAR_OCCLUDER_HEIGHT = 1.2    # m: boxes at least this tall (buildings, parked cars, bus stops) block the lidar
+BLIND_SPOT_WATCH = False       # someone who appears out of a blind spot (close to the car, or next to a parked car,
+                               # bus stop or tree) is trusted at the first sighting, so the car reacts at once
+BLIND_SPOT_CLOSE = 10.0        # m: a person first seen closer than this came out of hiding
+BLIND_SPOT_EDGE = 2.0          # m: ... or first seen this close to something that hides people
+BLIND_SPOT_RANGE = 25.0        # m: only blind spots this close to the car matter
+                               #   counts as clear, like one walking away (with roadside sensors the car saw a paused crosser
+                               #   on the far side and both waited for each other: 14 timeouts in cam_infra)
 TRACK_HISTORY = 3.0            # s of past positions kept for each person
 TRACK_FORGET = 1.0             # s: forget a person not seen for this long
 TRACK_FILTER = "kalman"        # "kalman": smooth each track (tracking.py) | "none": raw measurements
