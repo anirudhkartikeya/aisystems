@@ -107,6 +107,16 @@ def play(a, path):
     config.SIM_SPEED = a.speed
     config.STOP_ON_COLLISION = True
     import pybullet as p
+    size = os.environ.get("SYC_GUI_SIZE", "")              # e.g. 1512x950: a bigger window for screen recordings
+    if "x" in size:
+        w, h = size.lower().split("x", 1)
+        _connect = p.connect
+
+        def connect_sized(mode, *args, **kw):
+            if mode == p.GUI:
+                kw["options"] = (kw.get("options", "") + f" --width={int(w)} --height={int(h)}").strip()
+            return _connect(mode, *args, **kw)
+        p.connect = connect_sized
     from simulation import Simulation
     sim = Simulation(gui=True, layout="town", scenario="crossing", lighting=a.lighting)
     sim.reset(seed=a.seed)

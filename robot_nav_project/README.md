@@ -13,7 +13,7 @@ The project covers the whole stack:
 
 University of Florida, M.S. AI Systems, course project (Fall 2026), by Pisipati Kartikeya Anirudh.
 
-**Final report (PDF):** [docs/SeeYouComing_Final_Report.pdf](docs/SeeYouComing_Final_Report.pdf)
+**Final report (PDF):** [../documentation/SeeYouComing_Final_Report.pdf](../documentation/SeeYouComing_Final_Report.pdf)
 
 **Models on Hugging Face:** [anirudh98492/see-you-coming](https://huggingface.co/anirudh98492/see-you-coming) (LSTM v3 and YOLO11n as ONNX, with a model card).
 
@@ -148,7 +148,7 @@ The first roadside-sensor version caused 14 stand-offs (the car stopped for a pe
 
 3 seeds only, chosen for their close calls: an early result, not a test.
 
-**Demo and tooling:** `record_demo.py` (headless demo videos with overlays, `--set`, `--tag`), `demo_replay.py` (records a drive, then replays it smoothly in the GUI), `demo_gui.py`, `demo_requests/` (example API requests), `ci/see-you-coming.yml` (GitHub Actions: tests, Docker build, publish; copy it to `.github/workflows/` to enable). Conference material in `docs/`: research findings, one-pagers, runbook, pitch and Q&A.
+**Demo and tooling:** `record_demo.py` (headless demo videos with overlays, `--set`, `--tag`), `demo_replay.py` (records a drive, then replays it smoothly in the GUI), `demo_gui.py`, `demo_requests/` (example API requests), `ci/see-you-coming.yml` (GitHub Actions: tests, Docker build, publish; copy it to `.github/workflows/` to enable). Report and conference material are in [`../documentation/`](../documentation/): final report, research findings, one-pagers, runbooks, pitch and Q&A.
 
 ## Reproducible evaluation
 

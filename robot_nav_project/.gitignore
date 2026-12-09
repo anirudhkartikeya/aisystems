@@ -17,3 +17,5 @@ hf_space/
 yolo_frames*/
 hf_model/
 hf_demo/
+run_data/replays/
+run_data/chk/
